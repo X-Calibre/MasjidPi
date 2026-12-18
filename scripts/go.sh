@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-GO_MIN_VERSION="1.26.0"
+GO_MIN_VERSION="1.26.12"
 
 version_ge() {
     [ "$(printf '%s\n' "$2" "$1" | sort -V | head -n1)" = "$2" ]

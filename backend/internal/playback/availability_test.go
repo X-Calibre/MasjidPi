@@ -177,3 +177,20 @@ func TestManagerCancelsMountStartupWhenMountStops(t *testing.T) {
 		t.Fatalf("play calls after mount stopped during startup delay = %d, want 0", got)
 	}
 }
+
+// A status tick may win the select just as the startup timer expires.
+// Recomputing the timer must still schedule playback, even without another event.
+func TestOverdueMountStartupSurvivesStatusTick(t *testing.T) {
+	manager := New(&fakePlayer{}, Config{MountStartupDelay: time.Second})
+	manager.SetAvailability(&fakeAvailability{
+		available: true, known: true, updatedAt: time.Now().Add(-2 * time.Second),
+	})
+	manager.Play(stream.Stream{ID: "one", Name: "Masjid One", URL: "relay://one"})
+	if delay, ok := manager.nextStepDelay(&runtimeState{}); !ok || delay > time.Millisecond {
+		t.Fatalf("overdue startup lost: delay=%v scheduled=%v", delay, ok)
+	}
+	retrying := runtimeState{nextAttempt: time.Now().Add(time.Minute)}
+	if delay, ok := manager.nextStepDelay(&retrying); !ok || delay < 50*time.Second {
+		t.Fatalf("overdue startup bypassed retry delay: delay=%v scheduled=%v", delay, ok)
+	}
+}

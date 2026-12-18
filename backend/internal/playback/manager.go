@@ -465,7 +465,9 @@ func (m *Manager) nextStepDelay(state *runtimeState) (time.Duration, bool) {
 	if listening && selected != nil && availability != nil && !state.active {
 		if available, known, updatedAt := availability.Status(selected.ID); available && known && !updatedAt.IsZero() {
 			startupDeadline := updatedAt.Add(m.mountStartupDelay)
-			if startupDeadline.After(now) && (deadline.IsZero() || startupDeadline.Before(deadline)) {
+			// A status tick can consume an expired startup timer before step runs.
+			// Re-arm it immediately unless a playback retry has its own deadline.
+			if deadline.IsZero() || (startupDeadline.After(now) && startupDeadline.Before(deadline)) {
 				deadline = startupDeadline
 			}
 		}

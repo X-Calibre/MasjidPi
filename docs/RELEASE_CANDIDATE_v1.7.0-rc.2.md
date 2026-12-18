@@ -17,6 +17,8 @@ RC1 (f935fc8) remains the comparison build. Use separate test cards so both buil
 
 Gorilla WebSocket remains at 1.5.3 and YAML v3 at 3.0.1. The source installers now check for Go 1.26.12 or later. Prebuilt application packages require no local Go installation.
 
+RC2 also fixes a playback timer issue uncovered by the race-test run. If a status check coincided with the end of the startup delay, playback could wait indefinitely for another event. A regression test reproduced the missed start before the fix. Both the regression and the original delayed-start test passed 50 consecutive runs with race detection after the fix.
+
 ## Prepare a test Pi
 
 Use a spare card with a supported 64-bit Raspberry Pi OS installation on a Pi 3B or 4, a 720 × 1280 touchscreen, built-in USB adapter and speakers for the external stereo jack. Keep the working card separate. These application archives cannot be flashed as SD images or installed through the signed A/B updater.

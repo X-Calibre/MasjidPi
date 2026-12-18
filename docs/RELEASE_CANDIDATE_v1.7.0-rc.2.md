@@ -67,4 +67,4 @@ Power the Pi down and reinstall the untouched original card. A software downgrad
 ## Raspberry Pi 3 Model B trial on v1.6.9-image
 
 - #128 — Switching between built-in audio and external stereo passed on the prototype.
-- #124 — The RC2 photo showed no overlap, but Dhuhr was too small. The larger label and taller row await confirmation on the device.
+- #124 — Passed on the prototype with the larger Dhuhr patch applied to RC2. The Masjid Taqwa photo shows Dhuhr matching the other labels, the Sunday and public holiday subtitle clear of the divider, and all 11 rows and footer controls visible.

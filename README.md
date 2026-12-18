@@ -9,6 +9,10 @@ It can run either capability independently or install both together:
 
 > New to MasjidFrame? Start with the [User Guide](docs/USER_GUIDE.md).
 
+## Release candidate
+
+**v1.7.0-rc.1** combines the portrait Dhuhr spacing fix, Reset Settings, first-run audio selection, touchscreen audio output switching and the setup logo. See the [hardware test checklist](docs/RELEASE_CANDIDATE_v1.7.0-rc.1.md) before installation. The stable release remains v1.6.9.
+
 ## Features
 
 ### Listen
@@ -35,8 +39,9 @@ It can run either capability independently or install both together:
 - Show optional Daily Ayah, Hadith, Sunnah, Islamic Economic Indicators and Dua after Adhan
 - Highlight the published Zawaal/Istiwaa interval
 - Continue with last-known-good timetable data during temporary upstream outages
-- Use ten colour themes, a top Quick Settings sheet and a bottom control sheet with Masjid, Radio, Theme, Network and Updates tabs
+- Use ten colour themes, a top Quick Settings sheet and a bottom control sheet with Masjid, Radio, Theme, Network and System tabs
 - Check enabled Daily Ayah, Hadith and Sunnah content with the normal notice refresh, usually every 30 minutes
+- [Reset Settings](docs/USER_GUIDE.md#reset-settings) from the touchscreen or Web UI to run first-time setup again on a Raspberry Pi appliance
 
 Content availability depends on what each upstream masjid publishes.
 
@@ -67,7 +72,7 @@ See the [illustrated User Guide](docs/USER_GUIDE.md) for setup, touch controls, 
 
 MasjidFrame supports 64-bit ARM Linux and 64-bit x86 Linux. Raspberry Pi 3B and Raspberry Pi 4 are the production-validated appliance platforms.
 
-For the Raspberry Pi 3 A/B appliance, the [v1.6.9 release](https://github.com/X-Calibre/MasjidPi/releases/tag/v1.6.9) includes a full SD-card image, a signed update bundle and checksums. Existing A/B appliances can use the touchscreen or Web UI Updates controls.
+For the Raspberry Pi 3 A/B appliance, the [v1.6.9 release](https://github.com/X-Calibre/MasjidPi/releases/tag/v1.6.9) includes a full SD-card image, a signed update bundle and checksums. Existing A/B appliances can use the touchscreen or Web UI System controls.
 
 For installation on an existing supported Linux system, install the latest stable application release:
 

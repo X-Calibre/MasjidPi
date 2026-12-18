@@ -344,3 +344,38 @@ func normaliseSecurity(value string) string {
 	}
 	return value
 }
+
+// ForgetWiFi deletes saved wireless profiles by UUID, including hidden networks.
+// Leave wired, VPN and other NetworkManager connections alone.
+func (m *NetworkManager) ForgetWiFi(ctx context.Context) error {
+	for pass := 0; pass < 2; pass++ {
+		out, err := m.runner.Run(ctx, []string{"-t", "-f", "UUID,TYPE", "connection", "show"}, "")
+		if err != nil {
+			return fmt.Errorf("list saved connections: %w", err)
+		}
+		found := false
+		for _, line := range strings.Split(strings.TrimSpace(string(out)), "\n") {
+			if line == "" {
+				continue
+			}
+			uuid, kind, ok := strings.Cut(line, ":")
+			if !ok || uuid == "" {
+				return errors.New("invalid connection listing")
+			}
+			if kind != "802-11-wireless" && kind != "wifi" {
+				continue
+			}
+			if pass > 0 {
+				return errors.New("wireless profiles remain after reset")
+			}
+			found = true
+			if _, err := m.runner.Run(ctx, []string{"connection", "delete", "uuid", uuid}, ""); err != nil {
+				return fmt.Errorf("forget wireless profile: %w", err)
+			}
+		}
+		if !found {
+			return nil
+		}
+	}
+	return nil
+}

@@ -7,14 +7,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="color-scheme" content="dark">
     <title>Set up MasjidFrame</title>
-    <link rel="stylesheet" href="setup.css?v=20260911-board-theme">
-    <link rel="stylesheet" href="setup-720.css?v=20260907-keyboard-width">
+    <link rel="stylesheet" href="setup.css?v=20261218-setup-logo">
+    <link rel="stylesheet" href="setup-720.css?v=20261218-setup-logo">
     <link rel="stylesheet" href="masjidboard-themes.css?v=20260906-light-themes">
+    <link rel="stylesheet" href="setup-audio.css?v=20261218">
 </head>
 <body data-board-theme="emerald">
     <main class="setup-shell">
         <header class="setup-header">
-            <div class="brand-mark" aria-hidden="true">M</div>
+            <img class="brand-mark" src="favicon.svg?v=20261002" width="64" height="64" alt="">
             <div>
                 <p class="eyebrow">Welcome to</p>
                 <h1>MasjidFrame</h1>
@@ -64,6 +65,7 @@
             <p class="step-number">Connected</p>
             <h2 id="successHeading">MasjidFrame is online</h2>
             <p id="successNetwork"></p>
+            <p id="successAudio" hidden></p>
             <div id="advancedSetup" class="advanced-setup" hidden>
                 <h3>More setup options</h3>
                 <p>On a phone, tablet, or computer connected to this Wi-Fi, open one of these addresses to configure Listen, audio, additional masjids, and display preferences:</p>
@@ -112,7 +114,25 @@
             <p id="masjidLocation" class="selected-network"></p>
             <p id="masjidStatus" class="status-message" role="status">Finding MasjidBoards…</p>
             <div id="masjidList" class="masjid-list" aria-live="polite"></div>
+            <button id="skipEmptyBoard" class="secondary-button" type="button" hidden>Set up Board later</button>
             <button id="finishSetupButton" class="primary-button" type="button" disabled>Use selected masjid</button>
+        </section>
+
+        <section id="audioStep" class="setup-step" aria-labelledby="audioHeading" hidden>
+            <p class="step-number">Listen · Optional</p>
+            <h2 id="audioHeading">Choose masjid audio</h2>
+            <p id="audioHint">Choose any LiveMasjid stream, even if it’s offline. Audio will play when the masjid goes live.</p>
+            <div class="password-row">
+                <input id="audioSearch" readonly maxlength="100" inputmode="none" autocomplete="off" aria-label="Search by masjid or town" placeholder="Search by masjid or town">
+                <button id="clearAudio" class="secondary-button" type="button">Clear</button>
+            </div>
+            <p id="audioStatus" class="status-message" role="status"></p>
+            <button id="retryAudio" class="secondary-button" type="button" hidden>Try again</button>
+            <div id="audioList" class="masjid-list" role="group" aria-label="LiveMasjid streams"></div>
+            <div class="audio-actions">
+                <button id="skipAudio" class="secondary-button" type="button">Set up later</button>
+                <button id="saveAudio" class="primary-button" type="button" disabled>Save and listen</button>
+            </div>
         </section>
     </main>
 
@@ -128,6 +148,6 @@
         <div id="pickerOptions" class="picker-options"></div>
     </section>
 
-    <script src="setup.js?v=20260928-board-step-transition"></script>
+    <script src="setup.js?v=20261218-setup-audio"></script>
 </body>
 </html>

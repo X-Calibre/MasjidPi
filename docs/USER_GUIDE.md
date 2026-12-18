@@ -1,15 +1,16 @@
 # MasjidFrame Appliance User Guide
 
-MasjidFrame brings live masjid audio, Islamic radio and a rotating MasjidBoard display into one home appliance. This guide describes v1.6.9 and starts with the portrait touchscreen appliance. Your appliance may have **Board**, **Listen**, or both enabled; controls for an unavailable component will not appear.
+MasjidFrame brings live masjid audio, Islamic radio and a rotating MasjidBoard display into one home appliance. This guide describes v1.7.0-rc.1 and starts with the portrait touchscreen appliance. Your appliance may have **Board**, **Listen**, or both enabled; controls for an unavailable component will not appear.
 
-All screenshots in this guide are from **v1.6.7** and are retained as earlier-version examples. The instructions describe v1.6.9; the screenshots do not show every revised notice card or the restricted appliance audio-output list.
+All screenshots in this guide are from **v1.6.7** and are retained as earlier-version examples. The screenshots predate the System tab, audio setup and touchscreen output selector.
 
 ## Get started on the appliance
 
 1. Connect the appliance to power and wait for the welcome screen. On a new portrait appliance, setup opens automatically.
 2. Choose a **2.4 GHz Wi-Fi** network. For a network that is not listed, choose **Add hidden network**, enter its exact name and select its security type. Enter the password with the on-screen keyboard, then select **Connect**.
-3. Choose your country, province or region, town or city, and time zone. Select **Find masjids**, choose a MasjidBoard, then finish setup. If the masjid catalogue is temporarily unavailable, use the on-screen retry or **Set up Board later** option.
-4. The appliance opens the Board. Subsequent boots go straight to the configured display. If you chose **Set up Board later**, it shows **MasjidBoard is not configured**, including after a reboot. Select **Set up MasjidBoard** to return directly to Step 2; you do not need to repeat Wi-Fi setup.
+3. Choose your country, province or region, town or city, and time zone. Select **Find masjids**, then choose a MasjidBoard. If the masjid catalogue is temporarily unavailable, use the on-screen retry or **Set up Board later** option.
+4. If Listen is installed and no masjid audio is selected, **Choose masjid audio** offers LiveMasjid streams. Check the town of any suggested match or search for a different masjid with the on-screen keyboard. You can choose an offline stream. **Save and listen** enables listening, including after a restart. **Set up later** leaves audio settings unchanged. This choice is available even if you defer Board setup.
+5. Review the selections and tap **Start MasjidFrame**. The appliance opens the Board. Subsequent boots go straight to the configured display. If you chose **Set up Board later**, it shows **MasjidBoard is not configured**, including after a reboot. Select **Set up MasjidBoard** to return directly to Step 2; you do not need to repeat Wi-Fi setup.
 
 ![MasjidFrame Wi-Fi setup with available networks and Add hidden network](images/user-guide/setup-wifi-v1.6.7.png)
 
@@ -41,7 +42,7 @@ Some items appear only when the source masjid publishes them, including Jumu’a
 
 ## Control the appliance by touch
 
-On the 720 × 1280 portrait display, swiping down from the **top** opens **Quick Settings**. Adjust display brightness and volume, or choose Scheduled Play, Play Now or Stop Radio. Swipe up from the **bottom** to open the main control sheet. The Board pauses its slide rotation while a sheet is open and resumes when you close it; idle sheets close after one minute. Close a sheet with its × button, its handle or a tap outside it.
+On the 720 × 1280 portrait display, swiping down from the **top** opens **Quick Settings**. Adjust display brightness and volume, select the audio output, or choose Scheduled Play, Play Now or Stop Radio. Swipe up from the **bottom** to open the main control sheet. The Board pauses its slide rotation while a sheet is open and resumes when you close it; idle sheets close after one minute. Close a sheet with its × button, its handle or a tap outside it.
 
 ![Quick Settings sheet with brightness, volume and Radio actions](images/user-guide/quick-settings-v1.6.7.png)
 
@@ -57,7 +58,7 @@ On the 720 × 1280 portrait display, swiping down from the **top** opens **Quick
 | **Radio** | Choose a station, return to scheduled playback, play it temporarily, or stop Radio. |
 | **Theme** | Choose and save a Board colour theme. |
 | **Network** | View the appliance's access address or change Wi-Fi. |
-| **Updates** | Check for releases, approve or postpone an offered release, and install a verified update now. |
+| **System** | Check for releases, approve or postpone an offered release, and install a verified update now. Reset the appliance to start setup again. |
 
 To change Wi-Fi later, open **Network → Change Wi-Fi network**. Opening or leaving the setup screen does not disconnect the existing network; a new connection takes effect after it succeeds. Use **Back to board** if you decide to keep the current connection.
 
@@ -69,7 +70,7 @@ On a phone, tablet or computer on the same reachable network, enter the address 
 http://192.168.1.25:8080
 ```
 
-The number above is an example; use **your appliance's address**. This is the MasjidFrame Web UI. Its **Listen**, **Board** and **Updates** pages offer more settings than the touch controls. You may close the browser afterward; the appliance keeps working. The Web UI's System, Light or Dark appearance is separate from the Board colour theme.
+The number above is an example; use **your appliance's address**. This is the MasjidFrame Web UI. Its **Listen**, **Board** and **System** pages offer more settings than the touch controls. You may close the browser afterward; the appliance keeps working. The Web UI's System, Light or Dark appearance is separate from the Board colour theme.
 
 ### Choose which masjids appear on the Board
 
@@ -117,7 +118,7 @@ The Radio resume delay is adjustable from 1 to 30 minutes. Under **Daily Radio h
 
 *Listen → Radio in the Web UI. Screenshot from v1.6.7.*
 
-In **Listen → Audio**, choose the sound output. In appliance mode, only these detected outputs are offered:
+Swipe down from the top of the touchscreen and tap an output under **Quick Settings → Audio Output**. A tick marks the current output. Tap **Refresh** after connecting an adapter. You can also switch outputs from **Listen → Audio** in the Web UI. Both interfaces share one saved selection. In appliance mode, only these detected outputs are offered:
 
 | Output | Connection |
 |---|---|
@@ -138,9 +139,19 @@ On first run, MasjidFrame automatically selects **MasjidFrame Built-In Audio** w
 - **Masjid only:** Select **Stop Radio**, then **Start Listening** or **Play Masjid**.
 - **Silence the appliance:** Select **Stop** in the Web UI or **Stop Listening** on the touchscreen. The Board continues displaying content if enabled.
 
+## Reset Settings
+
+On a Raspberry Pi appliance with Board installed, open **System → Reset Settings** on the touchscreen or in the Web UI. Hold the red button for five seconds until the progress bar fills. Release early or move off the button to cancel. Either screen can complete the reset independently.
+
+**This permanently removes all saved Wi-Fi profiles**, including those added outside MasjidFrame. It also clears selected masjids, favourites, audio settings, schedules, display preferences, location, time zone and cached Board content. It preserves the installed software, update infrastructure, wired connections and shared Listen catalogue.
+
+Playback stops as the appliance restarts. The Web UI disconnects. Leave power connected and finish setup on the touchscreen. If power fails during cleanup, the appliance retries on startup. Wait for any software installation and trial verification to finish before resetting.
+
+Keep the Web UI on a trusted network. Anyone who can use it on your local network can reset the appliance without a password or further touchscreen confirmation.
+
 ## Update the appliance
 
-MasjidFrame checks for signed stable releases automatically, normally once a week. You can also open **Updates** on the touchscreen or in the Web UI and select **Check now**. When an update is offered, choose **Approve update** to allow the normal scheduled installation, or **Remind me in 7 days** to defer your decision. Approved updates normally install between **23:00 and 03:00** in the appliance's configured time zone, waiting while audio is active and avoiding the 15 minutes before or after a listed Adhan. An offered update is automatically approved 30 days after this appliance first detects it; reminders do not extend that deadline. A verified update can also be started with **Install now**. That action may interrupt audio and restart the appliance; confirm the on-screen prompt when ready.
+MasjidFrame checks for signed stable releases automatically, normally once a week. You can also open **System** on the touchscreen or in the Web UI and select **Check now**. When an update is offered, choose **Approve update** to allow the normal scheduled installation, or **Remind me in 7 days** to defer your decision. Approved updates normally install between **23:00 and 03:00** in the appliance's configured time zone, waiting while audio is active and avoiding the 15 minutes before or after a listed Adhan. An offered update is automatically approved 30 days after this appliance first detects it; reminders do not extend that deadline. A verified update can also be started with **Install now**. That action may interrupt audio and restart the appliance; confirm the on-screen prompt when ready.
 
 ![Touchscreen Updates tab showing v1.6.7-image and Check now](images/user-guide/updates-touch-v1.6.7.png)
 
@@ -150,7 +161,7 @@ MasjidFrame checks for signed stable releases automatically, normally once a wee
 
 *Updates in the Web UI. Screenshot from v1.6.7.*
 
-During an update, the display or browser may briefly lose its connection while the appliance restarts. Leave power connected. The appliance checks its health after boot and confirms the new system after its probation period; a failed trial can roll back automatically. The **Installed version** on the Updates page or the version in the Web UI identifies the software now running. After a successful update, an automatic check can clear the old installation entry because that release is no longer an available update; this does not mean it was rolled back.
+During an update, the display or browser may briefly lose its connection while the appliance restarts. Leave power connected. The appliance checks its health after boot and confirms the new system after its probation period; a failed trial can roll back automatically. The **Installed version** on the System page or the version in the Web UI identifies the software now running. After a successful update, an automatic check can clear the old installation entry because that release is no longer an available update; this does not mean it was rolled back.
 
 ## Troubleshooting
 
@@ -164,6 +175,6 @@ During an update, the display or browser may briefly lose its connection while t
 | Master Volume is unavailable | The chosen output may have no supported hardware mixer. Adjust the separate Masjid and Radio volumes or your speakers' own control. |
 | The phone cannot open the Web UI | Read the current address under **Network**, and confirm your phone can reach the appliance on the same local network. Guest Wi-Fi isolation can block access. |
 | The touchscreen controls do not open | On the portrait appliance, swipe from the top for Quick Settings or from the bottom for the main controls. |
-| An update seems stuck | Allow time for downloading, installation, reboot and probation. Reopen **Updates** after the appliance is reachable again. |
+| An update seems stuck | Allow time for downloading, installation, reboot and probation. Reopen **System** after the appliance is reachable again. |
 
 For installation, advanced diagnostics and supported systems, see the [Installation Guide](INSTALL.md). MasjidFrame depends on external live streams and timetable providers; their content and availability vary.

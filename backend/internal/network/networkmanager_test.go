@@ -164,3 +164,24 @@ func TestDHCPFQDNRequiresNetworkSuppliedDomain(t *testing.T) {
 		t.Fatalf("dhcpFQDN() = %q", got)
 	}
 }
+
+func TestForgetWiFi(t *testing.T) {
+	runner := &fakeRunner{responses: []runnerResponse{
+		{out: []byte("wired:802-3-ethernet\na:802-11-wireless\nb:wifi\nv:vpn\n")}, {}, {}, {out: []byte("wired:802-3-ethernet\nv:vpn\n")},
+	}}
+	if err := newNetworkManager(runner).ForgetWiFi(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if len(runner.calls) != 4 {
+		t.Fatal(runner.calls)
+	}
+	for i, id := range []string{"a", "b"} {
+		if !reflect.DeepEqual(runner.calls[i+1], []string{"connection", "delete", "uuid", id}) {
+			t.Fatal(runner.calls)
+		}
+	}
+	runner.responses = []runnerResponse{{out: []byte("a:wifi")}, {}, {out: []byte("a:wifi")}}
+	if err := newNetworkManager(runner).ForgetWiFi(t.Context()); err == nil {
+		t.Fatal("residual Wi-Fi ignored")
+	}
+}

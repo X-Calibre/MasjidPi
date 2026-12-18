@@ -141,6 +141,7 @@
         if (name) {
             resetInactivityTimer();
             loadPanel();
+            if (name === "quick") loadAudioOutputs();
         }
     }
 
@@ -221,7 +222,65 @@
         }
     }
 
+    const outputPanel = byID("applianceAudioOutput");
+    const outputChoices = byID("audioOutputChoices");
+    const outputMessage = byID("audioOutputMessage");
+    const refreshOutputs = byID("refreshAudioOutputs");
+    let loadingOutputs = false;
+
+    function renderAudioOutputs() {
+        outputPanel.classList.toggle("hidden", !status);
+        refreshOutputs.disabled = busy || loadingOutputs;
+        for (const button of outputChoices.children) {
+            const selected = button.value === status?.audio_device;
+            button.setAttribute("aria-pressed", String(selected));
+            button.disabled = busy || loadingOutputs || !status || selected;
+        }
+    }
+
+    async function loadAudioOutputs() {
+        if (loadingOutputs) return;
+        loadingOutputs = true;
+        outputChoices.replaceChildren();
+        outputMessage.textContent = "Checking audio outputs…";
+        renderAudioOutputs();
+        try {
+            const devices = await requestJSON("/api/player/volume?devices=1", {cache:"no-store"});
+            for (const device of devices || []) {
+                if (device.unavailable || !device.name) continue;
+                const button = document.createElement("button");
+                button.type = "button";
+                button.value = device.name;
+                button.textContent = device.description || device.name;
+                outputChoices.append(button);
+            }
+            outputMessage.textContent = outputChoices.children.length ? "" : "No audio outputs detected. Connect a device and tap Refresh.";
+        } catch (error) {
+            outputMessage.textContent = "Could not detect audio outputs. Tap Refresh to retry.";
+        } finally {
+            loadingOutputs = false;
+            renderAudioOutputs();
+        }
+    }
+
+    refreshOutputs.addEventListener("click", loadAudioOutputs);
+    outputChoices.addEventListener("click", event => {
+        const button = event.target.closest("button");
+        if (!button || button.disabled || busy) return;
+        runAction(async () => {
+            outputMessage.textContent = "Switching audio output…";
+            try {
+                await requestJSON("/api/player/volume", jsonOptions("POST", {audio_device:button.value}));
+                outputMessage.textContent = "";
+            } catch (error) {
+                await loadAudioOutputs();
+                outputMessage.textContent = "Could not save audio output. Check the connection and try again.";
+            }
+        });
+    });
+
     function renderStatus() {
+        renderAudioOutputs();
         if (!status) {
             statusBadge.textContent = "Offline";
             statusBadge.className = "appliance-listen-badge error";

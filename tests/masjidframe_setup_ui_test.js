@@ -14,6 +14,9 @@ const board = fs.readFileSync(path.join(root, "frontend/masjidboard.html"), "utf
 
 assert.match(startup, /http:\/\/127\.0\.0\.1:8080\/appliance/);
 assert.match(html, /Set up MasjidFrame/);
+assert.match(html, /<img class="brand-mark" src="favicon\.svg[^"]*"[^>]*alt="">/);
+assert.doesNotMatch(html, /class="brand-mark"[^>]*>M</);
+assert.match(html, /setup\.css\?v=20261218-setup-logo/);
 assert.match(html, /Choose your 2\.4 GHz Wi-Fi network/);
 assert.match(html, /id="wifiPassword"[^>]*readonly/);
 assert.match(html, /id="keyboard"[^>]*aria-label="On-screen keyboard"/);
@@ -21,10 +24,10 @@ assert.match(html, /id="addHiddenNetwork"[^>]*>Add hidden network</);
 assert.match(html, /id="wifiSSID"[^>]*readonly/);
 assert.match(html, /id="hiddenSecurity"/);
 assert.match(html, /id="returnToBoard"[^>]*href="\/masjidboard\.html\?profile=appliance-720"[^>]*hidden/);
-assert.match(html, /setup-720\.css\?v=20260907-keyboard-width/);
+assert.match(html, /setup-720\.css\?v=20261218-setup-logo/);
 assert.match(html, /masjidboard-themes\.css\?v=20260906-light-themes/);
 assert.match(html, /<body data-board-theme="emerald">/);
-assert.match(html, /setup\.js\?v=20260928-board-step-transition/);
+assert.match(html, /setup\.js\?v=20261218-setup-audio/);
 assert.match(html, /id="locationStep"/);
 assert.match(html, /id="retryLocationsButton"[^>]*>Try again</);
 assert.match(html, /id="deferBoardSetupButton"[^>]*>Set up Board later</);

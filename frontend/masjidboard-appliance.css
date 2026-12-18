@@ -620,3 +620,27 @@ body.appliance-layout {
 .appliance-quick-handle { width:76px; height:6px; margin:auto auto 0; border-radius:10px; background:var(--appliance-strong-line); touch-action:none; }
 .appliance-quick-sheet button:disabled,.appliance-quick-sheet input:disabled { opacity:.42; }
 .appliance-quick-sheet button:focus-visible,.appliance-quick-sheet input:focus-visible { outline:3px solid var(--appliance-heading-accent); outline-offset:2px; }
+
+/* Keep output selection available even when the device has no master mixer. */
+.audio-output-heading { display:flex; align-items:center; justify-content:space-between; }
+#applianceAudioOutput button {
+    min-height:54px;
+    padding:8px 18px;
+    border:1px solid var(--appliance-strong-line);
+    border-radius:12px;
+    background:var(--appliance-panel);
+    color:var(--appliance-text);
+    font-size:19px;
+    font-weight:700;
+}
+#audioOutputChoices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:6px; }
+#audioOutputChoices button { min-height:68px; overflow-wrap:anywhere; }
+#audioOutputChoices button:only-child { grid-column:1/-1; }
+#applianceAudioOutput button[aria-pressed="true"] {
+    background:var(--appliance-accent);
+    color:var(--appliance-highlight-text);
+    opacity:1;
+}
+#audioOutputChoices button[aria-pressed="true"]::before { content:"✓ "; }
+#audioOutputMessage { margin:8px 0 0; font-size:18px; }
+#audioOutputMessage:empty { display:none; }

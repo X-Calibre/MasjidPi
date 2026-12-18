@@ -10,9 +10,10 @@
     <link rel="stylesheet" href="masjidboard-display.css?v=20261002-dua-layout">
     <link rel="stylesheet" href="masjidboard-detailed.css?v=20261011-landscape-4k">
     <link rel="stylesheet" href="masjidboard-date-header.css?v=20260823-new-card-fixtures">
-    <link rel="stylesheet" href="masjidboard-appliance.css?v=20261002-dua-layout">
-    <link rel="stylesheet" href="masjidboard-appliance-720.css?v=20261011-notice-layout">
+    <link rel="stylesheet" href="masjidboard-appliance.css?v=20261218-audio-output">
+    <link rel="stylesheet" href="masjidboard-appliance-720.css?v=20261218-dhuhr-spacing">
     <link rel="stylesheet" href="masjidboard-themes.css?v=20260906-light-themes">
+    <link rel="stylesheet" href="reset-settings.css">
 </head>
 <body data-board-theme="emerald">
 <main class="board-shell" aria-live="polite">
@@ -134,6 +135,14 @@
                         </div>
                     </div>
                 </div>
+                <section id="applianceAudioOutput" class="appliance-quick-action-section hidden">
+                    <div class="audio-output-heading">
+                        <h3 id="audioOutputTitle">Audio Output</h3>
+                        <button id="refreshAudioOutputs" type="button">Refresh</button>
+                    </div>
+                    <div id="audioOutputChoices" role="group" aria-labelledby="audioOutputTitle"></div>
+                    <p id="audioOutputMessage" role="status"></p>
+                </section>
                 <section class="appliance-quick-action-section">
                     <h3>Masjid</h3>
                     <div class="appliance-listen-actions appliance-quick-masjid-actions" role="group" aria-label="Masjid playback">
@@ -175,7 +184,7 @@
                     <button id="applianceRadioTab" type="button" role="tab" data-touch-tab="radio" aria-controls="applianceRadioPanel" aria-selected="false">Radio</button>
                     <button id="applianceThemeTab" type="button" role="tab" data-touch-tab="theme" aria-controls="applianceThemePanel" aria-selected="false">Theme</button>
                     <button id="applianceNetworkTab" type="button" role="tab" data-touch-tab="network" aria-controls="applianceNetworkPanel" aria-selected="false">Network</button>
-                    <button id="applianceUpdatesTab" type="button" role="tab" data-touch-tab="updates" aria-controls="applianceUpdatesPanel" aria-selected="false">Updates</button>
+                    <button id="applianceUpdatesTab" type="button" role="tab" data-touch-tab="updates" aria-controls="applianceUpdatesPanel" aria-selected="false">System</button>
                 </nav>
                 <div class="appliance-listen-content">
                     <section id="applianceMasjidPanel" data-touch-panel="masjid" role="tabpanel" aria-labelledby="applianceMasjidTab">
@@ -239,6 +248,9 @@
                             </div>
                             <button type="button" data-update-check>Check now</button>
                         </div>
+                        <div class="appliance-update-settings reset-settings" data-reset hidden>
+                            <button type="button" data-reset-open>Reset Settings</button>
+                        </div>
                     </section>
                 </div>
             </section>
@@ -252,9 +264,10 @@
 <script src="masjidboard-display.js?v=20260905-zawaal-warning"></script>
 <script src="masjidboard-community-utils.js?v=20261011-notice-labels"></script>
 <script src="masjidboard-detailed.js?v=20261011-landscape-4k"></script>
-<script src="masjidboard-appliance.js?v=20261011-notice-layout"></script>
+<script src="masjidboard-appliance.js?v=20261218-dhuhr-spacing"></script>
 <script src="masjidboard-listen-toast.js?v=20260829-source-transition-toast"></script>
-<script src="masjidboard-touch-controls.js?v=20260911-stream-sorting"></script>
+<script src="masjidboard-touch-controls.js?v=20261218-audio-output"></script>
 <script src="update-status.js?v=20260917-touch-summary"></script>
+<script src="reset-settings.js"></script>
 </body>
 </html>

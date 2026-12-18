@@ -167,7 +167,8 @@ The wizard can:
 2. Connect to a visible network using the on-screen keyboard.
 3. Add a hidden password-protected or open network by entering its SSID manually.
 4. Select the initial country, province/region, town/city and MasjidBoard.
-5. Start the appliance Board after downloading its first timetable.
+5. Optionally search for a LiveMasjid stream and start Listen when installed. The audio choice is independent of Board setup.
+6. Review the saved choices and start MasjidFrame.
 
 After Wi-Fi connects, the wizard displays the appliance IPv4 URL and, when supplied by DHCP or network DNS, its FQDN URL. It does not invent a `.local` hostname. From a phone, tablet or computer on the same network, use either displayed address to configure Listen, audio, additional masjids and display preferences.
 

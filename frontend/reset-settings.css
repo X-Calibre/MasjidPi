@@ -1,0 +1,55 @@
+.reset-settings[hidden] { display:none; }
+.reset-confirm {
+    box-sizing:border-box;
+    width:min(32em, 92vw);
+    max-height:90vh;
+    overflow:auto;
+    margin:auto;
+    border:0;
+    border-radius:18px;
+    padding:1.5em;
+    background:var(--appliance-panel, var(--card));
+    color:var(--appliance-text, var(--text));
+    font:inherit;
+    line-height:1.45;
+    text-align:left;
+}
+.appliance-720-layout .reset-confirm { font-size:25px; }
+.reset-confirm::backdrop { background:rgba(0,0,0,.68); }
+.reset-confirm h2 { margin:0; font-size:1.4em; }
+.reset-confirm p { margin:1em 0; }
+.reset-confirm button, .reset-settings button[data-reset-open] {
+    display:block;
+    width:100%;
+    border:1px solid currentColor;
+    border-radius:12px;
+    padding:1em;
+    margin:0;
+    color:inherit;
+    background:transparent;
+    font:inherit;
+    font-weight:700;
+    cursor:pointer;
+}
+.appliance-720-layout .reset-settings button[data-reset-open] { font-size:21px; }
+.reset-settings button[data-reset-open], .reset-confirm button[data-hold] {
+    border:0;
+    background:#992331;
+    color:white;
+}
+.reset-confirm button[data-hold] {
+    touch-action:none;
+    transition:none;
+    -webkit-touch-callout:none;
+    -webkit-user-select:none;
+    user-select:none;
+    margin-bottom:.75em;
+    background-image:linear-gradient(#d02b39,#d02b39);
+    background-repeat:no-repeat;
+    background-size:0% 100%;
+}
+.reset-confirm button[data-hold].holding {
+    background-size:100% 100%;
+    transition:background-size 5s linear;
+}
+.reset-confirm button:disabled { opacity:.65; cursor:wait; }

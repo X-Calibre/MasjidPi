@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"errors"
 	"sync"
 	"time"
 
@@ -13,6 +14,8 @@ import (
 // into the updates package.
 type applianceUpdates struct {
 	*updates.Controller
+	installGate       sync.Mutex
+	resetPending      bool
 	mu                sync.RWMutex
 	playback          updatePlaybackProvider
 	board             updateBoardProvider
@@ -95,6 +98,12 @@ func (a *applianceUpdates) Install(
 	immediate bool,
 	interruptPlayback bool,
 ) (updates.State, error) {
+	a.installGate.Lock()
+	defer a.installGate.Unlock()
+	if a.resetPending {
+		return updates.State{}, errors.New("reset pending")
+	}
+
 	a.mu.RLock()
 	playbackProvider := a.playback
 	boardProvider := a.board
@@ -124,6 +133,12 @@ func (a *applianceUpdates) StartInstall(
 	immediate bool,
 	interruptPlayback bool,
 ) (updates.State, error) {
+	a.installGate.Lock()
+	defer a.installGate.Unlock()
+	if a.resetPending {
+		return updates.State{}, errors.New("reset pending")
+	}
+
 	a.mu.RLock()
 	playbackProvider := a.playback
 	boardProvider := a.board
@@ -153,6 +168,12 @@ func (a *applianceUpdates) InstallAutomatic(
 	ctx context.Context,
 	now time.Time,
 ) (updates.State, bool, error) {
+	a.installGate.Lock()
+	defer a.installGate.Unlock()
+	if a.resetPending {
+		return updates.State{}, false, errors.New("reset pending")
+	}
+
 	state, err := a.Status()
 	if err != nil || !updates.AutomaticInstallDue(state, now) {
 		return state, false, err

@@ -11,8 +11,6 @@ body.setup-720-layout { min-width:720px; min-height:1280px; }
 .setup-720-layout .brand-mark {
     width:76px;
     height:76px;
-    border-radius:22px 22px 29px 29px;
-    font-size:41px;
 }
 .setup-720-layout .eyebrow,
 .setup-720-layout .step-number { font-size:18px; }

@@ -55,6 +55,16 @@ body.appliance-720-layout {
 .appliance-720-layout .appliance-daily-times { margin-top:12px; }
 .appliance-720-layout .appliance-daily-row { height:64px; padding:0 22px; font-size:25px; }
 .appliance-720-layout .appliance-daily-row strong { min-width:180px; font-size:29px; }
+.appliance-720-layout .appliance-special-dhuhr {
+    font-size:25px;
+    line-height:29px;
+}
+.appliance-720-layout .appliance-special-dhuhr small {
+    display:block;
+    margin-top:3px;
+    font-size:18px;
+    line-height:22px;
+}
 
 .appliance-720-layout .appliance-footer { bottom:23px; left:36px; right:36px; font-size:13px; }
 .appliance-720-layout .appliance-dots { gap:10px; }

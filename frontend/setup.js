@@ -438,17 +438,20 @@
 		});
 	}
 
-	async function deferBoardSetup() {
-		deferBoardSetupButton.disabled = true;
-		try {
-			await setBoardSetupDeferred(true);
-			window.location.replace(boardURL);
-		} catch (_) {
-			document.getElementById("locationStatus").textContent =
-				"Could not save this choice. Try again.";
-			deferBoardSetupButton.disabled = false;
-		}
-	}
+    const skipEmptyBoard = document.getElementById("skipEmptyBoard");
+
+    async function deferBoardSetup() {
+        deferBoardSetupButton.disabled = skipEmptyBoard.disabled = true;
+        try {
+            await setBoardSetupDeferred(true);
+            selectedMasjid = null;
+            await offerAudio();
+        } catch (_) {
+            document.getElementById(masjidStep.hidden ? "locationStatus" : "masjidStatus").textContent =
+                "Could not save this choice. Try again.";
+            deferBoardSetupButton.disabled = skipEmptyBoard.disabled = false;
+        }
+    }
 
     function showLocationStep() {
         document.body.classList.remove("masjid-step-open");
@@ -468,6 +471,8 @@
         masjidList.replaceChildren();
         selectedMasjid = null;
         finishSetupButton.disabled = true;
+        finishSetupButton.hidden = !records.length;
+        skipEmptyBoard.hidden = Boolean(records.length);
         records.forEach((record) => {
             const label = document.createElement("label");
             label.className = "masjid-option";
@@ -517,7 +522,7 @@
             document.getElementById("masjidLocation").textContent = [location.city, location.region, location.country].filter(Boolean).join(", ");
             document.getElementById("masjidStatus").textContent = records.length
                 ? `${records.length} MasjidBoard${records.length === 1 ? "" : "s"} found`
-                : "No MasjidBoards were found for this location. Choose another location.";
+                : "No MasjidBoards found. Change location or set up Board later.";
             renderMasjids(records);
         } catch (error) {
             document.getElementById("locationStatus").textContent =
@@ -528,6 +533,181 @@
             findMasjidsButton.textContent = "Find masjids";
         }
     }
+
+    const audioStep = document.getElementById("audioStep");
+    const audioList = document.getElementById("audioList");
+    const audioSearch = document.getElementById("audioSearch");
+    const audioStatus = document.getElementById("audioStatus");
+    const clearAudio = document.getElementById("clearAudio");
+    const retryAudio = document.getElementById("retryAudio");
+    const skipAudio = document.getElementById("skipAudio");
+    const saveAudio = document.getElementById("saveAudio");
+    let audioStreams = [];
+    let selectedAudio = null;
+    let savedAudio = null;
+
+    function showReady() {
+        setKeyboardOpen(false);
+        document.body.classList.remove("masjid-step-open");
+        audioStep.hidden = true;
+        locationStep.hidden = masjidStep.hidden = true;
+        successStep.hidden = false;
+        document.getElementById("successHeading").textContent = "MasjidFrame is ready";
+        document.getElementById("successNetwork").textContent = selectedMasjid
+            ? "MasjidBoard: " + selectedMasjid.name : "MasjidBoard setup deferred";
+        const summary = document.getElementById("successAudio");
+        summary.hidden = !savedAudio;
+        if (savedAudio) summary.textContent = "Masjid audio: " + savedAudio.name;
+        document.getElementById("continueButton").textContent = "Start MasjidFrame";
+        continueAction = () => window.location.replace(boardURL);
+        void loadDeviceAccess();
+    }
+
+    function normaliseAudio(text) {
+        return (text || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+            .replace(/['’‘]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    }
+
+    function rankAudioStreams(streams, board) {
+        const name = normaliseAudio(board?.name);
+        const city = normaliseAudio(board?.city);
+        const words = name.split(" ").filter(word => word && !["masjid", "musjid", "mosque", "al"].includes(word));
+        return streams.map(stream => {
+            const title = normaliseAudio(stream.name);
+            const search = title + " " + normaliseAudio(stream.location);
+            const titleWords = title.split(" ");
+            const match = words.length > 0 && words.every(word => titleWords.includes(word));
+            const local = city && (" " + search + " ").includes(" " + city + " ");
+            const rank = (match ? 4 : 0) + (local ? 2 : 0) + (name && title === name ? 1 : 0);
+            return {stream, search, rank, match};
+        }).sort((a, b) => b.rank - a.rank || a.stream.name.localeCompare(b.stream.name));
+    }
+
+    function renderAudioStreams() {
+        selectedAudio = null;
+        saveAudio.disabled = true;
+        const terms = normaliseAudio(audioSearch.value).split(" ");
+        const matches = audioStreams.filter(item => terms.every(term => item.search.includes(term)));
+        audioList.replaceChildren();
+        audioList.scrollTop = 0;
+        audioStatus.textContent = !matches.length ? "No matches. Try another name or town."
+            : !audioSearch.value && matches[0].match ? "Possible matches first. Check the location before selecting."
+            : matches.length === 1 ? "1 stream found" : matches.length + " streams found";
+        // Limit the number of elements created per keystroke on the Pi.
+        let offset = 0;
+        function appendPage() {
+            for (const {stream} of matches.slice(offset, offset + 20)) {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "masjid-option";
+                button.setAttribute("aria-pressed", "false");
+                const details = document.createElement("span");
+                const title = document.createElement("strong");
+                title.textContent = stream.name;
+                details.append(title);
+                if (stream.location) {
+                    const location = document.createElement("small");
+                    location.textContent = stream.location;
+                    details.append(location);
+                }
+                button.append(details);
+                button.addEventListener("click", () => {
+                    if (audioList.inert) return;
+                    setKeyboardOpen(false);
+                    selectedAudio = stream;
+                    for (const option of audioList.querySelectorAll(".masjid-option")) {
+                        option.classList.toggle("selected", option === button);
+                        option.setAttribute("aria-pressed", String(option === button));
+                    }
+                    saveAudio.disabled = false;
+                    audioStatus.textContent = "Selected: " + stream.name;
+                });
+                audioList.append(button);
+            }
+            offset += 20;
+            if (offset < matches.length) {
+                const more = document.createElement("button");
+                more.type = "button";
+                more.className = "secondary-button";
+                more.textContent = "Show more";
+                more.addEventListener("click", () => { more.remove(); appendPage(); });
+                audioList.append(more);
+            }
+        }
+        appendPage();
+    }
+
+    async function loadAudioStreams() {
+        retryAudio.hidden = true;
+        audioStatus.textContent = "Loading LiveMasjid streams…";
+        audioSearch.disabled = clearAudio.disabled = true;
+        try {
+            const streams = await jsonRequest("/api/streams?kind=masjid");
+            if (!streams?.length) throw new Error("Empty catalogue");
+            audioStreams = rankAudioStreams(streams, selectedMasjid);
+            audioSearch.disabled = clearAudio.disabled = false;
+            renderAudioStreams();
+        } catch (_) {
+            audioStatus.textContent = "LiveMasjid streams are unavailable. Try again or set up audio later.";
+            retryAudio.hidden = false;
+        }
+    }
+
+    async function offerAudio() {
+        try {
+            const components = await jsonRequest("/api/components");
+            if (!components?.listen) return showReady();
+            const current = await jsonRequest("/api/listen/status");
+            if (current?.masjid_id) {
+                savedAudio = {name:current.masjid_name || current.masjid_id};
+                return showReady();
+            }
+        } catch (_) {
+            // Allow retry or skip even if Listen status is temporarily unavailable.
+        }
+        locationStep.hidden = masjidStep.hidden = true;
+        document.body.classList.add("masjid-step-open");
+        audioStep.hidden = false;
+        await loadAudioStreams();
+    }
+
+    async function saveAndListen() {
+        if (!selectedAudio || saveAudio.disabled) return;
+        setKeyboardOpen(false);
+        const choice = selectedAudio;
+        saveAudio.disabled = skipAudio.disabled = audioSearch.disabled = clearAudio.disabled = true;
+        audioList.inert = true;
+        audioStatus.textContent = "Saving masjid audio…";
+        const put = body => ({method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+        try {
+            const status = await jsonRequest("/api/listen/selection", put({masjid_id:choice.id}));
+            savedAudio = choice;
+            if (status.masjid_enabled === false) await jsonRequest("/api/listen/power", put({module:"masjid", enabled:true}));
+            if (!status.listening) await jsonRequest("/api/listen/start", {method:"POST"});
+            showReady();
+        } catch (_) {
+            audioStatus.textContent = savedAudio === choice
+                ? "Stream saved. Could not start Listen. Retry or start it later from the Board."
+                : "Could not save this stream. Try again or choose another.";
+            if (savedAudio) skipAudio.textContent = "Continue";
+        } finally {
+            audioList.inert = false;
+            saveAudio.disabled = skipAudio.disabled = audioSearch.disabled = clearAudio.disabled = false;
+        }
+    }
+
+    audioSearch.addEventListener("click", () => {
+        activeKeyboardInput = audioSearch;
+        shifted = symbols = false;
+        setKeyboardOpen(true);
+    });
+    clearAudio.addEventListener("click", () => {
+        audioSearch.value = "";
+        renderAudioStreams();
+    });
+    retryAudio.addEventListener("click", loadAudioStreams);
+    skipAudio.addEventListener("click", showReady);
+    saveAudio.addEventListener("click", saveAndListen);
 
     async function finishSetup() {
         if (!selectedMasjid) return;
@@ -541,14 +721,7 @@
                 body: JSON.stringify({catalogue_ids: [selectedMasjid.id]})
             });
 			await setBoardSetupDeferred(false);
-            document.body.classList.remove("masjid-step-open");
-            masjidStep.hidden = true;
-            successStep.hidden = false;
-            document.getElementById("successHeading").textContent = "MasjidFrame is ready";
-            document.getElementById("successNetwork").textContent = selectedMasjid.name;
-            document.getElementById("continueButton").textContent = "Start MasjidFrame";
-            continueAction = () => window.location.replace(boardURL);
-            await loadDeviceAccess();
+            await offerAudio();
         } catch (error) {
             document.getElementById("masjidStatus").textContent = `Could not save this masjid: ${error.message}`;
             finishSetupButton.disabled = false;
@@ -558,7 +731,10 @@
 
     keyboardRows.addEventListener("click", (event) => {
         const key = event.target.closest("[data-key]");
-        if (key) pressKey(key.dataset.key);
+        if (!key) return;
+        const before = activeKeyboardInput.value;
+        pressKey(key.dataset.key);
+        if (activeKeyboardInput === audioSearch && audioSearch.value !== before) renderAudioStreams();
     });
     ssid.addEventListener("click", () => {
         activeKeyboardInput = ssid;
@@ -640,6 +816,7 @@
     findMasjidsButton.addEventListener("click", findMasjids);
 	retryLocationsButton.addEventListener("click", () => void attemptHierarchyLoad());
 	deferBoardSetupButton.addEventListener("click", () => void deferBoardSetup());
+    skipEmptyBoard.addEventListener("click", deferBoardSetup);
     finishSetupButton.addEventListener("click", finishSetup);
     document.getElementById("backToLocation").addEventListener("click", showLocationStep);
     document.getElementById("continueButton").addEventListener("click", () => continueAction());

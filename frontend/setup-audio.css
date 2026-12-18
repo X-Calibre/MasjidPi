@@ -1,0 +1,21 @@
+#audioStep {
+    display:flex;
+    flex-direction:column;
+    min-height:0;
+    flex:1 1 auto;
+}
+#audioStep > :not(#audioList) { flex:none; }
+#audioList { align-content:start; grid-auto-rows:max-content; margin-top:0; }
+#audioList button {
+    grid-template-columns:minmax(0,1fr) auto;
+    color:var(--text);
+    text-align:left;
+    overflow-wrap:anywhere;
+}
+#audioList .selected::after { content:"✓"; color:var(--green); font-size:30px; }
+#audioList small { font-weight:400; }
+#audioStep .audio-actions { display:grid; grid-template-columns:2fr 3fr; gap:12px; margin-top:16px; }
+#audioStep .primary-button { margin-top:0; }
+body.keyboard-open.masjid-step-open .setup-header,
+body.keyboard-open #audioHint { display:none; }
+#successAudio, #successNetwork { overflow-wrap:anywhere; }

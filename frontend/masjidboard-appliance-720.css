@@ -55,9 +55,13 @@ body.appliance-720-layout {
 .appliance-720-layout .appliance-daily-times { margin-top:12px; }
 .appliance-720-layout .appliance-daily-row { height:64px; padding:0 22px; font-size:25px; }
 .appliance-720-layout .appliance-daily-row strong { min-width:180px; font-size:29px; }
+/* The 11-row card has 22px spare above the footer. Use 16px for Dhuhr. */
+.appliance-720-layout .appliance-daily-row:has(> .appliance-special-dhuhr) {
+    height:80px;
+}
 .appliance-720-layout .appliance-special-dhuhr {
-    font-size:25px;
-    line-height:29px;
+    font-size:inherit;
+    line-height:40px;
 }
 .appliance-720-layout .appliance-special-dhuhr small {
     display:block;

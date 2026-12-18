@@ -63,3 +63,8 @@ The combined source passed Go race tests across 27 packages, go vet, 26 JavaScri
 ## Return to the previous version
 
 Power the Pi down and reinstall the untouched original card. A software downgrade cannot restore settings erased by a reset.
+
+## Raspberry Pi 3 Model B trial on v1.6.9-image
+
+- #128 — Switching between built-in audio and external stereo passed on the prototype.
+- #124 — The RC2 photo showed no overlap, but Dhuhr was too small. The larger label and taller row await confirmation on the device.

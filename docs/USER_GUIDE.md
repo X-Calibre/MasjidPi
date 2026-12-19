@@ -1,13 +1,13 @@
 # MasjidFrame Appliance User Guide
 
-MasjidFrame brings live masjid audio, Islamic radio and a rotating MasjidBoard display into one home appliance. This guide describes v1.7.0-rc.4 and starts with the portrait touchscreen appliance. Your appliance may have **Board**, **Listen**, or both enabled; controls for an unavailable component will not appear.
+MasjidFrame brings live masjid audio, Islamic radio and a rotating MasjidBoard display into one home appliance. This guide describes v1.7.0-rc.5 and starts with the portrait touchscreen appliance. Your appliance may have **Board**, **Listen**, or both enabled; controls for an unavailable component will not appear.
 
 All screenshots in this guide are from **v1.6.7** and are retained as earlier-version examples. The screenshots predate the System tab, audio setup and touchscreen output selector.
 
 ## Get started on the appliance
 
 1. Connect the appliance to power and wait for the welcome screen. On a new portrait appliance, setup opens automatically.
-2. Choose a **2.4 GHz Wi-Fi** network. For a network that is not listed, choose **Add hidden network**, enter its exact name and select its security type. Enter the password with the on-screen keyboard, then select **Connect**.
+2. Choose a **2.4 GHz Wi-Fi** network. For a network that is not listed, choose **Add hidden network**, enter its exact name and select its security type. Enter the password with the on-screen keyboard, then select **Connect**. The appliance checks the date and time before opening location setup. If the clock has not synchronised after 30 seconds, tap **Retry** or **Continue Anyway**. MasjidBoard may need the correct time before it can connect.
 3. Choose your country, province or region, town or city, and time zone. Select **Find masjids**, then choose a MasjidBoard. If the masjid catalogue is temporarily unavailable, use the on-screen retry or **Set up Board later** option.
 4. If Listen is installed and no masjid audio is selected, **Choose masjid audio** offers LiveMasjid streams. Check the town of any suggested match or search for a different masjid with the on-screen keyboard. You can choose an offline stream. **Save and listen** adds the selected audio stream to Favourites and enables listening, including after a restart. **Set up later** leaves audio settings unchanged. This choice is available even if you defer Board setup.
 5. Review the selections and tap **Start MasjidFrame**. The appliance opens the Board. Subsequent boots go straight to the configured display. If you chose **Set up Board later**, it shows **MasjidBoard is not configured**, including after a reboot. Select **Set up MasjidBoard** to return directly to Step 2; you do not need to repeat Wi-Fi setup.

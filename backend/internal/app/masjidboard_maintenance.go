@@ -10,6 +10,7 @@ import (
 	"github.com/X-Calibre/MasjidFrame/backend/internal/masjidboard/maintenance"
 	"github.com/X-Calibre/MasjidFrame/backend/internal/masjidboard/provider/masjidboardlive"
 	"github.com/X-Calibre/MasjidFrame/backend/internal/masjidboard/scope"
+	"github.com/X-Calibre/MasjidFrame/backend/internal/network"
 )
 
 const masjidBoardMaintenanceCheckInterval = 24 * time.Hour
@@ -55,8 +56,9 @@ func monitorMasjidBoardMaintenance(ctx context.Context, service *maintenance.Ser
 		}
 	}
 
-	// Check immediately after startup. Persisted timestamps keep this cheap when
-	// the weekly refresh is not due.
+	if !network.WaitForStartup(ctx, "masjidboardlive.com") {
+		return
+	}
 	run()
 
 	ticker := time.NewTicker(masjidBoardMaintenanceCheckInterval)

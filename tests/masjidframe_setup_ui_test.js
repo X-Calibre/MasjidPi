@@ -27,7 +27,7 @@ assert.match(html, /id="returnToBoard"[^>]*href="\/masjidboard\.html\?profile=ap
 assert.match(html, /setup-720\.css\?v=20261218-setup-logo/);
 assert.match(html, /masjidboard-themes\.css\?v=20260906-light-themes/);
 assert.match(html, /<body data-board-theme="emerald">/);
-assert.match(html, /setup\.js\?v=20261218-setup-audio-favourites/);
+assert.match(html, /setup\.js\?v=20261219-clock/);
 assert.match(html, /id="locationStep"/);
 assert.match(html, /id="retryLocationsButton"[^>]*>Try again</);
 assert.match(html, /id="deferBoardSetupButton"[^>]*>Set up Board later</);
@@ -68,7 +68,7 @@ assert.match(js, /\/api\/masjidboard\/catalogue\/refresh/);
 assert.match(js, /\/api\/masjidboard\/selection/);
 assert.match(js, /selection\?\.configured === true/);
 assert.match(js, /requestedStep === "location"/);
-assert.doesNotMatch(js, /setTimeout/);
+assert.match(js, /api\/setup\/clock/);
 assert.match(js, /MasjidBoard is temporarily unavailable/);
 assert.match(js, /\/api\/setup\/board/);
 assert.match(js, /setBoardSetupDeferred\(true\)/);

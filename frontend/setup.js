@@ -133,9 +133,68 @@
         try {
             payload = await response.json();
         } catch (_) {}
-        if (!response.ok) throw new Error(payload?.error || `Request failed (${response.status})`);
+        if (!response.ok) {
+            const error = new Error(payload?.error || `Request failed (${response.status})`);
+            error.status = response.status;
+            throw error;
+        }
         return payload;
     }
+
+    const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+    async function boardRequest(url, options) {
+        const delays = [2000, 5000, 10000];
+        for (let attempt = 0; ; attempt++) {
+            try {
+                return await jsonRequest(url, options);
+            } catch (error) {
+                const transient = error instanceof TypeError || [408, 429, 500, 502, 503, 504].includes(error.status);
+                if (!transient || attempt >= delays.length) throw error;
+                document.getElementById("locationStatus").textContent = "Connecting to MasjidBoard…";
+                await delay(delays[attempt]);
+            }
+        }
+    }
+
+    const clockStep = document.getElementById("clockStep");
+    const clockRecovery = document.getElementById("clockRecovery");
+    let clockChecked = false;
+
+    async function prepareClock() {
+        locationStep.hidden = true;
+        clockStep.hidden = false;
+        clockRecovery.hidden = true;
+        const status = document.getElementById("clockStatus");
+        status.textContent = "Synchronising date and time…";
+        // Monotonic time stays valid even when NTP jumps the system clock.
+        const deadline = performance.now() + 30000;
+        while (performance.now() < deadline) {
+            const start = performance.now();
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), Math.min(1000, deadline - start));
+            try {
+                const result = await jsonRequest("/api/setup/clock", {signal: controller.signal});
+                if (result?.synchronized) return finishClock();
+            } catch (_) {
+                // An unavailable local status endpoint must not block setup indefinitely.
+            } finally {
+                clearTimeout(timer);
+            }
+            await delay(Math.max(0, Math.min(deadline, start + 1000) - performance.now()));
+        }
+        status.textContent = "The clock hasn’t synchronised yet. MasjidBoard may be unavailable until the time is correct.";
+        clockRecovery.hidden = false;
+    }
+
+    function finishClock() {
+        clockChecked = true;
+        clockStep.hidden = true;
+        showLocationStep();
+    }
+
+    document.getElementById("retryClock").addEventListener("click", prepareClock);
+    document.getElementById("skipClock").addEventListener("click", finishClock);
 
     const supportedBoardThemes = new Set(["emerald", "midnight", "slate", "ruby", "light", "ivory", "sage", "sky", "rose", "black-white"]);
 
@@ -243,17 +302,13 @@
             configured = selection?.configured === true;
         } catch (_) {}
 
+        if (!configured) return prepareClock();
         successStep.hidden = false;
         document.getElementById("successHeading").textContent = "MasjidFrame is online";
         document.getElementById("successNetwork").textContent = `Connected to ${currentNetwork.ssid}`;
+        document.getElementById("continueButton").textContent = "Start MasjidFrame";
+        continueAction = () => window.location.replace(boardURL);
         await loadDeviceAccess();
-        if (configured) {
-            document.getElementById("continueButton").textContent = "Start MasjidFrame";
-            continueAction = () => window.location.replace(boardURL);
-        } else {
-            document.getElementById("continueButton").textContent = "Choose your location";
-            continueAction = showLocationStep;
-        }
     }
 
     async function loadDeviceAccess() {
@@ -407,13 +462,14 @@
         retryLocationsButton.disabled = true;
 		locationRecovery.hidden = true;
         status.textContent = "Loading locations…";
-        hierarchy = await jsonRequest("/api/masjidboard/hierarchy");
+        hierarchy = await boardRequest("/api/masjidboard/hierarchy");
         if (!countries().length) {
+            if (!clockChecked) return prepareClock();
             status.textContent = "Downloading the location list…";
-            await jsonRequest("/api/masjidboard/hierarchy/refresh", {method: "POST"});
-            hierarchy = await jsonRequest("/api/masjidboard/hierarchy");
+            await boardRequest("/api/masjidboard/hierarchy/refresh", {method: "POST"});
+            hierarchy = await boardRequest("/api/masjidboard/hierarchy");
         }
-        populateCountries();
+        if (!selectedCountry()) populateCountries();
 		if (!countries().length) throw new Error("no locations available");
 		status.textContent = "Select the location nearest to your masjid.";
 		retryLocationsButton.disabled = false;
@@ -499,8 +555,11 @@
     async function findMasjids() {
         const location = locationValue();
         if (!location.country || !location.city || !selectedTimezone) return;
+        locationRecovery.hidden = true;
         findMasjidsButton.disabled = true;
         findMasjidsButton.textContent = "Finding masjids…";
+        const fields = [countryButton, regionButton, cityButton, timezoneButton];
+        fields.forEach(field => { field.disabled = true; });
         document.getElementById("locationStatus").textContent = "Saving your location and retrieving MasjidBoards…";
         try {
             await jsonRequest("/api/setup/timezone", {
@@ -513,8 +572,8 @@
                 headers: {"Content-Type": "application/json"},
                 body: JSON.stringify({locations: [location]})
             });
-            await jsonRequest("/api/masjidboard/catalogue/refresh", {method: "POST"});
-            const catalogue = await jsonRequest("/api/masjidboard/catalogue?status=active");
+            await boardRequest("/api/masjidboard/catalogue/refresh", {method: "POST"});
+            const catalogue = await boardRequest("/api/masjidboard/catalogue?status=active");
             const records = Array.isArray(catalogue?.records) ? catalogue.records : [];
             locationStep.hidden = true;
             masjidStep.hidden = false;
@@ -531,6 +590,7 @@
         } finally {
             updateFindMasjidsButton();
             findMasjidsButton.textContent = "Find masjids";
+            fields.forEach(field => { field.disabled = false; });
         }
     }
 
@@ -825,7 +885,7 @@
     ));
     document.getElementById("closePicker").addEventListener("click", closePicker);
     findMasjidsButton.addEventListener("click", findMasjids);
-	retryLocationsButton.addEventListener("click", () => void attemptHierarchyLoad());
+	retryLocationsButton.addEventListener("click", () => countries().length && selectedCityName ? findMasjids() : attemptHierarchyLoad());
 	deferBoardSetupButton.addEventListener("click", () => void deferBoardSetup());
     skipEmptyBoard.addEventListener("click", deferBoardSetup);
     finishSetupButton.addEventListener("click", finishSetup);

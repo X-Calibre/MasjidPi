@@ -81,6 +81,17 @@
             <button id="continueButton" class="primary-button" type="button">Choose your masjid</button>
         </section>
 
+        <section id="clockStep" class="setup-step success-step" aria-labelledby="clockHeading" hidden>
+            <div class="success-icon" aria-hidden="true">✓</div>
+            <p class="step-number">Connected to Wi-Fi</p>
+            <h2 id="clockHeading">Preparing MasjidFrame</h2>
+            <p id="clockStatus" role="status">Synchronising date and time…</p>
+            <div id="clockRecovery" class="location-recovery" hidden>
+                <button id="retryClock" class="primary-button" type="button">Retry</button>
+                <button id="skipClock" class="secondary-button" type="button">Continue Anyway</button>
+            </div>
+        </section>
+
         <section id="locationStep" class="setup-step" aria-labelledby="locationHeading" hidden>
             <p class="step-number">Step 2</p>
             <h2 id="locationHeading">Choose your location</h2>
@@ -148,6 +159,6 @@
         <div id="pickerOptions" class="picker-options"></div>
     </section>
 
-    <script src="setup.js?v=20261218-setup-audio-favourites"></script>
+    <script src="setup.js?v=20261219-clock"></script>
 </body>
 </html>

@@ -161,6 +161,7 @@ func New(config Config, dependencies Dependencies) *Server {
 		mux.HandleFunc("/api/setup/wifi/networks", server.wifiNetworks)
 		mux.HandleFunc("/api/setup/wifi/connect", server.wifiConnect)
 		mux.HandleFunc("/api/setup/device-access", server.deviceAccess)
+		mux.HandleFunc("/api/setup/clock", setupClock)
 		mux.HandleFunc("/api/setup/timezones", server.timezones)
 		mux.HandleFunc("/api/setup/timezone", server.timezone)
 		mux.HandleFunc("/api/setup/board", server.boardSetup)

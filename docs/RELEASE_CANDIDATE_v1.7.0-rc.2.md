@@ -72,3 +72,15 @@ Power the Pi down and reinstall the untouched original card. A software downgrad
 - #129 — The initial Wi-Fi screen showed the full logo in dark mode.
 - #127 — Wi-Fi connection, time zone configuration, cleared prior selection, timetable selection and the audio selection screen with suggestions where available passed. After a normal reboot, Wi-Fi, time zone, timetable and audio selections persisted and setup stayed closed. Live playback was not separately reported.
 - #128 — External stereo selection, volume and brightness persisted after reboot.
+- #125 — Web reset worked by IP. The prototype's custom DNS alias was rejected. The alias and fixed-height status area require a retest.
+
+## Custom LAN name for Reset Settings
+
+For a trusted DNS alias that differs from the Pi hostname and the name supplied by the network, set one exact hostname in a masjidframe.service drop-in. Use a name under your control, without scheme, port, path or wildcard. For example, run `sudo systemctl edit masjidframe` and add
+
+```ini
+[Service]
+Environment=MASJIDFRAME_RESET_HOST=frame-3.internal.example
+```
+
+Restart masjidframe.service. This administrator setting survives Reset Settings. Remove it when moving the device to a different network. The local client, same-origin and five-second hold checks still apply.

@@ -16,6 +16,11 @@
 }
 .appliance-720-layout .reset-confirm { font-size:25px; }
 .reset-confirm::backdrop { background:rgba(0,0,0,.68); }
+.reset-confirm [role=status] {
+    height:4.35em;
+    overflow:auto;
+    overflow-wrap:anywhere;
+}
 .reset-confirm h2 { margin:0; font-size:1.4em; }
 .reset-confirm p { margin:1em 0; }
 .reset-confirm button, .reset-settings button[data-reset-open] {

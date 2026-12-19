@@ -3,6 +3,7 @@ package api
 import (
 	"encoding/json"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 )
@@ -44,4 +45,33 @@ func TestResetHold(t *testing.T) {
 	if calls != 1 {
 		t.Fatal(calls)
 	}
+}
+
+func TestResetCustomHostname(t *testing.T) {
+	const host = "frame-3.internal.example"
+	t.Setenv("MASJIDFRAME_RESET_HOST", "")
+	h := resetHandler{reset: func() error { t.Fatal("unexpected reset"); return nil }, now: time.Now}
+	check := func(name, origin, peer string, want int) string {
+		t.Helper()
+		r := httptest.NewRequest("POST", "http://"+name+":8080/api/system/reset", nil)
+		r.RemoteAddr = peer
+		r.Header.Set("Origin", "http://"+origin+":8080")
+		r.Header.Set("X-MasjidFrame-Reset", "begin")
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		if w.Code != want {
+			t.Fatalf("%s %s %s: got %d want %d", name, origin, peer, w.Code, want)
+		}
+		return w.Body.String()
+	}
+	const lan = "10.1.2.3:4567"
+	if !strings.Contains(check(host, host, lan, 403), "local IP address") {
+		t.Fatal("missing hostname guidance")
+	}
+	t.Setenv("MASJIDFRAME_RESET_HOST", "Frame-3.internal.example.")
+	check(host, host, lan, 200)
+	check(host, "other.example", lan, 403)
+	check(host, host, "203.0.113.5:4567", 403)
+	check("other."+host, "other."+host, lan, 403)
+	check(host+".other", host+".other", lan, 403)
 }

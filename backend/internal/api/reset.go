@@ -47,8 +47,12 @@ func (h *resetHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	action := r.Header.Get("X-MasjidFrame-Reset")
 	if err != nil || !(ip.IsLoopback() || ip.IsPrivate() || ip.IsLinkLocalUnicast()) ||
-		r.Header.Get("Origin") != scheme+r.Host || action == "" || !h.knownHost(r) {
+		r.Header.Get("Origin") != scheme+r.Host || action == "" {
 		writeError(w, 403, "Use the appliance on your local network.")
+		return
+	}
+	if !h.knownHost(r) {
+		writeError(w, 403, "Unrecognised hostname. Open System using the device’s local IP address.")
 		return
 	}
 	h.mu.Lock()
@@ -79,7 +83,12 @@ func (h *resetHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 // Do not accept an arbitrary DNS name just because it resolves to a LAN IP.
 func (h *resetHandler) knownHost(r *http.Request) bool {
-	host := (&url.URL{Host: r.Host}).Hostname()
+	host := strings.TrimSuffix((&url.URL{Host: r.Host}).Hostname(), ".")
+	// An administrator can designate a trusted LAN alias independent of DHCP.
+	alias := strings.TrimSuffix(strings.TrimSpace(os.Getenv("MASJIDFRAME_RESET_HOST")), ".")
+	if alias != "" && strings.EqualFold(host, alias) {
+		return true
+	}
 	if _, err := netip.ParseAddr(host); err == nil || host == "localhost" {
 		return true
 	}

@@ -6,7 +6,7 @@ This test release combines the v1.7.0 features and the follow-up changes tested 
 
 - #124 — On the portrait display, Dhuhr matches other labels. The Sunday and public holiday subtitle has extra room in a taller row.
 - #125 — Reset Settings is available on the touchscreen and Web UI for Pi appliances with Board installed. Hold for five seconds to erase settings and all Wi-Fi profiles. The device restarts into setup.
-- #127 — First-run setup offers audio suggestions, search and independent Board and Listen choices.
+- #127 — First-run setup offers audio suggestions, search and independent Board and Listen choices. Save and listen adds the chosen stream to Favourites.
 - #128 — Switch between built-in and external stereo output from the touchscreen. Only one output plays at a time.
 - #129 — The setup screen uses the MasjidFrame logo.
 - Go 1.26.12, five dependency updates and a fix for delayed stream startup when status polling coincides with the timer.
@@ -34,6 +34,7 @@ The [RC2 trial log](RELEASE_CANDIDATE_v1.7.0-rc.2.md) records the prototype resu
 
 ### Setup and reset on a disposable configuration
 
+- [ ] Select a different audio masjid from the timetable. Confirm it appears once in Favourites after restarting, even if offline. Skipping audio should leave favourites unchanged.
 - [ ] Verify initial and change-network logos in light and dark modes. Test matching and different audio selections, search, skip, deferred Board, offline catalogue retry and Board-only setup.
 - [ ] Verify early release, Cancel, progress and error layout on both interfaces. Verify reset via touchscreen and via local IP, then check setup, cleared preferences, forgotten Wi-Fi profiles and retained version.
 

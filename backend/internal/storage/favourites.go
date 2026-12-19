@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"reflect"
+	"slices"
 	"sync"
 
 	"github.com/X-Calibre/MasjidFrame/backend/internal/atomicfile"
@@ -42,6 +43,23 @@ func (f *Favourites) Save(ids []string) error {
 	if err := f.loadLocked(); err != nil {
 		return err
 	}
+	return f.saveLocked(ids)
+}
+
+// Add preserves the order of existing favourites and makes setup retries safe.
+func (f *Favourites) Add(id string) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if err := f.loadLocked(); err != nil {
+		return err
+	}
+	if slices.Contains(f.ids, id) {
+		return nil
+	}
+	return f.saveLocked(append(f.ids, id))
+}
+
+func (f *Favourites) saveLocked(ids []string) error {
 	if reflect.DeepEqual(f.ids, ids) {
 		return nil
 	}

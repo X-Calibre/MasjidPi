@@ -83,6 +83,9 @@ async function test() {
         ["/api/listen/power","PUT",{module:"masjid",enabled:true}],
         ["/api/listen/start","POST",undefined]
     ]);
+    assert.deepEqual(calls.filter(([url])=>url==="/api/favourites"), [
+        ["/api/favourites","POST",{id:"local"}]
+    ]);
     assert.match(n.successAudio.textContent,/Masjid Taqwa/);
     assert.match(n.successNetwork.textContent,/Masjid Taqwa/);
     n.continueButton.click();
@@ -115,11 +118,19 @@ async function test() {
     assert.match(retry.nodes.audioStatus.textContent,/Could not save/);
     assert.equal(retry.nodes.saveAudio.disabled,false);
     assert.equal(retry.nodes.audioStep.hidden,false);
+    for (const w of [retry, deferred]) assert.ok(!w.calls.some(([url])=>url==="/api/favourites"));
+    const failed = wizard({fail:"/api/favourites"});
+    await failed.chooseBoard();
+    failed.nodes.audioList.children[0].click();
+    await failed.nodes.saveAudio.click();
+    assert.match(failed.nodes.audioStatus.textContent,/Could not add to favourites/);
+    assert.ok(failed.calls.some(([url])=>url==="/api/listen/start"));
     const partial = wizard({fail:"/api/listen/start"});
     await partial.chooseBoard();
     partial.nodes.audioList.children[1].click();
     await partial.nodes.saveAudio.click();
     assert.match(partial.nodes.audioStatus.textContent,/Stream saved/);
+    assert.deepEqual(partial.calls.find(([url])=>url==="/api/favourites")[2],{id:"alternate"});
     partial.nodes.skipAudio.click();
     assert.match(partial.nodes.successAudio.textContent,/Azaadville/);
 }

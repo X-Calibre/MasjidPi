@@ -678,12 +678,23 @@
         saveAudio.disabled = skipAudio.disabled = audioSearch.disabled = clearAudio.disabled = true;
         audioList.inert = true;
         audioStatus.textContent = "Saving masjid audio…";
-        const put = body => ({method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+        const jsonBody = (method, body) => ({method, headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
         try {
-            const status = await jsonRequest("/api/listen/selection", put({masjid_id:choice.id}));
+            const status = await jsonRequest("/api/listen/selection", jsonBody("PUT", {masjid_id:choice.id}));
             savedAudio = choice;
-            if (status.masjid_enabled === false) await jsonRequest("/api/listen/power", put({module:"masjid", enabled:true}));
+            let favouriteSaved = true;
+            try {
+                await jsonRequest("/api/favourites", jsonBody("POST", {id:choice.id}));
+            } catch (_) {
+                favouriteSaved = false;
+            }
+            if (status.masjid_enabled === false) await jsonRequest("/api/listen/power", jsonBody("PUT", {module:"masjid", enabled:true}));
             if (!status.listening) await jsonRequest("/api/listen/start", {method:"POST"});
+            if (!favouriteSaved) {
+                audioStatus.textContent = "Stream saved. Could not add to favourites. Retry or continue.";
+                skipAudio.textContent = "Continue";
+                return;
+            }
             showReady();
         } catch (_) {
             audioStatus.textContent = savedAudio === choice

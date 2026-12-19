@@ -30,27 +30,34 @@ validate_tree_pair() {
 }
 
 prepare_slot_tree() {
-    local slot=$1 hash original hook
+    local slot=$1 hash original hook stock base
     [[ $slot == a || $slot == b ]] || return 1
     hash=$(tree_hash "$boot/slots/$slot/$tree_file") || return 1
     validate_tree_pair "$hash" || return 1
-    if [[ $(tree_hash "$boot/$tree_file") == "$hash" ]]; then return 0; fi
+    base=$(tree_hash "$boot/$tree_file") || return 1
+    if [[ $base == "$hash" ]]; then return 0; fi
     original=$(fw_printenv -n boot_selected_slot) || return 1
-    [[ $original == "$selector" || $original == "$dispatch$selector" ]] || return 1
+    # Older cards retain the pre-rename banner across signed upgrades.
+    # Accept exactly one optional dispatcher and preserve the original command.
+    stock=${original#"$dispatch"}
+    if [[ $stock != "$selector" && $stock != "${selector/MasjidFrame/MasjidPi}" ]]; then
+        echo "Unrecognised boot_selected_slot. Refusing to change U-Boot." >&2
+        return 1
+    fi
     [[ $(fw_printenv -n scriptaddr) == 0x02400000 &&
-       $(fw_printenv -n fdt_addr_r) == 0x02600000 ]] || return 1
+       $(fw_printenv -n fdt_addr_r) == 0x02600000 ]] || { echo "Unexpected scriptaddr or fdt_addr_r" >&2; return 1; }
     hook=$(fw_printenv -n "mf_dt_$slot" 2>/dev/null || true)
-    [[ -z $hook || $hook == "$prepare" ]] || return 1
+    [[ -z $hook || $hook == "$prepare" ]] || { echo "Unexpected mf_dt_$slot value" >&2; return 1; }
     # Redundant environment writes, in this order so interruption leaves
     # the original selector usable. Never change the rollback slot's hook.
     if [[ -z $hook ]]; then
         fw_setenv "mf_dt_$slot" "$prepare" || return 1
     fi
-    [[ $(fw_printenv -n "mf_dt_$slot") == "$prepare" ]] || return 1
-    if [[ $original == "$selector" ]]; then
-        fw_setenv boot_selected_slot "$dispatch$selector" || return 1
+    [[ $(fw_printenv -n "mf_dt_$slot") == "$prepare" ]] || { echo "Unexpected mf_dt_$slot value" >&2; return 1; }
+    if [[ $original == "$stock" ]]; then
+        fw_setenv boot_selected_slot "$dispatch$stock" || return 1
     fi
-    [[ $(fw_printenv -n boot_selected_slot) == "$dispatch$selector" ]]
+    [[ $(fw_printenv -n boot_selected_slot) == "$dispatch$stock" ]] || { echo "Selector readback failed" >&2; return 1; }
 }
 
 gpu_ready() {

@@ -26,6 +26,18 @@ prepare_slot_tree b
 [[ $(cat "$tmp/mf_dt_b") == "$prepare" && ! -e $tmp/mf_dt_a ]]
 [[ $(cat "$tmp/boot_selected_slot") == "$dispatch$selector" ]]
 [[ $(cat "$tmp/$tree_file") == "$legacy_tree" ]]
+legacy_selector=${selector/MasjidFrame/MasjidPi}
+echo "$legacy_selector" > "$tmp/boot_selected_slot"
+rm "$tmp/mf_dt_b"
+prepare_slot_tree b
+prepare_slot_tree b
+[[ $(cat "$tmp/boot_selected_slot") == "$dispatch$legacy_selector" ]]
+[[ $(cat "$tmp/mf_dt_b") == "$prepare" && ! -e $tmp/mf_dt_a ]]
+for invalid in "$dispatch$dispatch$legacy_selector" "${legacy_selector/mmc 0:1/mmc 0:2}"; do
+    echo "$invalid" > "$tmp/boot_selected_slot"
+    if prepare_slot_tree b; then exit 1; fi
+    [[ $(cat "$tmp/boot_selected_slot") == "$invalid" ]]
+done
 if prepare_slot_tree a; then exit 1; fi
 echo unknown > "$tmp/$tree_file"
 if prepare_slot_tree b; then exit 1; fi
@@ -45,7 +57,10 @@ live=$tmp
 tree_hash(){ cat "$1"; }
 boot=$tmp
 check_trial_tree(){ [[ $scenario != mismatched ]]; }
-prepare_slot_tree(){ echo "$1" >"$tmp/prepared"; }
+prepare_slot_tree(){
+    if [[ $scenario == changed ]]; then echo 0 > "$tmp/upgrade_available"; return 1; fi
+    [[ $scenario != rejected ]] || return 1
+    echo "$1" >"$tmp/prepared"; }
 gpu_ready(){ [[ $scenario != no_gpu ]]; }
 FIXTURE
 sed 's|/proc/\$pid/comm|$tmp/comm|' appliance-image/u-boot/pi3-slot-tree.sh > "$tmp/lib"
@@ -76,7 +91,7 @@ echo b > "$tmp/active_slot"
 echo a > "$tmp/rollback_slot"
 echo 2 > "$tmp/bootlimit"
 echo "$legacy_tree" > "$tmp/$tree_file"
-for scenario in stable legacy no_gpu crashing replaced mismatched healthy; do
+for scenario in stable legacy rejected changed no_gpu crashing replaced mismatched healthy; do
     rm -f "$tmp/reboot" "$tmp/writes" "$tmp/prepared"
     ticks=0
     echo 1 > "$tmp/upgrade_available"
@@ -84,7 +99,7 @@ for scenario in stable legacy no_gpu crashing replaced mismatched healthy; do
     echo brcm,bcm2835-v3d > "$tmp/compatible"
     case $scenario in
         stable) echo 0 > "$tmp/upgrade_available";;
-        legacy) echo 1 > "$tmp/bootcount"; echo brcm,vc4-v3d > "$tmp/compatible";;
+        legacy|rejected|changed) echo 1 > "$tmp/bootcount"; echo brcm,vc4-v3d > "$tmp/compatible";;
     esac
     # Avoid running a production script with privileges or real commands.
     # shellcheck source=/dev/null
@@ -96,7 +111,7 @@ for scenario in stable legacy no_gpu crashing replaced mismatched healthy; do
         stable) [[ $result == 0 && ! -e $tmp/reboot && ! -e $tmp/writes ]];;
         legacy) [[ $result == 0 && -e $tmp/reboot && $(cat "$tmp/prepared") == b && ! -e $tmp/writes ]];;
         healthy) [[ $result == 0 && ! -e $tmp/reboot ]]; grep -qx 'upgrade_available 0' "$tmp/writes";;
-        mismatched) [[ $result != 0 && ! -e $tmp/reboot && ! -e $tmp/writes ]];;
+        changed) [[ $result != 0 && ! -e $tmp/reboot && ! -e $tmp/writes ]];;
         *) [[ $result != 0 && -e $tmp/reboot && ! -e $tmp/writes ]];;
     esac
     echo "Passed: $scenario"

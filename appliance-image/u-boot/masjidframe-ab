@@ -168,20 +168,7 @@ case "${1:-}" in
             echo "Refusing unexpected trial state." >&2
             exit 1
         fi
-        check_trial_tree "$current_slot"
-        # v1.6.9 stages only three boot files. Its first trial boot can
-        # migrate the selected slot without rewriting the shared FAT tree.
-        if [[ $(tr -d '\0' < "$live/compatible") == brcm,vc4-v3d &&
-              $attempt == 1 && $(tree_hash "$boot/$tree_file") == "$legacy_tree" ]]; then
-            echo "Preparing legacy Pi 3 trial for slot $current_slot."
-            prepare_slot_tree "$current_slot"
-            echo "Restarting once with the selected slot's device tree."
-            systemctl --no-block reboot
-            exit 0
-        fi
-        echo "Pending A/B trial detected; beginning 10-minute probation."
-        if ! display_probation; then
-            echo "Refusing confirmation: V3D missing or Cog unstable." >&2
+        reboot_pending_trial() {
             # Only request a retry under the still-armed, bounded trial.
             if [[ $(fw_printenv -n upgrade_available) == 1 &&
                   $(fw_printenv -n active_slot) == "$current_slot" &&
@@ -189,7 +176,34 @@ case "${1:-}" in
                   $(fw_printenv -n bootcount) == "$attempt" &&
                   $(fw_printenv -n bootlimit) == 2 ]]; then
                 systemctl --no-block reboot
+                return
             fi
+            echo "Trial state changed. Automatic reboot suppressed." >&2
+            return 1
+        }
+        if ! check_trial_tree "$current_slot"; then
+            echo "Trial device tree verification failed for slot $current_slot." >&2
+            reboot_pending_trial
+            exit 1
+        fi
+        # v1.6.9 stages only three boot files. Its first trial boot can
+        # migrate the selected slot without rewriting the shared FAT tree.
+        if [[ $(tr -d '\0' < "$live/compatible") == brcm,vc4-v3d &&
+              $attempt == 1 && $(tree_hash "$boot/$tree_file") == "$legacy_tree" ]]; then
+            echo "Preparing legacy Pi 3 trial for slot $current_slot."
+            if ! prepare_slot_tree "$current_slot"; then
+                echo "Slot $current_slot migration failed. Leaving trial unconfirmed." >&2
+                reboot_pending_trial
+                exit 1
+            fi
+            echo "Restarting once with the selected slot's device tree."
+            reboot_pending_trial
+            exit 0
+        fi
+        echo "Pending A/B trial detected; beginning 10-minute probation."
+        if ! display_probation; then
+            echo "Refusing confirmation: V3D missing or Cog unstable." >&2
+            reboot_pending_trial
             exit 1
         fi
 

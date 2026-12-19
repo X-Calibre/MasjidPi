@@ -58,7 +58,7 @@ Record Pi model, OS, display, application version, tester and pass/fail for each
 
 ## Local test evidence
 
-The combined source passed Go race tests across 27 packages, go vet, 26 JavaScript test files and 14 shell test files. No physical hardware checks are claimed. Browser previews used simulated device data. The Pi 3 image and signed update bundle require the separate appliance build and signing process.
+The combined source passed Go race tests across 27 packages, go vet, 26 JavaScript test files and 14 shell test files. Prototype results are recorded separately below. Browser previews used simulated device data. The Pi 3 image and signed update bundle require the separate appliance build and signing process.
 
 ## Return to the previous version
 
@@ -68,3 +68,6 @@ Power the Pi down and reinstall the untouched original card. A software downgrad
 
 - #128 — Switching between built-in audio and external stereo passed on the prototype.
 - #124 — Passed on the prototype with the larger Dhuhr patch applied to RC2. The Masjid Taqwa photo shows Dhuhr matching the other labels, the Sunday and public holiday subtitle clear of the divider, and all 11 rows and footer controls visible.
+- #125 — Early release and Cancel worked. The revised five-second fill passed in both interfaces. Sliding off can continue the hold. The live touchscreen reset returned to Wi-Fi setup, cleared the previous Masjid selection and retained v1.7.0-rc.2 per the version API. Live Web UI reset remains untested.
+- #129 — The initial Wi-Fi screen showed the full logo in dark mode.
+- #127 — Wi-Fi connection, time zone configuration, cleared prior selection, timetable selection and the audio selection screen with suggestions where available passed. Playback and persistence after a normal reboot remain to be verified.

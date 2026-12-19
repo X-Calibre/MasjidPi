@@ -55,9 +55,9 @@
         }
     }
 
-    async function begin(id) {
+    async function begin(id, origin) {
         if (active || submitting || !dialog.open) return;
-        const press = active = {id};
+        const press = active = {id, origin};
         status.textContent = "";
         try {
             const {token} = await request("begin");
@@ -77,14 +77,31 @@
     hold.addEventListener("pointerdown", event => {
         if (!event.isPrimary || event.button !== 0) return;
         hold.setPointerCapture(event.pointerId);
-        begin(event.pointerId);
+        begin(event.pointerId, {x: event.clientX, y: event.clientY});
     });
-    hold.addEventListener("pointermove", event => {
-        if (event.pointerId !== active?.id) return;
+    function checkPosition(point) {
+        const origin = active?.origin;
+        if (!origin) return;
+        const {clientX: x, clientY: y} = point;
         const box = hold.getBoundingClientRect();
-        if (event.clientX < box.left || event.clientX > box.right ||
-            event.clientY < box.top || event.clientY > box.bottom) release();
-    });
+        // A wide button can contain an entire swipe. Require a steady hold.
+        if (!(x >= box.left && x < box.right && y >= box.top && y < box.bottom &&
+              Math.hypot(x - origin.x, y - origin.y) <= 16)) release();
+    }
+    function trackPointer(event) {
+        if (event.pointerId !== active?.id) return;
+        for (const point of event.getCoalescedEvents?.() || []) checkPosition(point);
+        checkPosition(event);
+    }
+    window.addEventListener("pointermove", trackPointer, true);
+    // Also watch native touch events if the browser suppresses captured moves.
+    window.addEventListener("touchmove", event => {
+        if (event.touches.length === 1) checkPosition(event.touches[0]);
+        else if (active?.origin) release();
+    }, {capture: true, passive: true});
+    for (const name of ["touchend", "touchcancel"]) {
+        window.addEventListener(name, () => { if (active?.origin) release(); }, true);
+    }
     for (const name of ["pointerup", "pointercancel", "lostpointercapture"]) {
         hold.addEventListener(name, event => { if (event.pointerId === active?.id) release(); });
     }

@@ -11,7 +11,7 @@ It can run either capability independently or install both together:
 
 ## Release candidate
 
-**v1.7.0-rc.3** updates five Go dependencies and builds with Go 1.26.12. It includes the portrait Dhuhr spacing fix, Reset Settings, first-run audio selection, touchscreen audio output switching and the setup logo. See the [hardware test checklist](docs/RELEASE_CANDIDATE_v1.7.0-rc.3.md) before installation. The stable release remains v1.6.9.
+**v1.7.0-rc.4** adds Pi 3 slot-specific device-tree handling and checks display stability before confirming updates. It includes the portrait Dhuhr spacing fix, Reset Settings, first-run audio selection, touchscreen audio output switching and the setup logo. See the [hardware test checklist](docs/RELEASE_CANDIDATE_v1.7.0-rc.4.md) before installation. The stable release remains v1.6.9.
 
 ## Features
 

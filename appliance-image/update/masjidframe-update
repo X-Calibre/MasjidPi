@@ -491,6 +491,9 @@ if [[ "${1:-}" = install ]]; then
 
     # This is deliberately last. Any interruption before this point leaves
     # U-Boot selecting the currently confirmed system.
+    # shellcheck source=/dev/null
+    source /usr/local/sbin/pi3-slot-tree.sh
+    prepare_slot_tree "$target_slot"
     masjidframe-ab trial "$target_slot"
 
     echo
@@ -526,6 +529,10 @@ if [[ "${1:-}" = plan ]]; then
     candidate_commit=$(
         jq -r '.source_commit' <<<"$manifest_json"
     )
+
+    # shellcheck source=/dev/null
+    source /usr/local/sbin/pi3-slot-tree.sh
+    validate_tree_pair "$(jq -er '.boot.dtb.sha256' <<<"$manifest_json")"
 
     current_release=/usr/share/masjidframe/update/release.json
     current_version=unrecorded

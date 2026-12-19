@@ -34,16 +34,17 @@ readonly output_dir="$PWD/work/update-bundles"
 readonly bundle_name="${bundle_prefix}-${version}-pi3.tar.zst"
 readonly bundle="$output_dir/$bundle_name"
 readonly signature="$bundle.minisig"
-readonly current_source_commit=$(git rev-parse HEAD)
-readonly current_build_version=$(git describe --tags --always --dirty)
-readonly source_date_epoch=$(
+current_source_commit=$(git rev-parse HEAD)
+current_build_version=$(git describe --tags --always --dirty)
+source_date_epoch=$(
     git show -s --format=%ct "$current_source_commit"
 )
-readonly created_at=$(
+created_at=$(
     date -u \
         --date="@$source_date_epoch" \
         '+%Y-%m-%dT%H:%M:%SZ'
 )
+readonly current_source_commit current_build_version source_date_epoch created_at
 
 for command_name in \
     date \
@@ -185,6 +186,14 @@ do
         "::/slots/a/$boot_file" \
         "$staging_dir/boot/$boot_file"
 done
+
+# Reject a different Pi 3 device tree before producing a signed candidate.
+# shellcheck source=appliance-image/u-boot/pi3-slot-tree.sh
+source "$PWD/appliance-image/u-boot/pi3-slot-tree.sh"
+if [[ $(tree_hash "$staging_dir/boot/$tree_file") != "$current_tree" ]]; then
+    echo "The Pi 3 device tree changed. Review the slot migration before signing." >&2
+    exit 1
+fi
 
 echo "Compressing root filesystem..."
 

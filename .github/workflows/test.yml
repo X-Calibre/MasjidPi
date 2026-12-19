@@ -46,6 +46,7 @@ jobs:
           # These files are sourced by install.sh, so their shared globals look
           # unused when ShellCheck analyses each file independently.
           shellcheck -e SC1091,SC2034 scripts/*.sh tests/*.sh
+          shellcheck -x -e SC1091,SC2034 appliance-image/u-boot/{masjidframe-ab,pi3-slot-tree.sh} appliance-image/update/{build-update-bundle.sh,masjidframe-update}
 
       - name: Test installer and display runtime
         run: |
@@ -55,6 +56,7 @@ jobs:
           bash tests/installer_runtime_test.sh
           bash tests/installer_update_test.sh
           bash tests/appliance_update_workspace_test.sh
+          bash tests/pi3_slot_tree_test.sh
           bash tests/installer_recovery_test.sh
           bash tests/release_package_test.sh
           bash tests/installer_armv6_test.sh

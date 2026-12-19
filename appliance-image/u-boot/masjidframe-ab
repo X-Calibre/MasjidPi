@@ -157,8 +157,41 @@ case "${1:-}" in
             exit 0
         fi
 
+        # shellcheck source=appliance-image/u-boot/pi3-slot-tree.sh
+        source /usr/local/sbin/pi3-slot-tree.sh
+        current_slot=$(running_slot)
+        rollback=$(fw_printenv -n rollback_slot)
+        attempt=$(fw_printenv -n bootcount)
+        if [[ $(fw_printenv -n active_slot) != "$current_slot" ||
+              ! $rollback =~ ^[ab]$ || $rollback == "$current_slot" ||
+              ! $attempt =~ ^[12]$ || $(fw_printenv -n bootlimit) != 2 ]]; then
+            echo "Refusing unexpected trial state." >&2
+            exit 1
+        fi
+        check_trial_tree "$current_slot"
+        # v1.6.9 stages only three boot files. Its first trial boot can
+        # migrate the selected slot without rewriting the shared FAT tree.
+        if [[ $(tr -d '\0' < "$live/compatible") == brcm,vc4-v3d &&
+              $attempt == 1 && $(tree_hash "$boot/$tree_file") == "$legacy_tree" ]]; then
+            echo "Preparing legacy Pi 3 trial for slot $current_slot."
+            prepare_slot_tree "$current_slot"
+            echo "Restarting once with the selected slot's device tree."
+            systemctl --no-block reboot
+            exit 0
+        fi
         echo "Pending A/B trial detected; beginning 10-minute probation."
-        sleep 600
+        if ! display_probation; then
+            echo "Refusing confirmation: V3D missing or Cog unstable." >&2
+            # Only request a retry under the still-armed, bounded trial.
+            if [[ $(fw_printenv -n upgrade_available) == 1 &&
+                  $(fw_printenv -n active_slot) == "$current_slot" &&
+                  $(fw_printenv -n rollback_slot) == "$rollback" &&
+                  $(fw_printenv -n bootcount) == "$attempt" &&
+                  $(fw_printenv -n bootlimit) == 2 ]]; then
+                systemctl --no-block reboot
+            fi
+            exit 1
+        fi
 
         current_slot=$(running_slot)
         active_slot=$(
@@ -217,6 +250,10 @@ case "${1:-}" in
             exit 1
         fi
 
+        [[ $(fw_printenv -n upgrade_available) == 1 &&
+           $(fw_printenv -n rollback_slot) == "$rollback" &&
+           $(fw_printenv -n bootcount) == "$attempt" ]] || exit 1
+        [[ $(display_sample) == "$probation_pid" ]] || exit 1
         confirm_running_slot
         ;;
 

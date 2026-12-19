@@ -288,3 +288,7 @@ the trial state and boot limit, and left no failed units on the restored
 system. The branded splash, Board, machine identity, Wi-Fi, time zone, three
 selected Masjids, USB audio, touch operation, and shared state all remained
 intact.
+
+## Pi 3 trial boot compatibility
+
+See the [RC4 migration and rollback test plan](../docs/RELEASE_CANDIDATE_v1.7.0-rc.4.md) before testing upgrades from v1.6.9.

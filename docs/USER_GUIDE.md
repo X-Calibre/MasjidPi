@@ -1,6 +1,6 @@
 # MasjidFrame Appliance User Guide
 
-MasjidFrame brings live masjid audio, Islamic radio and a rotating MasjidBoard display into one home appliance. This guide describes v1.7.0-rc.5 and starts with the portrait touchscreen appliance. Your appliance may have **Board**, **Listen**, or both enabled; controls for an unavailable component will not appear.
+MasjidFrame brings live masjid audio, Islamic radio and a rotating MasjidBoard display into one home appliance. This guide describes v1.7.0-rc.6 and starts with the portrait touchscreen appliance. Your appliance may have **Board**, **Listen**, or both enabled; controls for an unavailable component will not appear.
 
 All screenshots in this guide are from **v1.6.7** and are retained as earlier-version examples. The screenshots predate the System tab, audio setup and touchscreen output selector.
 

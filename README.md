@@ -11,7 +11,7 @@ It can run either capability independently or install both together:
 
 ## Release candidate
 
-**v1.7.0-rc.5** waits for clock synchronisation during first-run setup and retries temporary MasjidBoard failures. It retains the Pi 3 device-tree and display checks from RC4. It includes the portrait Dhuhr spacing fix, Reset Settings, first-run audio selection, touchscreen audio output switching and the setup logo. See the [hardware test checklist](docs/RELEASE_CANDIDATE_v1.7.0-rc.5.md) before installation. The stable release remains v1.6.9.
+**v1.7.0-rc.6** supports upgrades from older Pi 3 cards whose boot message still says MasjidPi. If migration fails, the appliance checks the trial state before requesting a retry or rollback. Application features and dependencies remain unchanged from RC5. See the [hardware test checklist](docs/RELEASE_CANDIDATE_v1.7.0-rc.6.md) before installation. The stable release remains v1.6.9.
 
 ## Features
 

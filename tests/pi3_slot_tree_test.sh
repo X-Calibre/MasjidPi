@@ -26,7 +26,8 @@ prepare_slot_tree b
 [[ $(cat "$tmp/mf_dt_b") == "$prepare" && ! -e $tmp/mf_dt_a ]]
 [[ $(cat "$tmp/boot_selected_slot") == "$dispatch$selector" ]]
 [[ $(cat "$tmp/$tree_file") == "$legacy_tree" ]]
-legacy_selector=${selector/MasjidFrame/MasjidPi}
+# Literal selector captured on the original v1.6.9 prototype.
+legacy_selector='echo Booting MasjidPi system ${active_slot}; sysboot mmc 0:1 any ${pxefile_addr_r} /extlinux/system_${active_slot}.conf; echo Slot boot failed; reset'
 echo "$legacy_selector" > "$tmp/boot_selected_slot"
 rm "$tmp/mf_dt_b"
 prepare_slot_tree b
@@ -56,11 +57,10 @@ cat >"$tmp/fixture" <<'FIXTURE'
 live=$tmp
 tree_hash(){ cat "$1"; }
 boot=$tmp
-check_trial_tree(){ [[ $scenario != mismatched ]]; }
-prepare_slot_tree(){
-    if [[ $scenario == changed ]]; then echo 0 > "$tmp/upgrade_available"; return 1; fi
-    [[ $scenario != rejected ]] || return 1
-    echo "$1" >"$tmp/prepared"; }
+jq(){
+    [[ $* == '-er .boot.dtb.sha256 /usr/share/masjidframe/update/release.json' ]] || return 1
+    if [[ $scenario == mismatched ]]; then echo wrong; else echo "$current_tree"; fi
+}
 gpu_ready(){ [[ $scenario != no_gpu ]]; }
 FIXTURE
 sed 's|/proc/\$pid/comm|$tmp/comm|' appliance-image/u-boot/pi3-slot-tree.sh > "$tmp/lib"
@@ -85,21 +85,33 @@ findmnt(){
         *) echo /dev/mmcblk0p3;;
     esac
 }
-fw_setenv(){ echo "$*" >> "$tmp/writes"; }
+fw_setenv(){
+    if [[ $1 == mf_dt_b && $scenario == changed ]]; then
+        echo 0 > "$tmp/upgrade_available"
+        return 1
+    fi
+    if [[ $1 == boot_selected_slot && $scenario == interrupted ]]; then return 1; fi
+    echo "$*" >> "$tmp/writes"
+    printf '%s\n' "${2:-}" > "$tmp/$1"
+}
 echo cog > "$tmp/comm"
 echo b > "$tmp/active_slot"
 echo a > "$tmp/rollback_slot"
 echo 2 > "$tmp/bootlimit"
 echo "$legacy_tree" > "$tmp/$tree_file"
-for scenario in stable legacy rejected changed no_gpu crashing replaced mismatched healthy; do
-    rm -f "$tmp/reboot" "$tmp/writes" "$tmp/prepared"
+for scenario in stable legacy modern rejected interrupted changed no_gpu crashing replaced mismatched healthy; do
+    rm -f "$tmp/reboot" "$tmp/writes" "$tmp/mf_dt_b"
+    stock=$legacy_selector
+    if [[ $scenario == modern ]]; then stock=$selector; fi
+    if [[ $scenario == rejected ]]; then stock=custom; fi
+    echo "$stock" > "$tmp/boot_selected_slot"
     ticks=0
     echo 1 > "$tmp/upgrade_available"
     echo 2 > "$tmp/bootcount"
     echo brcm,bcm2835-v3d > "$tmp/compatible"
     case $scenario in
         stable) echo 0 > "$tmp/upgrade_available";;
-        legacy|rejected|changed) echo 1 > "$tmp/bootcount"; echo brcm,vc4-v3d > "$tmp/compatible";;
+        legacy|modern|rejected|interrupted|changed) echo 1 > "$tmp/bootcount"; echo brcm,vc4-v3d > "$tmp/compatible";;
     esac
     # Avoid running a production script with privileges or real commands.
     # shellcheck source=/dev/null
@@ -109,7 +121,16 @@ for scenario in stable legacy rejected changed no_gpu crashing replaced mismatch
     wait "$pid" || result=$?
     case $scenario in
         stable) [[ $result == 0 && ! -e $tmp/reboot && ! -e $tmp/writes ]];;
-        legacy) [[ $result == 0 && -e $tmp/reboot && $(cat "$tmp/prepared") == b && ! -e $tmp/writes ]];;
+        legacy|modern)
+            [[ $result == 0 && -e $tmp/reboot && $(cat "$tmp/mf_dt_b") == "$prepare" ]]
+            [[ $(cat "$tmp/boot_selected_slot") == "$dispatch$stock" && ! -e $tmp/mf_dt_a ]]
+            [[ $(wc -l < "$tmp/writes") == 2 ]];;
+        interrupted)
+            [[ $result != 0 && -e $tmp/reboot && $(cat "$tmp/mf_dt_b") == "$prepare" ]]
+            [[ $(cat "$tmp/boot_selected_slot") == "$stock" && $(wc -l < "$tmp/writes") == 1 ]];;
+        rejected)
+            [[ $result != 0 && -e $tmp/reboot && ! -e $tmp/writes ]]
+            grep -q 'Unrecognised boot_selected_slot' "$tmp/log";;
         healthy) [[ $result == 0 && ! -e $tmp/reboot ]]; grep -qx 'upgrade_available 0' "$tmp/writes";;
         changed) [[ $result != 0 && ! -e $tmp/reboot && ! -e $tmp/writes ]];;
         *) [[ $result != 0 && -e $tmp/reboot && ! -e $tmp/writes ]];;

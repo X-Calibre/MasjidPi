@@ -70,4 +70,5 @@ Power the Pi down and reinstall the untouched original card. A software downgrad
 - #124 — Passed on the prototype with the larger Dhuhr patch applied to RC2. The Masjid Taqwa photo shows Dhuhr matching the other labels, the Sunday and public holiday subtitle clear of the divider, and all 11 rows and footer controls visible.
 - #125 — Early release and Cancel worked. The revised five-second fill passed in both interfaces. Sliding off can continue the hold. The live touchscreen reset returned to Wi-Fi setup, cleared the previous Masjid selection and retained v1.7.0-rc.2 per the version API. Live Web UI reset remains untested.
 - #129 — The initial Wi-Fi screen showed the full logo in dark mode.
-- #127 — Wi-Fi connection, time zone configuration, cleared prior selection, timetable selection and the audio selection screen with suggestions where available passed. Playback and persistence after a normal reboot remain to be verified.
+- #127 — Wi-Fi connection, time zone configuration, cleared prior selection, timetable selection and the audio selection screen with suggestions where available passed. After a normal reboot, Wi-Fi, time zone, timetable and audio selections persisted and setup stayed closed. Live playback was not separately reported.
+- #128 — External stereo selection, volume and brightness persisted after reboot.

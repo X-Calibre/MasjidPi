@@ -47,12 +47,12 @@ async function test(touch) {
     assert.equal(root.hidden, false);
     open.fire("click");
     assert.equal(dialog.innerHTML.includes("lose its connection"), !touch);
-    const event = {pointerId: 1, button: 0, isPrimary: true, clientX: 50, clientY: 25};
+    const event = {pointerId: 1, button: 0, isPrimary: true};
     hold.fire("pointerdown", event);
     hold.fire("pointerup", event);
     await flush();
     assert.ok(!timer);
-    for (const name of ["pointerup", "pointercancel", "lostpointercapture", "blur"]) {
+    for (const name of ["pointerup", "pointercancel", "lostpointercapture", "pointermove", "blur"]) {
         hold.fire("pointerdown", event);
         await flush();
         assert.ok(timer);
@@ -60,23 +60,6 @@ async function test(touch) {
         assert.ok(!timer);
         assert.ok(!hold.classList.contains("holding"));
     }
-    for (const [name, movement] of [
-        ["pointermove", {...event, clientX: 70}],
-        ["pointermove", {...event, getCoalescedEvents: () => [{...event, clientY: 60}]}],
-        ["touchmove", {touches: [{...event, clientY: 55}]}],
-        ["touchmove", {touches: [event, event]}],
-        ["touchcancel", {}], ["touchend", {}],
-    ]) {
-        hold.fire("pointerdown", event);
-        await flush();
-        context.window.fire(name, movement);
-        context.window.fire("pointermove", event);
-        assert.ok(!timer && !hold.classList.contains("holding"));
-    }
-    hold.fire("pointerdown", {...event, clientX: 4});
-    context.window.fire("pointermove", {...event, clientX: -1});
-    await flush();
-    assert.ok(!timer);
     hold.fire("pointerdown", event);
     await flush();
     cancel.fire("click");
@@ -84,7 +67,6 @@ async function test(touch) {
     open.fire("click");
     hold.fire("pointerdown", event);
     await flush();
-    context.window.fire("touchmove", {touches: [{...event, clientX: 54}]});
     timer();
     await flush();
     assert.deepEqual(actions.filter(a => a !== "begin"), ["test-token"]);

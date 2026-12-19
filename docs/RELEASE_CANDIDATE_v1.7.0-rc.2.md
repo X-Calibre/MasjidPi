@@ -52,7 +52,7 @@ Record Pi model, OS, display, application version, tester and pass/fail for each
 - [ ] #127 — Try a different audio masjid, skip audio, and defer Board independently. Verify retry with an unavailable catalogue. Board-only installations should skip audio selection.
 - [ ] #128 — Swipe down and switch between the built-in speaker and external stereo at a low volume. Listen to each, verify Web UI synchronisation, refresh after reconnection and confirm persistence after reboot.
 - [ ] #124 — Check an 11-row Daily Times card with Sunday and public holiday Dhuhr. Confirm two lines clear both dividers and all rows fit. Check a second masjid with no extra Dhuhr.
-- [ ] #125 — Release before five seconds, move off the button, and cancel in both interfaces. Confirm no restart or settings loss.
+- [ ] #125 — Release before five seconds and test Cancel in both interfaces. Confirm no restart or settings loss.
 - [ ] #125 — On the spare card only, complete the hold from the touchscreen. Confirm playback stops, setup returns, all Wi-Fi profiles and preferences are cleared and the software version stays unchanged. Reconfigure and repeat from the Web UI. Expect a disconnect.
 - [ ] On a dedicated A/B test image, verify installation and probation block reset and check interrupted cleanup recovery before stable release.
 

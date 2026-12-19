@@ -1,6 +1,6 @@
 # MasjidFrame Appliance User Guide
 
-MasjidFrame brings live masjid audio, Islamic radio and a rotating MasjidBoard display into one home appliance. This guide describes v1.7.0-rc.2 and starts with the portrait touchscreen appliance. Your appliance may have **Board**, **Listen**, or both enabled; controls for an unavailable component will not appear.
+MasjidFrame brings live masjid audio, Islamic radio and a rotating MasjidBoard display into one home appliance. This guide describes v1.7.0-rc.3 and starts with the portrait touchscreen appliance. Your appliance may have **Board**, **Listen**, or both enabled; controls for an unavailable component will not appear.
 
 All screenshots in this guide are from **v1.6.7** and are retained as earlier-version examples. The screenshots predate the System tab, audio setup and touchscreen output selector.
 
@@ -141,11 +141,13 @@ On first run, MasjidFrame automatically selects **MasjidFrame Built-In Audio** w
 
 ## Reset Settings
 
-On a Raspberry Pi appliance with Board installed, open **System → Reset Settings** on the touchscreen or in the Web UI. Hold the red button for five seconds until the progress bar fills. Release early or move off the button to cancel. Either screen can complete the reset independently.
+On a Raspberry Pi appliance with Board installed, open **System → Reset Settings** on the touchscreen or in the Web UI. Hold the red button for five seconds until the progress bar fills. To cancel, release before five seconds. Sliding off the button may leave the countdown running. Either screen can complete the reset independently.
 
 **This permanently removes all saved Wi-Fi profiles**, including those added outside MasjidFrame. It also clears selected masjids, favourites, audio settings, schedules, display preferences, location, time zone and cached Board content. It preserves the installed software, update infrastructure, wired connections and shared Listen catalogue.
 
 Playback stops as the appliance restarts. The Web UI disconnects. Leave power connected and finish setup on the touchscreen. If power fails during cleanup, the appliance retries on startup. Wait for any software installation and trial verification to finish before resetting.
+
+If the Web UI reports an unrecognised hostname, open System using the local IP address of the appliance. A custom DNS name may be rejected even with an alias configured.
 
 Keep the Web UI on a trusted network. Anyone who can use it on your local network can reset the appliance without a password or further touchscreen confirmation.
 

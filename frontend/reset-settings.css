@@ -44,12 +44,26 @@
     -webkit-user-select:none;
     user-select:none;
     margin-bottom:.75em;
-    background-image:linear-gradient(#d02b39,#d02b39);
-    background-repeat:no-repeat;
-    background-size:0% 100%;
+    position:relative;
+    overflow:hidden;
+    isolation:isolate;
+    background-color:#631827;
 }
-.reset-confirm button[data-hold].holding {
-    background-size:100% 100%;
-    transition:background-size 5s linear;
+.reset-confirm button[data-hold]::before {
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:-1;
+    pointer-events:none;
+    background:#ca303e;
+    transform-origin:left center;
+    transform:scaleX(0);
+}
+.reset-confirm button[data-hold].holding::before {
+    animation:reset-hold-fill 5s linear forwards;
+}
+@keyframes reset-hold-fill {
+    from { transform:scaleX(0); }
+    to { transform:scaleX(1); }
 }
 .reset-confirm button:disabled { opacity:.65; cursor:wait; }

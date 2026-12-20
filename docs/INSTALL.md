@@ -2,9 +2,20 @@
 
 ## Raspberry Pi 3 A/B appliance image
 
-The [v1.6.9 release](https://github.com/X-Calibre/MasjidPi/releases/tag/v1.6.9) includes `masjidframe-v1.6.9-pi3-ab.img.zst` and its `.sha256` checksum for a fresh SD-card installation. Verify the checksum before flashing. Flashing replaces the destination card contents; use the correct card. Existing A/B appliances can use Updates → Check now and the signed update flow described in the [User Guide](USER_GUIDE.md#update-the-appliance), subject to rollout eligibility. The fresh image reports `v1.6.9-image`.
+The [v1.6.9 release](https://github.com/X-Calibre/MasjidPi/releases/tag/v1.6.9) includes `masjidframe-v1.6.9-pi3-ab.img.zst` and its `.sha256` checksum for a fresh SD-card installation. Verify the checksum before flashing. Flashing replaces the destination card contents; use the correct card. Existing A/B appliances can use **Updates → Check now** on v1.6.9 or **System → Check now** on v1.7.0 and the signed update flow described in the [User Guide](USER_GUIDE.md#update-the-appliance), subject to rollout eligibility. The fresh image reports `v1.6.9-image`.
 
 The application-package installer below is for an existing supported Linux installation; it is separate from the full A/B image and signed appliance updater.
+
+### Write a fresh card
+
+1. Download the image and matching checksum into the same folder. On Linux run `sha256sum -c masjidframe-v1.6.9-pi3-ab.img.zst.sha256` for the stable image above. Stop if verification fails.
+2. Use a spare microSD card of at least 16 GB. Back up its contents. Decompress the image with `zstd -d masjidframe-v1.6.9-pi3-ab.img.zst`.
+3. In Raspberry Pi Imager choose a custom image, select the resulting `.img` and check the destination card carefully. Skip OS customisation. Write and verify the card.
+4. Insert it with the Pi powered off. Connect the display and audio hardware, power on and complete [first-run setup](USER_GUIDE.md#get-started-on-the-appliance).
+
+### Upgrade an existing Pi 3 A/B appliance
+
+Use the signed update offered on the device to retain settings. The v1.7.0 upgrade from v1.6.9 can restart twice while adapting the display driver configuration. A temporary blank screen is possible. Keep power connected through both boots and the ten-minute health check. A failed trial can return to the previous version. Check the installed version and favourites afterwards. See [Pi 3 validation](RELEASE_CANDIDATE_v1.7.0.md).
 
 ## Recommended: official release
 
@@ -166,13 +177,13 @@ The wizard can:
 1. Scan for nearby 2.4 GHz Wi-Fi networks.
 2. Connect to a visible network using the on-screen keyboard.
 3. Add a hidden password-protected or open network by entering its SSID manually.
-4. Select the initial country, province/region, town/city and MasjidBoard.
-5. Optionally search for a LiveMasjid stream and start Listen when installed. The audio choice is independent of Board setup.
+4. On v1.7.0 wait for clock synchronisation. After 30 seconds use **Retry** or **Continue Anyway**. Select the initial country, province/region, town/city and MasjidBoard.
+5. Optionally search for a LiveMasjid stream and start Listen when installed. The audio choice is independent of Board setup. **Save and listen** adds the stream to Favourites.
 6. Review the saved choices and start MasjidFrame.
 
 After Wi-Fi connects, the wizard displays the appliance IPv4 URL and, when supplied by DHCP or network DNS, its FQDN URL. It does not invent a `.local` hostname. From a phone, tablet or computer on the same network, use either displayed address to configure Listen, audio, additional masjids and display preferences.
 
-The normal appliance startup bypasses the wizard once NetworkManager has a saved Wi-Fi profile. Removing a profile is therefore a factory/reset operation rather than a normal way to reopen setup.
+The normal appliance startup bypasses the wizard once NetworkManager has a saved Wi-Fi profile. Use **Network → Change Wi-Fi network** to reconnect. [Reset Settings](USER_GUIDE.md#reset-settings) erases all Wi-Fi profiles and application preferences.
 
 ## Installation validation
 

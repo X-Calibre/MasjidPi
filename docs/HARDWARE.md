@@ -1,5 +1,9 @@
 # MasjidFrame Hardware Guide
 
+## v1.7.0 candidate testing
+
+The Raspberry Pi 3 Model B Rev 1.2 ran the 64-bit appliance with the 720 × 1280 Touch Display 2, built-in USB audio and 3.5 mm external stereo output. Switching outputs and restoring the choice after reboot passed during candidate testing. The RC6 upgrade and rollback results are in the [acceptance record](RELEASE_CANDIDATE_v1.7.0.md). The performance figures below are historical. Pi 4 and ARMv6 were outside this RC6 trial.
+
 This guide records supported release architectures, validated Raspberry Pi platforms and measured appliance performance.
 
 ## Supported release architectures

@@ -1,5 +1,9 @@
 # MasjidFrame Validation Checklist
 
+## v1.7.0 release review
+
+See the [candidate validation matrix](RELEASE_CANDIDATE_v1.7.0.md). Record the final stability result and stable artifact checks there before sign-off.
+
 This living checklist records completed v1.5.2 hardware evidence and validation that remains useful for later releases. Release-specific sign-off belongs in the matching release acceptance record.
 
 ## v1.6.9 release review

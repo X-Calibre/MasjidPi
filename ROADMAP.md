@@ -6,30 +6,25 @@ MasjidFrame is a lightweight appliance for live masjid audio and prayer-time inf
 
 **v1.6.9 is the current stable release.**
 
-v1.6.9 adds refined portrait and landscape cards, grouped landscape daily content, viewport-scaled text fitting and the two appliance audio-output choices. See the [release acceptance record](docs/RELEASE_CANDIDATE_v1.6.9.md).
+## v1.7.0 under test
 
-MasjidFrame currently provides:
+The candidate includes improved Dhuhr spacing, the branded setup wizard, clock synchronisation, optional first-run audio and favourites, touchscreen output selection and Reset Settings. The Pi 3 update also handles both generations of boot selector. See the [acceptance record](docs/RELEASE_CANDIDATE_v1.7.0.md) for test coverage and pending checks.
 
-- independent Listen, Board and combined appliance profiles;
-- touchscreen first-run Wi-Fi, location and primary-masjid setup for the portrait appliance;
-- priority masjid audio with optional secondary Islamic Radio;
-- saved favourites, scheduling, source volumes and audio-output recovery;
-- discovery and selection of up to three MasjidBoard Live masjids;
-- responsive TV/Monitor presentation and a dedicated 720 × 1280 Raspberry Pi Touch Display 2 profile;
-- prayer, Jumu'ah, Daily Times and next-event information;
-- supported community notices and optional shared Islamic content;
-- last-known-good data during temporary upstream failures; and
-- release packages for Linux ARM64 and AMD64; and
-- a signed Pi 3 A/B appliance image with automatic health confirmation and rollback.
+## Planned for v1.7.1
 
-Completed release details belong in [GitHub Releases](https://github.com/X-Calibre/MasjidPi/releases) and the relevant acceptance records under `docs/`.
+- [#131](https://github.com/X-Calibre/MasjidPi/issues/131) Improve radio availability detection, alternate stream selection and recovery. A provider can play an offline announcement over an apparently healthy connection.
+
+## Future work without a release date
+
+- [#130](https://github.com/X-Calibre/MasjidPi/issues/130) Optional prerecorded Adhaan playback.
+- Assess simultaneous built-in and external audio output.
 
 ## Current priorities
 
 ### Reliability and validation
 
 - Validate the published v1.6.9 signed update on the Pi 3B, including probation, persistence and reboot.
-- Confirm both appliance audio-output choices on physical hardware.
+- Complete the RC6 24-hour stability review.
 - Visually verify landscape rendering at a native 3840 × 2160 CSS viewport and 100% zoom.
 - Continue longer-duration Raspberry Pi 3B and Pi 4 soak monitoring.
 - Test HDMI disconnect and reconnect behavior.
@@ -47,7 +42,7 @@ Completed release details belong in [GitHub Releases](https://github.com/X-Calib
 
 ### MasjidBoard
 
-- Add poster/media support only when retrieval, caching and presentation are safe.
+- [#126](https://github.com/X-Calibre/MasjidPi/issues/126) Investigate poster/media support only when retrieval, caching and presentation are safe.
 - Improve Arabic/RTL coverage using additional real-world content.
 - Revisit Maghrib/Iftar semantics when representative Ramadan source data is available.
 - Extend structured upstream content only when field meaning and privacy are established.

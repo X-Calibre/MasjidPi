@@ -21,7 +21,7 @@ Posters (#126) and simultaneous audio output are deferred.
 
 ## Test evidence and remaining checks
 
-The [RC2 trial log](RELEASE_CANDIDATE_v1.7.0-rc.2.md) records the prototype results, including later patches. The trial ran over v1.6.9 with software updates disabled. Repeat the checks below on the packaged candidate. Record the build, model, setup and result for each test.
+The [RC2 trial log](../../../RELEASE_CANDIDATE_v1.7.0-rc.2.md) records the prototype results, including later patches. The trial ran over v1.6.9 with software updates disabled. Repeat the checks below on the packaged candidate. Record the build, model, setup and result for each test.
 
 ### Application and playback
 

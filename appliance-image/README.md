@@ -291,4 +291,8 @@ intact.
 
 ## Pi 3 trial boot compatibility
 
-See the [RC4 migration and rollback test plan](../docs/RELEASE_CANDIDATE_v1.7.0-rc.4.md) before testing upgrades from v1.6.9.
+Start with the [RC6 migration checks](../docs/RELEASE_CANDIDATE_v1.7.0-rc.6.md) and [acceptance record](../docs/RELEASE_CANDIDATE_v1.7.0.md). The v1.6.9 build override above applies only to that tag.
+
+The Pi firmware supplies the live device tree. For affected Pi 3 upgrades, the trial installs a per-slot U-Boot hook and restarts. The hook uses the slot DTB to adapt GPU and GPIO properties in memory. Leave the shared firmware DTB intact for rollback. Both stock MasjidPi and MasjidFrame selectors are recognised. Custom selectors require investigation.
+
+Check `sudo masjidframe-ab machine-status` and `sudo journalctl -b -u masjidframe-ab-confirm -o short-monotonic`. During the second boot the trial can be at its boot limit. Avoid a manual reboot during probation. On success the running, active and rollback slots agree, with `upgrade_available=0` and `bootcount=0`.

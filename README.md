@@ -31,7 +31,7 @@ Install **Listen**, **Board** or both. With both enabled, you can display one ma
 
 ### Board
 
-Use the upright Raspberry Pi Touch Display 2 or a landscape TV or monitor.
+Use the Raspberry Pi Touch Display 2 in portrait mode.
 
 - Complete first-run setup on the attached touchscreen, including visible or hidden Wi-Fi networks
 - Choose the initial location, time zone, and MasjidBoard without another computer

@@ -67,10 +67,10 @@ The production installer expects:
 Component-specific requirements are installed only when needed:
 
 - **Listen** installs MPV, FFmpeg and ALSA tools and requires an ALSA-compatible audio device for playback.
-- **Board** installs Cog and WPE WebKit and uses a DRM/KMS display runtime for the dedicated HDMI board.
+- **Board** installs Cog and WPE WebKit and uses a DRM/KMS display runtime for the appliance touchscreen.
 - **Listen + Board** installs both dependency sets.
 
-Raspberry Pi 3B and Raspberry Pi 4 have been validated with 64-bit Raspberry Pi OS. Board has also been validated as a dedicated Raspberry Pi OS Lite HDMI appliance using Cog/WPE directly on DRM/KMS. See [HARDWARE.md](HARDWARE.md) for platform status and measured performance.
+Raspberry Pi 3B and Raspberry Pi 4 have been validated with 64-bit Raspberry Pi OS. See [HARDWARE.md](HARDWARE.md) for platform status and measured performance.
 
 The general installer does not support ARMv6. A separate Listen-only installer
 is provided below. ARMv7 still requires the source installer.

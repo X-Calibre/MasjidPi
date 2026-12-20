@@ -75,8 +75,6 @@ If the list is unavailable, try again or choose **Set up Board later**. You can 
 
 **Daily Times** comes from the first masjid in your list. You may see sunrise, sunset and the Zawaal interval. A separate Sunday or public holiday Dhuhr time appears only when the masjid provides a distinct time.
 
-On a TV, several items can appear together. On the upright screen, you’ll see them one at a time.
-
 **Notices** may include programmes, funerals, Nikaah and changes to prayer times. Look for the name of the masjid on the notice.
 
 You can also show an Ayah, Hadith, Sunnah, economic indicators or Dua after Adhan. The dua is off to start with. When you turn it on, it appears for five minutes after a listed Adhan for the first masjid.
@@ -181,7 +179,6 @@ Where a masjid provides detailed Friday Jumu’ah times, you can choose whether 
 
 **Check for new times.** In **Board → Status**, look for **Current**, **Stale** or **Unavailable**. Tap **Refresh Timetables** to check again. If the provider is unavailable, the last saved times may still appear.
 
-<img src="images/user-guide/v1.7.0/config.png" width="315" alt="Choose masjids">
 <img src="images/user-guide/v1.7.0/display.png" width="315" alt="Change the display">
 
 ## Change your Wi-Fi
@@ -224,7 +221,7 @@ If the check fails, the appliance can return to its previous software. Open **Sy
 
 **What you lose.** All saved Wi-Fi networks and passwords, masjids, favourites, schedules, sound and display settings, location, time zone and saved timetable information. You cannot undo this.
 
-**What stays.** The installed software version and wired network settings stay in place.
+**What stays.** Your MasjidFrame keeps its current software version.
 
 **1. Open System → Reset Settings** on the touchscreen or your phone. Read the warning. Either screen can complete the reset on its own.
 

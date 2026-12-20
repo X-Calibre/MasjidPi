@@ -3,17 +3,17 @@
 **v1.7.0** · [Printable manual](MasjidFrame-User-Manual.pdf) · [Two-page quick start](MasjidFrame-Quick-Start.pdf)
 
 1. [Welcome to MasjidFrame](#welcome-to-masjidframe)
-2. [Get started on the appliance](#get-started-on-the-appliance)
+2. [Set up your MasjidFrame](#set-up-your-masjidframe)
 3. [Choose your masjid](#choose-your-masjid)
 4. [Read the Board](#read-the-board)
-5. [Control the appliance by touch](#control-the-appliance-by-touch)
+5. [Use the touchscreen](#use-the-touchscreen)
 6. [Listen to a masjid](#listen-to-a-masjid)
 7. [Islamic Radio](#islamic-radio)
 8. [Audio settings](#audio-settings)
 9. [Open the full controls on another device](#open-the-full-controls-on-another-device)
 10. [Customise MasjidBoard](#customise-masjidboard)
 11. [Change your Wi-Fi](#change-your-wi-fi)
-12. [Update the appliance](#update-the-appliance)
+12. [Update your MasjidFrame](#update-your-masjidframe)
 13. [Reset Settings](#reset-settings)
 14. [Troubleshooting](#troubleshooting)
 
@@ -23,23 +23,23 @@ MasjidFrame shows prayer times and notices from your masjid. It can also play li
 
 **Board** is what you see. **Listen** is what you hear. You can follow the timetable of one masjid and listen to another.
 
-**New appliance?** Have your home Wi-Fi name and password ready. Follow the next two chapters to connect and choose your masjid.
+**New MasjidFrame device?** Have your home Wi-Fi name and password ready. Follow the next two chapters to connect and choose your masjid.
 
 **Already set up?** Swipe down from the top of the screen to change the volume. Swipe up from the bottom to choose a masjid or radio station.
 
-This guide shows the upright touchscreen with Board and Listen turned on. You may see fewer choices if your appliance has only one of these features.
+This guide shows the upright touchscreen with Board and Listen turned on. You may see fewer choices if your device has only one of these features.
 
 The pictures use sample names and times. Some screens show a test version of the software.
 
 <img src="images/user-guide/v1.7.0/board.png" width="315" alt="Salaah Times">
 
-## Get started on the appliance
+## Set up your MasjidFrame
 
 **1. Turn on your MasjidFrame.** Connect the power and wait for the welcome screen. If you already see prayer times, setup is complete.
 
 **2. Join your home Wi-Fi.** Tap your network name, type the password using the keyboard on the screen and tap **Connect**.
 
-**Can’t find your network?** Tap **Refresh**. This appliance uses 2.4 GHz Wi-Fi. If your network name is hidden, tap **Add hidden network** and enter the exact name and security type. Ask the person who set up your Wi-Fi if you are unsure.
+**Can’t find your network?** Tap **Refresh**. Your MasjidFrame uses 2.4 GHz Wi-Fi. If your network name is hidden, tap **Add hidden network** and enter the exact name and security type. Ask the person who set up your Wi-Fi if you are unsure.
 
 **3. Wait for the clock.** MasjidFrame checks the date and time before it looks for nearby masjids. You don’t have to set the clock yourself.
 
@@ -60,7 +60,7 @@ Tap **Set up later** to skip audio. On a new device this leaves Favourites empty
 
 **4. Finish.** Check your choices and tap **Start MasjidFrame**.
 
-If the list is unavailable, try again or choose **Set up Board later**. You can still choose audio. When ready, tap **Set up MasjidBoard** on the appliance to resume without repeating Wi-Fi setup.
+If the list is unavailable, try again or choose **Set up Board later**. You can still choose audio. When ready, tap **Set up MasjidBoard** on the device to resume without repeating Wi-Fi setup.
 
 <img src="images/user-guide/v1.7.0/location.png" width="225" alt="Choose your location">
 <img src="images/user-guide/v1.7.0/choose.png" width="225" alt="Choose a timetable">
@@ -84,7 +84,7 @@ If the internet drops, the last saved timetable can stay on screen. Check **Boar
 <img src="images/user-guide/v1.7.0/daily.png" width="315" alt="Daily Times">
 <img src="images/user-guide/v1.7.0/notice.png" width="315" alt="Example notice">
 
-## Control the appliance by touch
+## Use the touchscreen
 
 **Swipe down for quick changes.** Start with your finger at the top edge and slide down. In **Display & Audio**, adjust brightness or volume, choose a speaker or start and stop listening.
 
@@ -140,7 +140,7 @@ Choose a station under **Radio** on the touchscreen or **Listen → Radio** on y
 
 **External Stereo Output** sends sound to powered speakers or an amplifier connected to the round 3.5 mm socket.
 
-Only one output plays at a time. Tap **Refresh** on the appliance or **Refresh Devices** on your phone if a connected device is missing. Your choice is remembered when you restart.
+Only one output plays at a time. Tap **Refresh** on the device or **Refresh Devices** on your phone if a connected device is missing. Your choice is remembered when you restart.
 
 **Master Volume** changes the overall sound level. If it says **Unavailable**, use the volume on your speakers or adjust the two sliders below.
 
@@ -193,24 +193,24 @@ Opening the list of networks does not disconnect you. The new connection takes o
 
 **3. Reconnect your phone.** Join the same Wi-Fi network. Check the address under **Network** again and use it in your browser. Your old bookmark may need updating.
 
-**Keep your settings.** You don’t need to reset the appliance to change Wi-Fi. Resetting removes every saved network and your personal choices.
+**Keep your settings.** You don’t need to reset the device to change Wi-Fi. Resetting removes every saved network and your personal choices.
 
 <img src="images/user-guide/v1.7.0/network.png" width="315" alt="Find your address">
 <img src="images/user-guide/v1.7.0/wifi.png" width="315" alt="Join your home Wi-Fi">
 
-## Update the appliance
+## Update your MasjidFrame
 
 MasjidFrame normally checks for new software once a week. To check yourself, open **System** on the touchscreen or your phone and tap **Check now**. Older versions may call this tab **Updates**.
 
 **Approve update** allows installation overnight, usually between 23:00 and 03:00. MasjidFrame waits while audio is playing and avoids the 15 minutes before and after a listed Adhan.
 
-**Remind me in 7 days** gives you more time to decide. After 30 days from the first offer the appliance approves the update automatically. Reminders do not restart those 30 days.
+**Remind me in 7 days** gives you more time to decide. After 30 days from the first offer the device approves the update automatically. Reminders do not restart those 30 days.
 
 **Install now** starts a verified update when you confirm. It can interrupt playback.
 
-**Leave the power connected.** The screen may go blank and your phone may lose its connection. The appliance may restart twice. Give it at least ten minutes after the last restart to check that everything works.
+**Leave the power connected.** The screen may go blank and your phone may lose its connection. The device may restart twice. Give it at least ten minutes after the last restart to check that everything works.
 
-If the check fails, the appliance can return to its previous software. Open **System** again to check the installed version. The update offer shown here is an example.
+If the check fails, the device can return to its previous software. Open **System** again to check the installed version. The update offer shown here is an example.
 
 <img src="images/user-guide/v1.7.0/touchsystem.png" width="315" alt="System on the touchscreen">
 <img src="images/user-guide/v1.7.0/offer.png" width="315" alt="Example update offer">
@@ -227,9 +227,9 @@ If the check fails, the appliance can return to its previous software. Open **Sy
 
 **2. Press and hold for five seconds.** Watch the button fill. To cancel, lift your finger or release the mouse button before it fills. Sliding away can leave the countdown running.
 
-**3. Start again.** Playback stops and the phone disconnects. Leave the power connected. When the welcome screen appears, finish setup on the appliance.
+**3. Start again.** Playback stops and the phone disconnects. Leave the power connected. When the welcome screen appears, finish setup on the device.
 
-This option is available on Raspberry Pi appliances with Board. Use a trusted home network. Anyone who can open the controls can reset the appliance without another password.
+Reset Settings is available on MasjidFrame devices with Board. Use a trusted home network. Anyone who can open the controls can reset the device without another password.
 
 <img src="images/user-guide/v1.7.0/system.png" width="315" alt="System on your phone">
 <img src="images/user-guide/v1.7.0/reset.png" width="315" alt="Reset warning">

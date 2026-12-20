@@ -24,14 +24,14 @@ Install **Listen**, **Board** or both. With both enabled, you can display one ma
 - Resume Radio after a configurable delay or within a daily schedule
 - Use scheduled, immediate or stopped Radio modes
 - Set independent Masjid and Radio volumes
-- Select MasjidFrame Built-In Audio or External Stereo Output on appliances; other installations retain their ALSA output choices
+- Select MasjidFrame Built-In Audio or External Stereo Output on your MasjidFrame device
 - Recover from audio-device interruptions
-- Automatically select MasjidFrame Built-In Audio on first run when the supported built-in USB audio device is detected
+- Use built-in audio by default when available
 - Restore saved settings and unattended playback after reboot
 
 ### Board
 
-Use the Raspberry Pi Touch Display 2 in portrait mode.
+View prayer times and notices on the MasjidFrame touchscreen.
 
 - Complete first-run setup on the attached touchscreen, including visible or hidden Wi-Fi networks
 - Choose the initial location, time zone, and MasjidBoard without another computer
@@ -45,30 +45,30 @@ Use the Raspberry Pi Touch Display 2 in portrait mode.
 - Continue with last-known-good timetable data during temporary upstream outages
 - Use ten colour themes, a top Quick Settings sheet and a bottom control sheet with Masjid, Radio, Theme, Network and System tabs
 - Check enabled Daily Ayah, Hadith and Sunnah content with the normal notice refresh, usually every 30 minutes
-- [Reset Settings](docs/USER_GUIDE.md#reset-settings) from the touchscreen or Web UI to run first-time setup again on a Raspberry Pi appliance
+- [Reset Settings](docs/USER_GUIDE.md#reset-settings) from the touchscreen or Web UI to run first-time setup again on your MasjidFrame device
 
 Content availability depends on what each upstream masjid publishes.
 
-### Appliance updates
+### Device updates
 
 - Check for signed stable releases automatically, normally once a week, or use Check now
 - Approve or postpone offered updates from the touchscreen or Web UI
 - Install approved updates in the normal overnight window, with audio and Adhan protection
 - On supported A/B appliance images, verify the new system after reboot and roll back automatically if the trial fails
 
-See the [User Guide](docs/USER_GUIDE.md#update-the-appliance) for update timing and approval behaviour.
+See the [User Guide](docs/USER_GUIDE.md#update-your-masjidframe) for update timing and approval behaviour.
 
 ## Getting started
 
-**Already have an appliance?** Power it on, join your Wi-Fi network and follow the touchscreen prompts. Swipe down for sound and brightness or up for the main controls. Open the address under **Network** on a phone on the same network for full settings.
+**Already have a MasjidFrame device?** Power it on, join your Wi-Fi network and follow the touchscreen prompts. Swipe down for sound and brightness or up for the main controls. Open the address under **Network** on a phone on the same network for full settings.
 
 **Building your own?** Choose the installation that matches your hardware.
 
 | Hardware | Installation |
 |---|---|
-| Raspberry Pi 3 Model B with a spare 16 GB or larger microSD card | [Full appliance image](docs/INSTALL.md#raspberry-pi-3-ab-appliance-image) with two system slots and automatic rollback |
+| Compatible MasjidFrame device with a spare 16 GB or larger microSD card | [Full appliance image](docs/INSTALL.md#masjidframe-device-image) with two system slots and automatic rollback |
 | Existing supported ARM64 or AMD64 Linux system | [Application installer](docs/INSTALL.md) with a choice of profiles |
-| Original Pi Zero or Zero W | [ARMv6 Listen-only supplement](docs/INSTALL.md#armv6-raspberry-pi-listen-only) for v1.6.9, pending physical validation |
+| Supported older ARMv6 devices | [ARMv6 Listen-only supplement](docs/INSTALL.md#armv6-listen-only) for v1.6.9, pending physical validation |
 
 See the [hardware guide](docs/HARDWARE.md) for display, audio and platform compatibility.
 
@@ -90,7 +90,7 @@ After installation, open the configuration interface from another device on the 
 http://<masjidframe-ip-address>:8080
 ```
 
-See the [Installation Guide](docs/INSTALL.md) for supported systems, installer behavior, updates and troubleshooting. Hardware compatibility and measured Raspberry Pi performance are documented in the [Hardware Guide](docs/HARDWARE.md).
+See the [Installation Guide](docs/INSTALL.md) for supported systems, installer behavior, updates and troubleshooting. Hardware compatibility and measured performance are documented in the [Hardware Guide](docs/HARDWARE.md).
 
 ## Documentation
 

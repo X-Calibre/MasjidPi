@@ -31,11 +31,11 @@ The pictures show examples. Choose your own network and masjid.
 
 **Listen to radio.** Tap **Radio**, choose a station and tap **Play Now**. Tap **Stop Radio** to keep only masjid audio. Tap **Stop Listening** to silence both.
 
-**Use your phone.** Join the same Wi-Fi. Swipe up on the appliance, tap **Network** and type the full address shown into your phone’s browser. Open **Listen** to add favourites or **Board** to change timetables.
+**Use your phone.** Join the same Wi-Fi. Swipe up on the device, tap **Network** and type the full address shown into your phone’s browser. Open **Listen** to add favourites or **Board** to change timetables.
 
 **Changing Wi-Fi?** Use **Network → Change Wi-Fi network**. Reset Settings erases your saved choices.
 
-**During updates**, leave the power connected even if the screen goes blank or the appliance restarts twice.
+**During updates**, leave the power connected even if the screen goes blank or the device restarts twice.
 
 <img src="images/user-guide/v1.7.0/quick.png" width="255" alt="Display & Audio">
 <img src="images/user-guide/v1.7.0/controls.png" width="255" alt="Main controls">

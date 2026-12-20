@@ -1,21 +1,16 @@
 # MasjidFrame Installation Guide
 
-## Raspberry Pi 3 A/B appliance image
+## MasjidFrame device image
 
-The [v1.6.9 release](https://github.com/X-Calibre/MasjidPi/releases/tag/v1.6.9) includes `masjidframe-v1.6.9-pi3-ab.img.zst` and its `.sha256` checksum for a fresh SD-card installation. Verify the checksum before flashing. Flashing replaces the destination card contents; use the correct card. Existing A/B appliances can use **Updates → Check now** on v1.6.9 or **System → Check now** on v1.7.0 and the signed update flow described in the [User Guide](USER_GUIDE.md#update-the-appliance), subject to rollout eligibility. The fresh image reports `v1.6.9-image`.
+**Already using your MasjidFrame?** Choose the update option below to keep your settings. Writing a new card erases everything on that card.
 
-The application-package installer below is for an existing supported Linux installation; it is separate from the full A/B image and signed appliance updater.
+**Setting up a new card?** Check the [supported model and download instructions](HARDWARE.md#device-image-compatibility) first. You’ll need a spare microSD card of at least 16 GB. Follow the instructions to verify and write the image, then [set up your MasjidFrame](USER_GUIDE.md#set-up-your-masjidframe).
 
-### Write a fresh card
+### Update your MasjidFrame
 
-1. Download the image and matching checksum into the same folder. On Linux run `sha256sum -c masjidframe-v1.6.9-pi3-ab.img.zst.sha256` for the stable image above. Stop if verification fails.
-2. Use a spare microSD card of at least 16 GB. Back up its contents. Decompress the image with `zstd -d masjidframe-v1.6.9-pi3-ab.img.zst`.
-3. In Raspberry Pi Imager choose a custom image, select the resulting `.img` and check the destination card carefully. Skip OS customisation. Write and verify the card.
-4. Insert it with the Pi powered off. Connect the display and audio hardware, power on and complete [first-run setup](USER_GUIDE.md#get-started-on-the-appliance).
+Open **Updates → Check now** on v1.6.9 or **System → Check now** on v1.7.0. Follow the [update instructions](USER_GUIDE.md#update-your-masjidframe). Keep the device plugged in. The screen may go blank and the device may restart twice. Allow at least ten minutes after the last restart for the checks to finish. If they fail, your device can return to its previous software.
 
-### Upgrade an existing Pi 3 A/B appliance
-
-Use the signed update offered on the device to retain settings. The v1.7.0 upgrade from v1.6.9 can restart twice while adapting the display driver configuration. A temporary blank screen is possible. Keep power connected through both boots and the ten-minute health check. A failed trial can return to the previous version. Check the installed version and favourites afterwards. See [Pi 3 validation](RELEASE_CANDIDATE_v1.7.0.md).
+The installation instructions below are for existing Linux systems.
 
 ## Recommended: official release
 
@@ -60,7 +55,7 @@ MasjidFrame production releases currently provide binaries for:
 
 The production installer expects:
 
-- Debian, Ubuntu, Linux Mint or Raspberry Pi OS
+- Debian, Ubuntu, Linux Mint or a [supported device operating system](HARDWARE.md)
 - `systemd` running as PID 1
 - `apt-get`
 
@@ -70,18 +65,14 @@ Component-specific requirements are installed only when needed:
 - **Board** installs Cog and WPE WebKit and uses a DRM/KMS display runtime for the appliance touchscreen.
 - **Listen + Board** installs both dependency sets.
 
-Raspberry Pi 3B and Raspberry Pi 4 have been validated with 64-bit Raspberry Pi OS. See [HARDWARE.md](HARDWARE.md) for platform status and measured performance.
+See [HARDWARE.md](HARDWARE.md) for platform status and measured performance.
 
 The general installer does not support ARMv6. A separate Listen-only installer
 is provided below. ARMv7 still requires the source installer.
 
-## ARMv6 Raspberry Pi: Listen only
+## ARMv6 Listen only
 
-The original Raspberry Pi Zero, Zero W and other Raspberry Pis reporting
-`armv6l` have a dedicated installer. Use Raspberry Pi OS Lite **32-bit** with
-network access configured and an ALSA-compatible audio device attached.
-Configure Listen from a phone or computer at `http://<pi-ip-address>:8080`.
-The original Zero needs a network adapter; Zero W has built-in Wi-Fi.
+Check the [supported models and operating system](HARDWARE.md#legacy-audio-device-requirements) before using this installer. It supports only the listed devices.
 
 The v1.6.9 release now includes `masjidframe-v1.6.9-linux-armv6.tar.gz` as an
 ARMv6 supplement. Download and run the dedicated bootstrap:
@@ -99,27 +90,23 @@ sudo ./scripts/install-listen-armv6.sh --source
 ```
 
 Source installation downloads a suitable Go toolchain when needed and compiles
-with `GOARM=6`, one build worker and CGO disabled. Compilation on the original
-Zero can be slow and may still need swap; the pre-built package avoids this.
+with `GOARM=6`, one build worker and CGO disabled. Compilation on older hardware can be slow and may still need swap; the pre-built package avoids this.
 
 The dedicated installer:
 
-- Rejects non-ARMv6 and non-Raspberry Pi devices.
+- Rejects unsupported devices.
 - Always selects Listen, including unattended installations and updates.
 - Installs MPV, FFmpeg and ALSA tools; skips Board, Cog, WPE and splash packages.
 - Preserves existing settings and reuses application update validation and rollback.
-- Disables Pi 3 appliance update checks and Web UI installation actions.
+- Disables full device update checks and Web UI installation actions.
 
-Update by rerunning the dedicated installer. This is an application installation,
-not a Pi Zero A/B image; it does not provide automatic OS updates. The existing
-Pi 3 image and signed update bundles cannot be used on an original Zero.
+Update by rerunning the dedicated installer. It updates the application only. Do not use the full device image or signed device update bundles on these older models.
 
 The v1.6.9 ARMv6 package uses the v1.6.9 source plus the installer and updater
 safeguards from PR #123. `BUILD_INFO.txt` records both source revisions.
 
 ARMv6 cross-compilation is supported, but playback and reliability still require
-validation on physical hardware. Zero 2 W is a different, ARM64-capable model
-and should use the general installer with a supported 64-bit OS.
+validation on physical hardware.
 
 ## What the installer changes
 
@@ -160,7 +147,7 @@ masjidframe-display-warmup.service
 masjidframe-display.service
 ```
 
-It also installs the boot-splash and read-only boot-firmware protection assets used on Raspberry Pi Board appliances.
+It also installs the boot-splash and read-only boot-firmware protection assets used on supported MasjidFrame devices with Board.
 
 When Board is removed from the selected profile, the display service and launcher are removed and stale systemd failure state is cleared.
 
@@ -170,7 +157,7 @@ Existing configuration and runtime data are preserved when upgrading an existing
 
 ## First-run appliance setup
 
-On a fresh Raspberry Pi Board appliance with no saved Wi-Fi profile, the attached display opens the MasjidFrame setup wizard automatically. The wizard is designed for the constrained Cog/WPE renderer and portrait touchscreen; it does not require a desktop environment or a separate operating-system keyboard.
+On a new MasjidFrame device with Board with no saved Wi-Fi profile, the attached display opens the MasjidFrame setup wizard automatically. The wizard is designed for the constrained Cog/WPE renderer and portrait touchscreen; it does not require a desktop environment or a separate operating-system keyboard.
 
 The wizard can:
 

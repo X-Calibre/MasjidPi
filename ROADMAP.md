@@ -12,6 +12,8 @@ The candidate includes improved Dhuhr spacing, the branded setup wizard, clock s
 
 ## Planned for v1.7.1
 
+- [#126](https://github.com/X-Calibre/MasjidPi/issues/126) Show masjid and community posters from MasjidBoard Live. Validate image loading, memory use and uninterrupted audio on the device before release.
+
 - [#131](https://github.com/X-Calibre/MasjidPi/issues/131) Improve radio availability detection, alternate stream selection and recovery. A provider can play an offline announcement over an apparently healthy connection.
 
 ## Future work without a release date
@@ -42,7 +44,6 @@ The candidate includes improved Dhuhr spacing, the branded setup wizard, clock s
 
 ### MasjidBoard
 
-- [#126](https://github.com/X-Calibre/MasjidPi/issues/126) Investigate poster/media support only when retrieval, caching and presentation are safe.
 - Improve Arabic/RTL coverage using additional real-world content.
 - Revisit Maghrib/Iftar semantics when representative Ramadan source data is available.
 - Extend structured upstream content only when field meaning and privacy are established.

@@ -108,7 +108,6 @@ func Parse(rows []json.RawMessage, boardID string, now time.Time) (model.Board, 
 		Announcements: announcements,
 		Programmes:    programmes,
 		Notices:       notices,
-		Media:         parsePosters(rows),
 		Banking:       banking,
 		NewMoon:       newMoon,
 	}, nil

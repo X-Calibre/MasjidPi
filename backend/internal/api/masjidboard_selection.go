@@ -88,7 +88,6 @@ func (s *Server) updateMasjidBoardSelection(w http.ResponseWriter, r *http.Reque
 	showEconomicIndicators := false
 	showDailyAyah, showDailyHadith, showDailySunnah := true, true, true
 	showDuaAfterAdhan := false
-	masjidPosters, communityPosters := true, true
 	currentDetailedJumuah := make(map[string]bool)
 	if s.masjidBoardService != nil {
 		current := s.masjidBoardService.Selection()
@@ -98,7 +97,6 @@ func (s *Server) updateMasjidBoardSelection(w http.ResponseWriter, r *http.Reque
 		showDailyAyah = current.ShowDailyAyahValue()
 		showDailyHadith = current.ShowDailyHadithValue()
 		showDailySunnah = current.ShowDailySunnahValue()
-		masjidPosters, communityPosters = current.ShowMasjidPostersValue(), current.ShowCommunityPostersValue()
 		showDuaAfterAdhan = current.ShowDuaAfterAdhanValue()
 		for _, board := range current.Boards {
 			currentDetailedJumuah[board.CatalogueID] = board.ShowDetailedJumuahValue()
@@ -112,8 +110,6 @@ func (s *Server) updateMasjidBoardSelection(w http.ResponseWriter, r *http.Reque
 		ShowDailyAyah:          selectionBoolPointer(showDailyAyah),
 		ShowDailyHadith:        selectionBoolPointer(showDailyHadith),
 		ShowDailySunnah:        selectionBoolPointer(showDailySunnah),
-		ShowMasjidPosters:      selectionBoolPointer(masjidPosters),
-		ShowCommunityPosters:   selectionBoolPointer(communityPosters),
 		ShowDuaAfterAdhan:      selectionBoolPointer(showDuaAfterAdhan),
 	}
 	seen := make(map[string]struct{}, len(request.CatalogueIDs))

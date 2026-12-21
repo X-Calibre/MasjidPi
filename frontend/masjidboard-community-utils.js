@@ -279,14 +279,7 @@
         if (!board) return [];
         const items = collectCommunityItems([board]);
         items.push(...detailedJumuahItems([board], now, isFriday));
-        const groups = communityPriorityGroups(items.filter((item) => isVisibleSalaahChange(item, board, now)));
-        for (const community of [false, true]) {
-            const posters = (board.posters || []).filter(p => Boolean(p.community) === community)
-                .map(p => [{type: "poster", source: board.name, url: p.url}]);
-            const at = groups.findIndex(group => group[0].type !== "poster" && communityRank(group[0]) >= (community ? 50 : 40));
-            groups.splice(at < 0 ? groups.length : at, 0, ...posters);
-        }
-        return groups;
+        return communityPriorityGroups(items.filter((item) => isVisibleSalaahChange(item, board, now)));
     }
 
     function orderedCommunityItems(board, now, isFriday) {

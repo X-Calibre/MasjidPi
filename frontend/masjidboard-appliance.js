@@ -379,7 +379,10 @@
     function showSlide(index, restart = true) {
         if (slides.length === 0) return;
 
-        const nextIndex = (index + slides.length) % slides.length;
+        let nextIndex = (index + slides.length) % slides.length;
+        for (let n = 0; n < slides.length && !window.MasjidPosters.available(slides[nextIndex]); n++) {
+            nextIndex = (nextIndex + (index < activeSlide ? -1 : 1) + slides.length) % slides.length;
+        }
         const previousIndex = activeSlide;
         const direction = index < previousIndex ? -1 : 1;
         const previousSlide = slides[previousIndex];
@@ -404,6 +407,9 @@
         }
 
         activeSlide = nextIndex;
+        window.MasjidPosters.activate(nextSlide, () => showSlide(activeSlide + 1), startTimer);
+        const dot = dotsHost.children[activeSlide];
+        if (dot) dotsHost.scrollLeft = Math.max(0, dot.offsetLeft - dotsHost.clientWidth / 2);
         window.requestAnimationFrame(() => fitDailyContentText(nextSlide));
         window.requestAnimationFrame(() => fitPortraitNotices(nextSlide));
         Array.from(dotsHost.children).forEach((dot, itemIndex) => dot.classList.toggle("active", itemIndex === activeSlide));
@@ -458,7 +464,7 @@
         window.clearInterval(slideTimer);
         if (state.classList.contains("listen-panel-open")) return;
         if (slides.length < 2) return;
-        slideTimer = window.setInterval(() => showSlide(activeSlide + 1, false), slideDurationSeconds * 1000);
+        slideTimer = window.setInterval(() => { if (!window.MasjidPosters.paused()) showSlide(activeSlide + 1, false); }, slideDurationSeconds * 1000);
     }
 
     function renderSlides(boards, indicators, dailyContent, showDuaAfterAdhan) {
@@ -480,7 +486,11 @@
                 if (useJumuahKhateebFixture) {
                     for (const item of communityGroups.flat().filter((entry) => entry.type === "jumuah_schedule")) item.body = "Khateeb: To be announced";
                 }
-                for (const group of communityGroups) slides.push(...communitySlides(group));
+                for (const group of communityGroups) {
+                    if (group[0]?.type === "poster") {
+                        slides.push(window.MasjidPosters.create({...group[0], secondary: boardIndex !== 0}, true));
+                    } else slides.push(...communitySlides(group));
+                }
             });
             for (const item of dailyIslamicItems(dailyContent)) slides.push(communitySlide([item]));
             const indicatorsSlide = economicSlide(indicators);
@@ -529,7 +539,14 @@
     function render(view) {
         latestView = view;
         const boards = view && Array.isArray(view.boards) ? view.boards.slice(0, 3) : [];
-        if (!view || !view.configured || boards.length === 0) return;
+        if (!view || !view.configured || boards.length === 0) {
+            window.MasjidPosters.activate(null);
+            window.clearInterval(slideTimer);
+            slidesHost.replaceChildren();
+            dotsHost.replaceChildren();
+            slides = [];
+            return;
+        }
         const displayName = plainText(boards[0].name);
         primaryName.textContent = displayName;
         primaryName.classList.toggle("name-long", displayName.length > 22);

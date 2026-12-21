@@ -1,0 +1,21 @@
+# Uploaded posters · issue 126
+
+In Board → Display, masjid and community posters are independently enabled by default. The slide duration applies on both screens. Each enabled, distinct image per board gets one slide. There is no per-cycle limit. Masjid artwork follows general notices and community artwork follows programmes. The normal Dua override takes precedence. Built-in Friday and seasonal reminders remain separate work.
+
+The portrait display keeps the clock, countdown and footer. The TV keeps the timetable alongside square and portrait posters. A wider-than-tall image temporarily occupies the timetable area while the clock and daily strip remain. Images fit without cropping or rotation. Pinch or double tap to enlarge, drag to pan, then pinch back or double tap to reset. Zoom is limited to 4× and resets after 60 seconds of inactivity.
+
+## Data handling
+
+Premium rows 18 and 19 supply masjid images. Rows 16 and 25 supply community images. Require an exact Display flag, skip missing pairs and ignore the ambiguous last row-25 slot. Only image proxy identifiers are accepted. The known Laudium promotion is excluded by identifier. No general advertisement classifier is available. Structured Nikaah notices remain independent.
+
+The display API exposes local URLs under /api/masjidboard/posters/. The server checks selection, visibility, preferences and a 24-hour board freshness limit before each read. The active slide loads one image at a time. A failed load skips the poster for a minute. Cache files live in poster-cache beside the catalogue and are pruned on writes. Withdrawn artwork becomes inaccessible even before physical eviction. A successful Core refresh without Premium enrichment removes the poster list.
+
+JPEG and PNG inputs are limited to 15 MiB, 40 million pixels and 16,384 pixels per side. 16-bit PNGs have a 16-million-pixel limit. The server serializes processing and decodes the source before reducing its longest edge to at most 1920 pixels. The 100 MiB disk cache refreshes after 24 hours. This does not bound peak RAM to 100 MiB.
+
+## Hardware checks before release
+
+1. Select Laudium and Fawkner. Check currently enabled slots against the live boards. The historical Fawkner capture has seven standard and five large posters. A later observation had eight and five.
+2. Check square, portrait and wide artwork at 720 × 1280 and 1920 × 1080. Confirm that leaving wide artwork restores the timetable.
+3. Change the duration to 5 and 30 seconds. Verify both switches independently, then reboot and change board order. Check swipe, pinch, pan, timeout and the Dua interruption.
+4. Monitor Pi 3B memory and Listen audio during a cold cache rotation with large images. Repeat offline, then withdraw a poster and verify that the old URL returns 404 after refresh.
+5. Confirm artwork permissions before commercial rollout. Do not include personal event artwork in the release image.

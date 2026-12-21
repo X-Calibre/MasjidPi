@@ -51,6 +51,9 @@ func BuildAt(configured bool, selected selection.State, results []masjidboardrun
 		item.Stale = result.Status == masjidboardruntime.StatusStale
 		if result.Board != nil {
 			populateBoard(&item, *result.Board, now)
+			if !result.LastSuccessfulUpdate.IsZero() && now.Sub(result.LastSuccessfulUpdate) < 24*time.Hour {
+				item.Posters = visiblePosters(result.Board.Media, selected)
+			}
 		}
 		view.Boards = append(view.Boards, item)
 	}

@@ -1,0 +1,34 @@
+.poster-card {
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    min-height:0;
+    min-width:0;
+    overflow:hidden;
+    text-align:center;
+}
+.poster-card strong { font-size:clamp(18px,1.7vw,64px); padding-bottom:.45em; }
+.appliance-720-layout .appliance-slide.poster-card { padding:8px 16px 68px; }
+.appliance-slide.poster-card strong { font-size:28px; }
+.poster-frame {
+    flex:1;
+    min-height:0;
+    overflow:hidden;
+    touch-action:none;
+    display:grid;
+    place-items:center;
+    grid-template: minmax(0,1fr) / minmax(0,1fr);
+}
+.poster-frame > * { grid-area:1 / 1; }
+.poster-frame img {
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    pointer-events:none;
+    user-select:none;
+}
+.landscape-layout.wide-poster .detailed-community-panel {grid-column:1 / -1; grid-row:2;}
+.landscape-layout.wide-poster .display-state {visibility:hidden;}
+.landscape-layout.wide-poster .board-topbar {grid-column:1 / -1;}
+.appliance-layout .appliance-dots {max-width:60%; overflow:hidden;}
+.appliance-layout .appliance-dots button {flex-shrink:0;}

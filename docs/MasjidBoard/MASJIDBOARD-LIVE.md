@@ -519,10 +519,10 @@ The existing captures contain the following information:
 | Nikah notice | Row 13; names/relations, bride, date, time, popup value and visibility flags | Parsed, exposed and displayed when active |
 | Funeral notice | Row 14; deceased name/relation, address, pickup, cemetery, salaah venue/time and visibility flag | Parsed, exposed and displayed when active |
 | Taleem/Dawah/Gasht programmes | Rows 10 and 15; programme details, dates/times and visibility flags | Parsed and displayed as Taleem, Dawah/Gasht and three-day Jamaat cards |
-| Community posters | Row 16; ten image identifiers with visibility flags | Present in captured payloads; `model.Media` exists, but the provider does not populate it |
+| Community posters | Row 16; ten image identifiers with visibility flags | Enabled slots parsed into `model.Media` |
 | Eid notice | Row 17; date, venue, address, lecture, salaah and visibility flag | Parsed, exposed and displayed when active |
-| Standard posters | Row 18; ten image identifiers, visibility flags and layout settings | Present in captured payloads; not parsed or exposed |
-| Large posters | Row 19; ten image identifiers, visibility flags and durations | Present in captured payloads; not parsed or exposed |
+| Standard posters | Row 18; ten image identifiers, visibility flags and layout settings | Enabled images served through the local poster endpoint |
+| Large posters | Row 19; ten image identifiers, visibility flags and durations | Enabled images served through the local poster endpoint |
 | Banking/contributions | Row 20; heading, bank/account details, branch code and display flag | Parsed and displayed as a structured contribution card |
 | Sickness/well-wishes | Row 21; ten configurable messages and visibility state | Parsed, exposed and displayed when active |
 | New moon information | Row 2 and related settings; birth, set, age, azimuth, altitude and visibility dates | Parsed and displayed only when the upstream moon-information flag is active; never labelled as a confirmed sighting |
@@ -545,7 +545,7 @@ The provider parser normalises the verified core rows and the text-based communi
 - rows 11–14 and 17: announcements and structured notices; and
 - row 21: well-wishes.
 
-The display view and `/api/masjidboard/display` response expose identity, dates, prayers, Jumu'ah, astronomical information, announcements, programmes, notices, banking/contributions, new-moon fields and shared daily Islamic content. Poster media remains outside the display contract.
+The display view and `/api/masjidboard/display` response expose identity, dates, prayers, Jumu'ah, astronomical information, announcements, programmes, notices, banking/contributions, new-moon fields and shared daily Islamic content. See [uploaded posters](POSTERS.md) for the optional posters array.
 
 ### Core versus Premium payloads
 

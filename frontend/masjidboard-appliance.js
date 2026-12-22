@@ -232,6 +232,7 @@
 		}
         if (item.body) {
             const body = element("p", "appliance-community-body", item.body);
+            if (item.reminder) body.replaceChildren(window.MasjidBoardCommunityUtils.reminderText(item));
             if (isRefinedNotice(item)) {
                 body.replaceChildren(element("span", "appliance-notice-text", item.body));
                 if (/[\u0600-\u06ff]/.test(item.body)) body.classList.add("appliance-notice-arabic");

@@ -52,6 +52,9 @@ func BuildAt(configured bool, selected selection.State, results []masjidboardrun
 		item.Stale = result.Status == masjidboardruntime.StatusStale
 		if result.Board != nil {
 			populateBoard(&item, *result.Board, now)
+			if len(view.Boards) == 0 && selected.ShowIslamicRemindersValue() {
+				item.Reminders = boardReminders(*result.Board, now)
+			}
 			if !result.LastSuccessfulUpdate.IsZero() && now.Sub(result.LastSuccessfulUpdate) < 24*time.Hour {
 				item.Posters = visiblePosters(result.Board.Media, selected, seenPosters)
 			}
@@ -74,20 +77,8 @@ func populateBoard(out *Board, board model.Board, now time.Time) {
 	// calculation context. Recalculate from the current clock so cached data is
 	// not stuck on the pre-sunset date until the next provider refresh.
 	if board.DateContext.IslamicDate != "" {
-		loc := now.Location()
-		if !board.DateContext.GregorianDate.IsZero() {
-			loc = board.DateContext.GregorianDate.Location()
-		}
-		var sunset *model.ClockTime
-		if board.Astronomical != nil {
-			sunset = board.Astronomical.Sunset
-		}
-		out.Date.Islamic = model.CalculateIslamicDate(
-			now.In(loc),
-			sunset,
-			board.DateContext.IslamicDateAdjustment,
-			board.DateContext.ForceIslamicDate30,
-		).String()
+		_, hijri := boardCalendar(board, now)
+		out.Date.Islamic = hijri.String()
 	}
 
 	out.Prayers = []Prayer{

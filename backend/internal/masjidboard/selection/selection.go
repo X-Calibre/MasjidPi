@@ -58,6 +58,7 @@ type State struct {
 	ShowDailyHadith        *bool   `json:"show_daily_hadith,omitempty"`
 	ShowDailySunnah        *bool   `json:"show_daily_sunnah,omitempty"`
 	ShowMasjidPosters      *bool   `json:"show_masjid_posters,omitempty"`
+	ShowIslamicReminders   *bool   `json:"show_islamic_reminders,omitempty"`
 	ShowCommunityPosters   *bool   `json:"show_community_posters,omitempty"`
 	ShowDuaAfterAdhan      *bool   `json:"show_dua_after_adhan,omitempty"`
 }
@@ -170,6 +171,7 @@ func cloneState(state State) State {
 	copy.ShowDailyHadith = cloneBool(state.ShowDailyHadith)
 	copy.ShowDailySunnah = cloneBool(state.ShowDailySunnah)
 	copy.ShowMasjidPosters = cloneBool(state.ShowMasjidPosters)
+	copy.ShowIslamicReminders = cloneBool(state.ShowIslamicReminders)
 	copy.ShowCommunityPosters = cloneBool(state.ShowCommunityPosters)
 	copy.ShowDuaAfterAdhan = cloneBool(state.ShowDuaAfterAdhan)
 	return copy
@@ -186,6 +188,10 @@ func cloneBool(value *bool) *bool {
 func (s State) ShowMasjidPostersValue() bool {
 	return s.ShowMasjidPosters == nil || *s.ShowMasjidPosters
 }
+func (s State) ShowIslamicRemindersValue() bool {
+	return s.ShowIslamicReminders == nil || *s.ShowIslamicReminders
+}
+
 func (s State) ShowCommunityPostersValue() bool {
 	return s.ShowCommunityPosters == nil || *s.ShowCommunityPosters
 }

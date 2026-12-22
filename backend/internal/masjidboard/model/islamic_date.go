@@ -36,6 +36,14 @@ func (d IslamicDate) String() string {
 	return fmt.Sprintf("%d %s %d", d.Day, islamicMonthNames[d.Month-1], d.Year)
 }
 
+// AfterIslamicSunset applies the provider's 185-second rollover to local time.
+func AfterIslamicSunset(now time.Time, sunset *ClockTime) bool {
+	if sunset == nil {
+		return false
+	}
+	return now.After(time.Date(now.Year(), now.Month(), now.Day(), sunset.Hour, sunset.Minute, 0, 0, now.Location()).Add(185 * time.Second))
+}
+
 // CalculateIslamicDate reproduces the civil/Kuwaiti Hijri calculation used by
 // MasjidBoard Live. now must already be in the board's local timezone.
 //
@@ -49,14 +57,8 @@ func CalculateIslamicDate(now time.Time, sunset *ClockTime, adjustment int, forc
 		local = local.AddDate(0, 0, adjustment)
 	}
 
-	if sunset != nil {
-		rollover := time.Date(
-			now.Year(), now.Month(), now.Day(),
-			sunset.Hour, sunset.Minute, 0, 0, now.Location(),
-		).Add(185 * time.Second)
-		if now.After(rollover) {
-			local = local.AddDate(0, 0, 1)
-		}
+	if AfterIslamicSunset(now, sunset) {
+		local = local.AddDate(0, 0, 1)
 	}
 
 	date, previousMonth := kuwaitiCalendar(local)

@@ -62,6 +62,7 @@ type Poster struct {
 	Large     bool   `json:"large"`
 }
 type Board struct {
+	Reminders          []Reminder                `json:"reminders,omitempty"`
 	Posters            []Poster                  `json:"posters,omitempty"`
 	CatalogueID        string                    `json:"catalogue_id"`
 	Name               string                    `json:"name"`

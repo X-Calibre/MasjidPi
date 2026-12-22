@@ -286,7 +286,40 @@
             const at = groups.findIndex(group => group[0].type !== "poster" && communityRank(group[0]) >= (community ? 50 : 40));
             groups.splice(at < 0 ? groups.length : at, 0, ...posters);
         }
+        // Each reminder gets its own page, even when the daily feed is unavailable.
+        for (const reminder of board.reminders || []) {
+            groups.push([{
+                type: reminder.kind === "Sunnah" ? "daily_sunnah" : "daily_hadith",
+                typeLabel: reminder.kind, title: reminder.title, body: reminder.body,
+                reminder: true, arabic: reminder.arabic,
+                fields: {reference: reminder.reference || ""}, source: "MasjidBoard Live",
+            }]);
+        }
         return groups;
+    }
+
+    function reminderText(item) {
+        const text = document.createElement("span");
+        text.className = "reminder-text";
+        text.dir = "ltr";
+        if (item.arabic) {
+            const arabic = document.createElement("span");
+            arabic.lang = "ar";
+            arabic.dir = "rtl";
+            // Only insert trusted, bundled outlines. Preserve text for new or unknown phrases.
+            const outlines = window.MasjidReminderOutlines;
+            const words = item.arabic.trim().split(/\s+/);
+            if (outlines && words.every(word => Object.prototype.hasOwnProperty.call(outlines, word))) {
+                arabic.setAttribute("role", "img");
+                arabic.setAttribute("aria-label", item.arabic);
+                arabic.innerHTML = words.map(word => outlines[word]).join(" ");
+            } else {
+                arabic.textContent = item.arabic;
+            }
+            text.append(arabic);
+        }
+        text.append(item.body);
+        return text;
     }
 
     function orderedCommunityItems(board, now, isFriday) {
@@ -582,6 +615,7 @@
     }
 
     window.MasjidBoardCommunityUtils = {
+        reminderText,
         collectCommunityItems,
 		dailyIslamicItems,
         detailedJumuahItems,

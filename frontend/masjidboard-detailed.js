@@ -224,7 +224,9 @@
         if (item.body) {
             const body = makeElement("p", "detailed-community-body", item.body);
             if (isDailyItem(item)) {
-                body.replaceChildren(makeElement("span", "detailed-daily-text", item.body));
+                const text = makeElement("span", "detailed-daily-text", item.body);
+                if (item.reminder) text.replaceChildren(window.MasjidBoardCommunityUtils.reminderText(item));
+                body.replaceChildren(text);
                 card.classList.add("detailed-daily-card");
             }
             if (isRefinedNotice(item)) {

@@ -186,6 +186,17 @@ func (s *Service) SetDailyIslamicContentPreferences(showAyah, showHadith, showSu
 	}, "daily Islamic content")
 }
 
+func (s *Service) SetPosterPreferences(masjid, community *bool) error {
+	return s.updateDisplayPreference(func(state *selection.State) {
+		if masjid != nil {
+			state.ShowMasjidPosters = boolPointer(*masjid)
+		}
+		if community != nil {
+			state.ShowCommunityPosters = boolPointer(*community)
+		}
+	}, "poster preferences")
+}
+
 func (s *Service) SetShowDuaAfterAdhan(show bool) error {
 	return s.updateDisplayPreference(func(state *selection.State) {
 		state.ShowDuaAfterAdhan = boolPointer(show)
@@ -414,6 +425,8 @@ func cloneSelection(state selection.State) selection.State {
 	copy.ShowDailyAyah = cloneBool(state.ShowDailyAyah)
 	copy.ShowDailyHadith = cloneBool(state.ShowDailyHadith)
 	copy.ShowDailySunnah = cloneBool(state.ShowDailySunnah)
+	copy.ShowMasjidPosters = cloneBool(state.ShowMasjidPosters)
+	copy.ShowCommunityPosters = cloneBool(state.ShowCommunityPosters)
 	copy.ShowDuaAfterAdhan = cloneBool(state.ShowDuaAfterAdhan)
 	return copy
 }

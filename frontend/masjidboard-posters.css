@@ -1,0 +1,70 @@
+.poster-card {
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    min-height:0;
+    min-width:0;
+    overflow:hidden;
+    text-align:center;
+}
+.poster-card strong { font-size:clamp(18px,1.7vw,64px); padding-bottom:.45em; }
+.appliance-720-layout .appliance-slide.poster-card { padding:8px 16px 68px; }
+.appliance-slide.poster-card strong { font-size:28px; }
+.poster-frame {
+    flex:1;
+    min-height:0;
+    overflow:hidden;
+    touch-action:none;
+    display:grid;
+    place-items:center;
+    grid-template: minmax(0,1fr) / minmax(0,1fr);
+}
+.poster-frame > * { grid-area:1 / 1; }
+.poster-frame img {
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    pointer-events:none;
+    -webkit-user-drag: none;
+}
+.landscape-layout.wide-poster .detailed-community-panel {grid-column:1 / -1; grid-row:2;}
+.landscape-layout.wide-poster .display-state {visibility:hidden;}
+.landscape-layout.wide-poster .board-topbar {grid-column:1 / -1;}
+.appliance-layout .appliance-dots {max-width:60%; overflow:hidden;}
+.appliance-layout .appliance-dots button {flex-shrink:0;}
+/* The frame moves into the dialog. Keep touch feedback scoped to the artwork. */
+.poster-frame, .poster-frame img {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+.poster-frame { cursor: zoom-in; }
+.poster-frame:focus:not(:focus-visible) { outline: none; }
+.poster-frame:focus-visible { outline: 3px solid currentColor; outline-offset: -3px; }
+.poster-viewer[open] {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    padding: 0;
+    background: #101010;
+    display: flex;
+    overflow: hidden;
+}
+.poster-viewer .poster-frame { min-width: 0; cursor: grab; }
+.poster-viewer button {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: #171717;
+    color: white;
+    font-size: 20px;
+    padding: 14px 22px;
+    border: 1px solid white;
+    border-radius: 12px;
+}

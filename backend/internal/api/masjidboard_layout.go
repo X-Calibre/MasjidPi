@@ -17,6 +17,8 @@ type masjidBoardLayoutResponse struct {
 	ShowDailyAyah          bool   `json:"show_daily_ayah"`
 	ShowDailyHadith        bool   `json:"show_daily_hadith"`
 	ShowDailySunnah        bool   `json:"show_daily_sunnah"`
+	ShowMasjidPosters      bool   `json:"show_masjid_posters"`
+	ShowCommunityPosters   bool   `json:"show_community_posters"`
 	ShowDuaAfterAdhan      bool   `json:"show_dua_after_adhan"`
 }
 
@@ -27,6 +29,8 @@ type masjidBoardLayoutRequest struct {
 	ShowDailyAyah          *bool  `json:"show_daily_ayah"`
 	ShowDailyHadith        *bool  `json:"show_daily_hadith"`
 	ShowDailySunnah        *bool  `json:"show_daily_sunnah"`
+	ShowMasjidPosters      *bool  `json:"show_masjid_posters"`
+	ShowCommunityPosters   *bool  `json:"show_community_posters"`
 	ShowDuaAfterAdhan      *bool  `json:"show_dua_after_adhan"`
 }
 
@@ -43,7 +47,9 @@ type masjidBoardDuaAfterAdhanSetter interface{ SetShowDuaAfterAdhan(bool) error 
 func (s *Server) masjidBoardLayout(w http.ResponseWriter, r *http.Request) {
 	current := func() masjidBoardLayoutResponse {
 		response := masjidBoardLayoutResponse{
-			Theme: selection.ThemeEmerald, SlideDurationSeconds: selection.DefaultSlideDurationSeconds,
+			ShowMasjidPosters:    true,
+			ShowCommunityPosters: true,
+			Theme:                selection.ThemeEmerald, SlideDurationSeconds: selection.DefaultSlideDurationSeconds,
 			ShowDailyAyah: true, ShowDailyHadith: true, ShowDailySunnah: true,
 		}
 		if s.masjidBoardService != nil {
@@ -54,6 +60,8 @@ func (s *Server) masjidBoardLayout(w http.ResponseWriter, r *http.Request) {
 			response.ShowDailyAyah = state.ShowDailyAyahValue()
 			response.ShowDailyHadith = state.ShowDailyHadithValue()
 			response.ShowDailySunnah = state.ShowDailySunnahValue()
+			response.ShowMasjidPosters = state.ShowMasjidPostersValue()
+			response.ShowCommunityPosters = state.ShowCommunityPostersValue()
 			response.ShowDuaAfterAdhan = state.ShowDuaAfterAdhanValue()
 		}
 		return response
@@ -73,7 +81,7 @@ func (s *Server) masjidBoardLayout(w http.ResponseWriter, r *http.Request) {
 
 		theme := strings.TrimSpace(strings.ToLower(request.Theme))
 		if theme == "" && request.SlideDurationSeconds == 0 && request.ShowEconomicIndicators == nil &&
-			request.ShowDailyAyah == nil && request.ShowDailyHadith == nil && request.ShowDailySunnah == nil && request.ShowDuaAfterAdhan == nil {
+			request.ShowDailyAyah == nil && request.ShowDailyHadith == nil && request.ShowDailySunnah == nil && request.ShowMasjidPosters == nil && request.ShowCommunityPosters == nil && request.ShowDuaAfterAdhan == nil {
 			writeError(w, http.StatusBadRequest, "theme, slide duration or additional information setting is required")
 			return
 		}
@@ -158,6 +166,17 @@ func (s *Server) masjidBoardLayout(w http.ResponseWriter, r *http.Request) {
 						_ = refresher.RefreshDailyIslamicContent(ctx)
 					}()
 				}
+			}
+		}
+		if request.ShowMasjidPosters != nil || request.ShowCommunityPosters != nil {
+			setter, ok := s.masjidBoardService.(interface{ SetPosterPreferences(*bool, *bool) error })
+			if !ok {
+				writeError(w, http.StatusServiceUnavailable, "Poster settings unavailable")
+				return
+			}
+			if err := setter.SetPosterPreferences(request.ShowMasjidPosters, request.ShowCommunityPosters); err != nil {
+				writeError(w, http.StatusConflict, err.Error())
+				return
 			}
 		}
 		if request.ShowDuaAfterAdhan != nil {

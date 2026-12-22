@@ -33,6 +33,7 @@ func BuildAt(configured bool, selected selection.State, results []masjidboardrun
 		ShowDuaAfterAdhan: selected.ShowDuaAfterAdhanValue(),
 		Boards:            make([]Board, 0, len(selected.Boards)),
 	}
+	seenPosters := make(map[string]bool)
 	for _, selectedBoard := range selected.Boards {
 		item := Board{
 			CatalogueID:        selectedBoard.CatalogueID,
@@ -51,6 +52,9 @@ func BuildAt(configured bool, selected selection.State, results []masjidboardrun
 		item.Stale = result.Status == masjidboardruntime.StatusStale
 		if result.Board != nil {
 			populateBoard(&item, *result.Board, now)
+			if !result.LastSuccessfulUpdate.IsZero() && now.Sub(result.LastSuccessfulUpdate) < 24*time.Hour {
+				item.Posters = visiblePosters(result.Board.Media, selected, seenPosters)
+			}
 		}
 		view.Boards = append(view.Boards, item)
 	}

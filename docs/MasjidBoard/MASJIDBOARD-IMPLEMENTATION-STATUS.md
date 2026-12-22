@@ -93,7 +93,7 @@ Supported content includes:
 
 Community cards complete one selected masjid at a time in priority groups. Shared daily Islamic content and economic data are shown once after masjid-specific content.
 
-Arabic and mixed-direction text is sanitized and rendered with automatic direction. Static cellphone-reminder chrome and poster/media content are deliberately excluded.
+Arabic and mixed-direction text is sanitized and rendered with automatic direction. Static cellphone reminders are excluded. Uploaded posters are supported on the issue 126 development branch. See [Poster support](POSTERS.md).
 
 The optional built-in Dua after Adhan is disabled by default. When enabled, it takes over the Appliance slide or complete landscape notice column for five minutes beginning at a primary-masjid Adhan time.
 
@@ -124,7 +124,7 @@ See [../VALIDATION_CHECKLIST.md](../VALIDATION_CHECKLIST.md) and [../RELEASE_CAN
 
 Non-blocking follow-up work includes:
 
-- poster/media transport and caching;
+- hardware verification of poster display and caching;
 - broader real-world Arabic/RTL validation;
 - Ramadan Maghrib/Iftar source validation;
 - HDMI reconnect and wider hardware testing; and

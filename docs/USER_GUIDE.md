@@ -1,6 +1,6 @@
 # MasjidFrame User Manual
 
-**v1.7.0** · [Printable manual](MasjidFrame-User-Manual.pdf) · [Two-page quick start](MasjidFrame-Quick-Start.pdf)
+**v1.7.1 preview** · [Printable manual](MasjidFrame-User-Manual.pdf) · [Two-page quick start](MasjidFrame-Quick-Start.pdf)
 
 1. [Welcome to MasjidFrame](#welcome-to-masjidframe)
 2. [Set up your MasjidFrame](#set-up-your-masjidframe)
@@ -174,6 +174,10 @@ The light or dark appearance on your phone is separate from the colours of your 
 **Put your main masjid first.** Choose up to three and arrange them in order. The first provides Daily Times and the countdown. Adding, removing and rearranging masjids saves automatically. This does not change the masjid you hear.
 
 Where a masjid provides detailed Friday Jumu’ah times, you can choose whether to show them for that masjid.
+
+**Posters and reminders.** In **Board → Display**, you can switch masjid posters, community posters and Islamic reminders on or off separately. Tap a poster to open it. Pinch or double-tap to zoom, then drag to look around. Tap **Close** to return to your cards. The poster closes on its own after a minute without a touch.
+
+Reminders appear on relevant days and at certain times. If you follow more than one masjid, the first one on your list sets the Islamic calendar.
 
 **Change the display.** In **Board → Display**, choose colours, set how long each screen stays visible (5 to 60 seconds) and choose which daily items to show. Changes save automatically.
 

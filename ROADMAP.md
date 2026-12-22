@@ -10,13 +10,17 @@ MasjidFrame is a lightweight appliance for live masjid audio and prayer-time inf
 
 This release includes improved Dhuhr spacing, the branded setup wizard, clock synchronisation, optional first-run audio and favourites, touchscreen output selection and Reset Settings. The Pi 3 update also handles both generations of boot selector. See the [acceptance record](docs/RELEASE_CANDIDATE_v1.7.0.md) for test coverage and pending checks.
 
-## Planned for v1.7.1
+## v1.7.1 release candidate
 
 - [#126](https://github.com/X-Calibre/MasjidPi/issues/126) Show masjid and community posters from MasjidBoard Live. Validate image loading, memory use and uninterrupted audio on the device before release.
 
-- [#131](https://github.com/X-Calibre/MasjidPi/issues/131) Improve radio availability detection, alternate stream selection and recovery. A provider can play an offline announcement over an apparently healthy connection.
+- [#135](https://github.com/X-Calibre/MasjidPi/issues/135) Show 26 Islamic reminders on relevant dates and at prayer times.
 
 ## Future work without a release date
+
+- [#133](https://github.com/X-Calibre/MasjidPi/issues/133) Standalone upgrades and Install Now.
+- [#134](https://github.com/X-Calibre/MasjidPi/issues/134) Preserve headless installation preferences.
+- [#131](https://github.com/X-Calibre/MasjidPi/issues/131) Improve radio availability detection, alternate stream selection and recovery. A provider can play an offline announcement over an apparently healthy connection.
 
 - [#130](https://github.com/X-Calibre/MasjidPi/issues/130) Optional prerecorded Adhaan playback.
 - Assess simultaneous built-in and external audio output.
@@ -25,7 +29,7 @@ This release includes improved Dhuhr spacing, the branded setup wizard, clock sy
 
 ### Reliability and validation
 
-- Verify the final signed v1.7.0 package and device image against the release commit.
+- Verify the final signed v1.7.1 package and device image against the release commit.
 - Visually verify landscape rendering at a native 3840 × 2160 CSS viewport and 100% zoom.
 - Continue longer-duration Raspberry Pi 3B and Pi 4 soak monitoring.
 - Test HDMI disconnect and reconnect behavior.

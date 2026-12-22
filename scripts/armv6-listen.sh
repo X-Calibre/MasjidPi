@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # Overrides used only by the dedicated ARMv6 Listen installer.
-GO_MIN_VERSION="1.26.5"
+GO_MIN_VERSION="1.26.12"
 
 detect_arch() {
     ARCH="$(uname -m)"

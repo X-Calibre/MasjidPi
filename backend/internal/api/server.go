@@ -81,6 +81,7 @@ type Config struct {
 }
 
 type Dependencies struct {
+	Reset                  func() error
 	Logger                 *slog.Logger
 	Playback               *playback.Manager
 	Listen                 *listen.Controller
@@ -127,6 +128,7 @@ func New(config Config, dependencies Dependencies) *Server {
 	}
 	server.SetMasjidBoardService(dependencies.MasjidBoardService)
 
+	mux.Handle("/api/system/reset", &resetHandler{wifi: dependencies.WiFi, reset: dependencies.Reset, now: time.Now})
 	mux.HandleFunc("/api/components", server.components)
 	mux.HandleFunc("/api/version", server.version)
 	mux.HandleFunc("/api/update/status", server.updateStatus)
@@ -159,6 +161,7 @@ func New(config Config, dependencies Dependencies) *Server {
 		mux.HandleFunc("/api/setup/wifi/networks", server.wifiNetworks)
 		mux.HandleFunc("/api/setup/wifi/connect", server.wifiConnect)
 		mux.HandleFunc("/api/setup/device-access", server.deviceAccess)
+		mux.HandleFunc("/api/setup/clock", setupClock)
 		mux.HandleFunc("/api/setup/timezones", server.timezones)
 		mux.HandleFunc("/api/setup/timezone", server.timezone)
 		mux.HandleFunc("/api/setup/board", server.boardSetup)
@@ -188,6 +191,7 @@ func New(config Config, dependencies Dependencies) *Server {
 				return
 			}
 		}
+		w.Header().Set("X-Frame-Options", "DENY")
 		fileServer.ServeHTTP(w, r)
 	})
 	return server

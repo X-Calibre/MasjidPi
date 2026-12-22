@@ -44,4 +44,35 @@ for (const source of [applianceSource, landscapeSource]) {
     assert.match(source, /add\([^\n]*specialDhuhr\.label, specialDhuhr\.time\)/);
 }
 
+// Render the portrait Daily Times slide without starting the appliance timers.
+const portrait = {
+    ...context, URLSearchParams,
+    window: {
+        ...context.window,
+        location: {search: "?profile=appliance-720"},
+        MasjidBoardDisplayUtils: {formatClock: () => "13:00"},
+        MasjidBoardWarningUtils: {zawaalWindow: () => ({})},
+    },
+    document: {
+        body: {classList: {add() {}}},
+        getElementById() {},
+        createElement(tag) {
+            return {tag, children: [], append(...nodes) { this.children.push(...nodes); }};
+        },
+    },
+};
+vm.runInNewContext(applianceSource.slice(0, applianceSource.indexOf("    function isRefinedNotice")) +
+    "window.dailySlide = dailySlide; })();", portrait);
+const rows = data => portrait.window.dailySlide(data).children[1].children;
+for (const description of ["(Sundays & Public Holidays)", "(Everyday)"]) {
+    const [label, time] = rows(board(description))[0].children;
+    assert.equal(label.className, "appliance-special-dhuhr");
+    assert.equal(label.textContent, "Dhuhr");
+    assert.equal(label.children[0].tag, "small");
+    assert.equal(label.children[0].textContent, description);
+    assert.equal(time.textContent, "13:00");
+}
+assert.equal(rows({}).length, 0);
+assert.equal(rows(duplicateJamaah).length, 0);
+
 console.log("MasjidBoard special Dhuhr tests passed");

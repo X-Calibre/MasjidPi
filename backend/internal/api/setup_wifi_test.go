@@ -248,3 +248,19 @@ func TestWiFiConnectRejectsOversizedPassword(t *testing.T) {
 		t.Fatalf("status = %d, want 400", response.Code)
 	}
 }
+
+func TestClockStatus(t *testing.T) {
+	for method, want := range map[string]int{"GET": 200, "POST": 405} {
+		w := httptest.NewRecorder()
+		setupClock(w, httptest.NewRequest(method, "/api/setup/clock", nil))
+		if w.Code != want {
+			t.Fatal(w.Code)
+		}
+		if method == "GET" {
+			var payload struct{ Synchronized *bool }
+			if json.Unmarshal(w.Body.Bytes(), &payload) != nil || payload.Synchronized == nil || w.Header().Get("Cache-Control") != "no-store" {
+				t.Fatal(w.Body.String())
+			}
+		}
+	}
+}

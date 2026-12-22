@@ -1,5 +1,9 @@
 # MasjidFrame Hardware Guide
 
+## v1.7.0 candidate testing
+
+The Raspberry Pi 3 Model B Rev 1.2 ran the 64-bit appliance with the 720 × 1280 Touch Display 2, built-in USB audio and 3.5 mm external stereo output. Switching outputs and restoring the choice after reboot passed during candidate testing. The RC6 upgrade and rollback results are in the [acceptance record](RELEASE_CANDIDATE_v1.7.0.md). The [24-hour RC6 test](RELEASE_CANDIDATE_v1.7.0.md#stability-and-recovery) passed with 543 MiB minimum available memory and a peak temperature of 77.9 °C. Earlier measurements below are historical. Pi 4 and ARMv6 were outside this RC6 trial.
+
 This guide records supported release architectures, validated Raspberry Pi platforms and measured appliance performance.
 
 ## Supported release architectures
@@ -11,7 +15,7 @@ Official release packages are built for:
 
 An **ARMv6 Listen-only** supplement is available in the v1.6.9 release;
 future releases also have an ARMv6 package target. See the dedicated
-[ARMv6 installation instructions](INSTALL.md#armv6-raspberry-pi-listen-only).
+[ARMv6 installation instructions](INSTALL.md#armv6-listen-only).
 
 MasjidFrame requires `systemd`. Listen requires an ALSA-compatible audio device. Board requires a DRM/KMS display environment supported by the Cog/WPE packages installed by MasjidFrame.
 
@@ -71,8 +75,33 @@ USB audio hot-plug fallback and restoration have been validated with a Logitech 
 
 ## Remaining hardware validation
 
-- longer-duration testing of the final feature set on Raspberry Pi 3B;
+- extended monitoring of the final stable image on Raspberry Pi 3B,
 - Raspberry Pi Zero 2 W and Pi 3A+ memory validation;
 - HDMI disconnect/reconnect behavior;
 - physical HDMI-CEC support; and
 - the selected USB audio, speaker and enclosure design.
+
+## Device image compatibility
+
+Use this image only on the Raspberry Pi 3 Model B. Verify the model before writing the card.
+
+The [v1.6.9 release](https://github.com/X-Calibre/MasjidPi/releases/tag/v1.6.9) includes `masjidframe-v1.6.9-pi3-ab.img.zst` and its `.sha256` checksum for a fresh SD-card installation. Verify the checksum before flashing. Flashing replaces the destination card contents; use the correct card. Existing A/B appliances can use **Updates → Check now** on v1.6.9 or **System → Check now** on v1.7.0 and the signed update flow described in the [User Guide](USER_GUIDE.md#update-your-masjidframe), subject to rollout eligibility. The fresh image reports `v1.6.9-image`.
+
+The application-package installer below is for an existing supported Linux installation; it is separate from the full A/B image and signed appliance updater.
+
+### Write a fresh card
+
+1. Download the image and matching checksum into the same folder. On Linux run `sha256sum -c masjidframe-v1.6.9-pi3-ab.img.zst.sha256` for the stable image above. Stop if verification fails.
+2. Use a spare microSD card of at least 16 GB. Back up its contents. Decompress the image with `zstd -d masjidframe-v1.6.9-pi3-ab.img.zst`.
+3. In Raspberry Pi Imager choose a custom image, select the resulting `.img` and check the destination card carefully. Skip OS customisation. Write and verify the card.
+4. Insert it with the Pi powered off. Connect the display and audio hardware, power on and complete [first-run setup](USER_GUIDE.md#set-up-your-masjidframe).
+
+## Legacy audio device requirements
+
+The original Raspberry Pi Zero, Zero W and other Raspberry Pis reporting
+`armv6l` have a dedicated installer. Use Raspberry Pi OS Lite **32-bit** with
+network access configured and an ALSA-compatible audio device attached.
+Configure Listen from a phone or computer at `http://<pi-ip-address>:8080`.
+The original Zero needs a network adapter; Zero W has built-in Wi-Fi.
+
+Zero 2 W is a different, ARM64-capable model. Use the general installer with a supported 64-bit OS.

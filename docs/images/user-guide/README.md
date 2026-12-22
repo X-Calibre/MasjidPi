@@ -1,6 +1,12 @@
-# v1.6.7 screenshots used in the v1.6.9 user guide
+# User guide images
 
-All 13 v1.6.7 screenshots have been captured, reviewed, uploaded and embedded beside the corresponding instructions in the [MasjidFrame Appliance User Guide](../../USER_GUIDE.md).
+The [v1.7.0 captures](v1.7.0/) show the RC6 interface in a browser with sample data. Touchscreen previews use 720 × 1280 pixels and web previews use 860 × 1100. The example update offer, dates, networks, station names, notices and timetables are illustrative. The offer was staged using the candidate interface. It does not indicate a published update.
+
+Keep private network names, addresses and real notices out of future screenshots. Replace each preview when the relevant controls change. The [user manual](../../USER_GUIDE.md) and [quick start](../../QUICK_START.md) share these images.
+
+## Historical captures for v1.6.9
+
+All 13 v1.6.7 screenshots were originally embedded beside the corresponding instructions in the [MasjidFrame Appliance User Guide](../../USER_GUIDE.md).
 
 The seven portrait images are 720 × 1280 browser previews of the appliance interface running **v1.6.7-image**. The six Web UI images use their original browser capture dimensions. The guide labels appliance previews and identifies the deferred-Board image as staged.
 
@@ -28,4 +34,4 @@ Captures were taken at 100% browser zoom. Portrait images retain their original 
 
 ## Historical images
 
-Older images remain in this folder as historical references and are not embedded in the current guide. In particular, the 600 × 1024 appliance images show a discontinued layout. The v1.6.9 guide retains the versioned v1.6.7 filenames above and labels every caption as a v1.6.7 screenshot. These are earlier-version examples; no new v1.6.9 screenshots are claimed.
+Older images remain in this folder as historical references and are not embedded in the v1.6.9 guide. In particular, the 600 × 1024 appliance images show a discontinued layout. The v1.6.9 guide retains the versioned v1.6.7 filenames above and labels every caption as a v1.6.7 screenshot. These are earlier-version examples; no new v1.6.9 screenshots are claimed.

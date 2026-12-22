@@ -19,6 +19,19 @@ func (s *Server) favouritesHandler(w http.ResponseWriter, r *http.Request) {
 		}
 		writeJSON(w, http.StatusOK, FavouritesRequest{IDs: ids})
 
+	case http.MethodPost:
+		var req struct {
+			ID string `json:"id"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.ID == "" {
+			writeError(w, http.StatusBadRequest, "stream ID required")
+			return
+		}
+		if err := s.favourites.Add(req.ID); err != nil {
+			writeError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
 	case http.MethodPut:
 		var req FavouritesRequest
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {

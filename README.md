@@ -1,73 +1,76 @@
+<img src="frontend/masjidframe-logo-horizontal.svg" width="300" alt="MasjidFrame">
+
 # MasjidFrame
 
-MasjidFrame is a lightweight home appliance for live masjid audio and prayer times and Islamic content. The portrait touchscreen appliance combines everyday touch controls with a Web UI for configuration from a phone or computer.
+Listen to your masjid at home, see the next prayer time and follow community notices. When the masjid goes offline, MasjidFrame can resume your favourite Islamic radio station.
 
-It can run either capability independently or install both together:
+[Quick start (PDF)](docs/MasjidFrame-Quick-Start.pdf) · [Illustrated user guide](docs/USER_GUIDE.md) · [User manual (PDF)](docs/MasjidFrame-User-Manual.pdf) · [Stable downloads](https://github.com/X-Calibre/MasjidPi/releases/latest)
 
-- **Listen** prioritises a selected LiveMasjid stream and can play Islamic Radio while the masjid is offline.
-- **Board** displays prayer times, Jumu'ah schedules and supported community content from MasjidBoard Live on the 720 × 1280 portrait Raspberry Pi Touch Display 2 or a landscape TV/monitor.
+**v1.7.0** · [Release notes](docs/RELEASE_NOTES_v1.7.0.md) · [Hardware validation](docs/RELEASE_CANDIDATE_v1.7.0.md) · [Latest published release](https://github.com/X-Calibre/MasjidPi/releases/latest)
 
-> New to MasjidFrame? Start with the [User Guide](docs/USER_GUIDE.md).
+| Daily Times | Display & Audio | First-run setup |
+|---|---|---|
+| ![Daily Times](docs/images/user-guide/v1.7.0/daily.png) | ![Quick Settings](docs/images/user-guide/v1.7.0/quick.png) | ![Wi-Fi setup](docs/images/user-guide/v1.7.0/wifi.png) |
 
 ## Features
 
+Install **Listen**, **Board** or both. With both enabled, you can display one masjid’s timetable and listen to another.
+
 ### Listen
 
+- Choose an optional LiveMasjid stream during setup and save it to Favourites automatically
 - Search LiveMasjid streams and save favourites
 - Give the selected masjid immediate priority over Radio
 - Resume Radio after a configurable delay or within a daily schedule
 - Use scheduled, immediate or stopped Radio modes
 - Set independent Masjid and Radio volumes
-- Select MasjidFrame Built-In Audio or External Stereo Output on appliances; other installations retain their ALSA output choices
+- Select MasjidFrame Built-In Audio or External Stereo Output on your MasjidFrame device
 - Recover from audio-device interruptions
-- Automatically select MasjidFrame Built-In Audio on first run when the supported built-in USB audio device is detected
+- Use built-in audio by default when available
 - Restore saved settings and unattended playback after reboot
 
 ### Board
+
+View prayer times and notices on the MasjidFrame touchscreen.
 
 - Complete first-run setup on the attached touchscreen, including visible or hidden Wi-Fi networks
 - Choose the initial location, time zone, and MasjidBoard without another computer
 - Defer Board setup when the catalogue is unavailable and resume from Set up MasjidBoard
 - Select and order up to three MasjidBoard Live masjids
-- Use a responsive landscape TV/Monitor layout or the 720 × 1280 portrait Raspberry Pi Touch Display 2
+- Show a separate Sunday or public holiday Dhuhr time when supplied and different from the usual time
 - Show prayer times, next-event countdowns, Daily Times and detailed Friday Jumu'ah schedules
 - Show supported announcements, programmes, funeral, Nikah, Eid, contribution and other community cards
 - Show optional Daily Ayah, Hadith, Sunnah, Islamic Economic Indicators and Dua after Adhan
 - Highlight the published Zawaal/Istiwaa interval
 - Continue with last-known-good timetable data during temporary upstream outages
-- Use ten colour themes, a top Quick Settings sheet and a bottom control sheet with Masjid, Radio, Theme, Network and Updates tabs
+- Use ten colour themes, a top Quick Settings sheet and a bottom control sheet with Masjid, Radio, Theme, Network and System tabs
 - Check enabled Daily Ayah, Hadith and Sunnah content with the normal notice refresh, usually every 30 minutes
+- [Reset Settings](docs/USER_GUIDE.md#reset-settings) from the touchscreen or Web UI to run first-time setup again on your MasjidFrame device
 
 Content availability depends on what each upstream masjid publishes.
 
-### Appliance updates
+### Device updates
 
 - Check for signed stable releases automatically, normally once a week, or use Check now
 - Approve or postpone offered updates from the touchscreen or Web UI
 - Install approved updates in the normal overnight window, with audio and Adhan protection
 - On supported A/B appliance images, verify the new system after reboot and roll back automatically if the trial fails
 
-See the [User Guide](docs/USER_GUIDE.md#update-the-appliance) for update timing and approval behaviour.
+See the [User Guide](docs/USER_GUIDE.md#update-your-masjidframe) for update timing and approval behaviour.
 
-## Screenshots
+## Getting started
 
-Screenshots from v1.6.7, retained as earlier-version examples. They do not show all v1.6.9 card and audio-output changes. Portrait images are 720 × 1280 appliance browser previews.
+**Already have a MasjidFrame device?** Power it on, join your Wi-Fi network and follow the touchscreen prompts. Swipe down for sound and brightness or up for the main controls. Open the address under **Network** on a phone on the same network for full settings.
 
-| Portrait Board preview — v1.6.7 | Quick Settings preview — v1.6.7 |
+**Building your own?** Choose the installation that matches your hardware.
+
+| Hardware | Installation |
 |---|---|
-| ![Portrait MasjidBoard Salaah Times](docs/images/user-guide/board-portrait-v1.6.7.png) | ![Touchscreen Quick Settings](docs/images/user-guide/quick-settings-v1.6.7.png) |
+| Compatible MasjidFrame device with a spare 16 GB or larger microSD card | [Full appliance image](docs/INSTALL.md#masjidframe-device-image) with two system slots and automatic rollback |
+| Existing supported ARM64 or AMD64 Linux system | [Application installer](docs/INSTALL.md) with a choice of profiles |
+| Supported older ARMv6 devices | [ARMv6 Listen-only package](docs/INSTALL.md#armv6-listen-only) for v1.7.0, pending physical validation |
 
-![MasjidFrame Listen Web UI](docs/images/user-guide/listen-controls-v1.6.7.png)
-
-*Listen Web UI screenshot from v1.6.7.*
-
-See the [illustrated User Guide](docs/USER_GUIDE.md) for setup, touch controls, Board configuration, Radio scheduling, audio output and updates.
-
-## Install
-
-MasjidFrame supports 64-bit ARM Linux and 64-bit x86 Linux. Raspberry Pi 3B and Raspberry Pi 4 are the production-validated appliance platforms.
-
-For the Raspberry Pi 3 A/B appliance, the [v1.6.9 release](https://github.com/X-Calibre/MasjidPi/releases/tag/v1.6.9) includes a full SD-card image, a signed update bundle and checksums. Existing A/B appliances can use the touchscreen or Web UI Updates controls.
+See the [hardware guide](docs/HARDWARE.md) for display, audio and platform compatibility.
 
 For installation on an existing supported Linux system, install the latest stable application release:
 
@@ -87,11 +90,7 @@ After installation, open the configuration interface from another device on the 
 http://<masjidframe-ip-address>:8080
 ```
 
-See the [Installation Guide](docs/INSTALL.md) for supported systems, installer behavior, updates and troubleshooting. Hardware compatibility and measured Raspberry Pi performance are documented in the [Hardware Guide](docs/HARDWARE.md).
-
-Original Pi Zero/Zero W devices have a separate [ARMv6 Listen-only installer](docs/INSTALL.md#armv6-raspberry-pi-listen-only).
-The v1.6.9 release includes an ARMv6 Listen-only supplement with the dedicated
-installer and updater safeguards. Physical-device validation is pending.
+See the [Installation Guide](docs/INSTALL.md) for supported systems, installer behavior, updates and troubleshooting. Hardware compatibility and measured performance are documented in the [Hardware Guide](docs/HARDWARE.md).
 
 ## Documentation
 
@@ -122,15 +121,9 @@ sudo ./scripts/install.sh --source
 
 Contributions are described in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Release
+## Releases
 
-**Current stable release: v1.6.9**
-
-v1.6.9 refines portrait and landscape notice cards, groups landscape Ayah/Hadith/Sunnah with dynamically fitted text, scales landscape text fitting to 4K, adds Funeral Notice and Nikaah Notice labels, and limits appliance audio choices to MasjidFrame Built-In Audio and External Stereo Output. Release assets include Linux ARM64 and AMD64 application packages, a Raspberry Pi 3 A/B image and a signed Raspberry Pi 3 update bundle.
-
-See the [v1.6.9 acceptance record](docs/RELEASE_CANDIDATE_v1.6.9.md) for build evidence and pending hardware checks.
-
-Download assets and read the changelog on [GitHub Releases](https://github.com/X-Calibre/MasjidPi/releases/tag/v1.6.9).
+See [GitHub Releases](https://github.com/X-Calibre/MasjidPi/releases) for signed appliance updates, images, application packages and release notes.
 
 ## Data sources and acknowledgements
 

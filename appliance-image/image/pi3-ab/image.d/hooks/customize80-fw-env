@@ -25,6 +25,9 @@ install -m 0755 \
     "$ab_tool_source" \
     "$filesystem/usr/local/sbin/masjidframe-ab"
 
+install -m 0644 "$LAYER_DIR/../../u-boot/pi3-slot-tree.sh" \
+    "$filesystem/usr/local/sbin/pi3-slot-tree.sh"
+
 install -m 0644 \
     "$confirm_service_source" \
     "$filesystem/usr/lib/systemd/system/masjidframe-ab-confirm.service"

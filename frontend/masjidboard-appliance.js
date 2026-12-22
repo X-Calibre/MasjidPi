@@ -168,7 +168,13 @@
         const table = element("div", "appliance-times appliance-daily-times");
         for (const item of dailyItems(board)) {
             const row = element("div", "appliance-time-row appliance-daily-row");
-            row.append(element("span", "", item.label), element("strong", "", item.valueText));
+            const label = element("span", "", item.label);
+            if (item.label.startsWith("Dhuhr ")) {
+                label.className = "appliance-special-dhuhr";
+                label.textContent = "Dhuhr";
+                label.append(element("small", "", item.label.slice("Dhuhr ".length)));
+            }
+            row.append(label, element("strong", "", item.valueText));
             table.append(row);
         }
         slide.append(table);

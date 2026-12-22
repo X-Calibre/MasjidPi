@@ -1,5 +1,9 @@
 # MasjidFrame Validation Checklist
 
+## v1.7.0 release review
+
+See the [candidate validation matrix](RELEASE_CANDIDATE_v1.7.0.md). RC6 passed the 24-hour stability and outage recovery checks. Record stable artifact verification separately before publication.
+
 This living checklist records completed v1.5.2 hardware evidence and validation that remains useful for later releases. Release-specific sign-off belongs in the matching release acceptance record.
 
 ## v1.6.9 release review

@@ -52,6 +52,11 @@ func Run() error {
 	if !installed.Listen && !installed.Board {
 		return fmt.Errorf("no MasjidFrame components are installed")
 	}
+	if resetSupported(installed.Board) {
+		if err := resumeReset(paths, resetSystemSettings); err != nil {
+			return fmt.Errorf("finish settings reset: %w", err)
+		}
+	}
 	timezoneController := masjidtimezone.NewController(paths.TimezoneState)
 	if restored, err := timezoneController.Restore(context.Background()); err != nil {
 		log.Warn("Could not restore saved timezone", "error", err)
@@ -276,6 +281,9 @@ func Run() error {
 }
 
 func newAPIServer(cfg *config.Config, paths config.Paths, installed components.Installed, dependencies api.Dependencies) *api.Server {
+	if a, ok := dependencies.Updates.(*applianceUpdates); ok && resetSupported(installed.Board) {
+		dependencies.Reset = func() error { return a.requestReset(paths) }
+	}
 	if applianceUpdatesDisabled() {
 		dependencies.Updates = nil
 	}

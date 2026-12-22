@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"time"
 
+	"golang.org/x/sync/singleflight"
+
 	"github.com/X-Calibre/MasjidFrame/backend/internal/masjidboard/catalogue"
 	"github.com/X-Calibre/MasjidFrame/backend/internal/masjidboard/hierarchy"
 )
@@ -12,6 +14,7 @@ import (
 // Service coordinates the lightweight global hierarchy refresh and the
 // configured multi-location catalogue refresh. Timetable runtime is separate.
 type Service struct {
+	downloads singleflight.Group
 	Hierarchy *hierarchy.Updater
 	Catalogue *catalogue.ScopedUpdater
 }
@@ -26,7 +29,7 @@ func (s *Service) RefreshScheduled(ctx context.Context, now time.Time) (Schedule
 		return ScheduledResult{}, fmt.Errorf("masjidboard maintenance: service is not configured")
 	}
 
-	hierarchyResult, hierarchyErr := s.Hierarchy.RefreshScheduled(ctx, now)
+	hierarchyResult, hierarchyErr := s.refreshLocations(ctx, now, false)
 	catalogueResult, catalogueErr := s.Catalogue.RefreshScheduled(ctx, now)
 
 	if hierarchyErr != nil && catalogueErr != nil {
@@ -45,7 +48,7 @@ func (s *Service) RefreshHierarchy(ctx context.Context, now time.Time) (hierarch
 	if s == nil || s.Hierarchy == nil {
 		return hierarchy.RefreshResult{}, fmt.Errorf("masjidboard maintenance: hierarchy updater is not configured")
 	}
-	return s.Hierarchy.RefreshManual(ctx, now)
+	return s.refreshLocations(ctx, now, true)
 }
 
 func (s *Service) RefreshCatalogue(ctx context.Context, now time.Time) (catalogue.RefreshResult, error) {
@@ -53,4 +56,28 @@ func (s *Service) RefreshCatalogue(ctx context.Context, now time.Time) (catalogu
 		return catalogue.RefreshResult{}, fmt.Errorf("masjidboard maintenance: catalogue updater is not configured")
 	}
 	return s.Catalogue.RefreshManual(ctx, now)
+}
+
+// Setup and the startup worker can both become ready on the same clock tick.
+// Share an in-progress download, but honour manual refreshes if the scheduled
+// check merely returned its cache.
+func (s *Service) refreshLocations(ctx context.Context, now time.Time, manual bool) (hierarchy.RefreshResult, error) {
+	for {
+		ch := s.downloads.DoChan("locations", func() (any, error) {
+			if manual {
+				return s.Hierarchy.RefreshManual(ctx, now)
+			}
+			return s.Hierarchy.RefreshScheduled(ctx, now)
+		})
+		select {
+		case <-ctx.Done():
+			return hierarchy.RefreshResult{}, ctx.Err()
+		case result := <-ch:
+			data := result.Val.(hierarchy.RefreshResult)
+			if manual && result.Err == nil && !data.Attempted {
+				continue
+			}
+			return data, result.Err
+		}
+	}
 }

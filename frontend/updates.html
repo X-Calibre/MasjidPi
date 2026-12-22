@@ -5,8 +5,9 @@
     <link rel="icon" href="favicon.ico?v=20261002" sizes="16x16 32x32 48x48 64x64">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Updates - MasjidFrame</title>
+    <title>System - MasjidFrame</title>
     <link rel="stylesheet" href="style.css?v=20260926-brand-logo">
+    <link rel="stylesheet" href="reset-settings.css?v=hold5">
 </head>
 <body>
 <div class="container">
@@ -18,7 +19,7 @@
         <nav class="app-tabs" aria-label="MasjidFrame sections">
             <a class="app-tab" data-component="listen" href="index.html">Listen</a>
             <a class="app-tab" data-component="board" href="masjidboard-config.html">Board</a>
-            <a class="app-tab active" href="updates.html" aria-current="page">Updates</a>
+            <a class="app-tab active" href="updates.html" aria-current="page">System</a>
         </nav>
     </header>
 
@@ -52,6 +53,9 @@
                 <button class="primary compact-action hidden" type="button" data-update-install>Install now</button>
             </div>
         </section>
+        <div class="card reset-settings" data-reset hidden>
+            <button type="button" data-reset-open>Reset Settings</button>
+        </div>
     </main>
 
     <footer class="footer"><span id="version">MasjidFrame</span></footer>
@@ -76,5 +80,6 @@
     toggle.addEventListener("click", () => { theme = nextTheme(theme); localStorage.setItem(key, theme); applyTheme(theme); });
 })();
 </script>
+<script src="reset-settings.js?v=hold4"></script>
 </body>
 </html>

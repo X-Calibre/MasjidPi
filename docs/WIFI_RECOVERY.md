@@ -1,5 +1,7 @@
 # Wi-Fi recovery and validation
 
+On v1.7.0 use **Network → Change Wi-Fi network** when the touchscreen is available. **Back to board** keeps the existing connection. [Reset Settings](USER_GUIDE.md#reset-settings) removes all saved Wi-Fi profiles, favourites and display preferences. Reserve it for starting over.
+
 This note records the supported recovery procedure for appliance Wi-Fi profiles and the evidence behind the v1.6.1 credential-validation hardening.
 
 ## Normal connection path

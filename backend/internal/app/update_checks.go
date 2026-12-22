@@ -5,6 +5,7 @@ import (
 	"os"
 	"time"
 
+	"github.com/X-Calibre/MasjidFrame/backend/internal/network"
 	"github.com/X-Calibre/MasjidFrame/backend/internal/updates"
 )
 
@@ -28,6 +29,9 @@ func monitorUpdateChecks(
 	log updateCheckLogger,
 ) {
 	if applianceUpdatesDisabled() {
+		return
+	}
+	if !network.WaitForStartup(ctx, "api.github.com") {
 		return
 	}
 	checkUpdatesIfDue(

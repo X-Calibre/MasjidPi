@@ -103,16 +103,12 @@ button { touch-action: manipulation; }
 }
 
 .brand-mark {
-    display: grid;
+    flex: none;
     width: 64px;
     height: 64px;
-    place-items: center;
-    border: 2px solid var(--gold);
-    border-radius: 19px 19px 24px 24px;
-    background: linear-gradient(145deg, var(--green-dark), var(--surface-raised));
-    color: var(--gold);
-    font-size: 34px;
-    font-weight: 700;
+    padding: 4px;
+    border-radius: 20%;
+    background: #fff;
 }
 
 .eyebrow, .step-number {
@@ -402,7 +398,7 @@ body.keyboard-open .setup-shell { padding-bottom: 365px; }
 @media (orientation: landscape) {
     .setup-shell { width: min(100%, 920px); padding-top: 22px; }
     .setup-header { margin-bottom: 18px; }
-    .brand-mark { width: 54px; height: 54px; font-size: 28px; }
+    .brand-mark { width: 54px; height: 54px; }
     h1 { font-size: 30px; }
     h2 { font-size: 31px; }
     .keyboard { padding-top: 6px; }

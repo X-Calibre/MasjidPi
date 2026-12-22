@@ -10,6 +10,8 @@ trap 'rm -rf "$tmp"' EXIT
 boot=$tmp
 tree_hash() { cat "$1"; }
 fw_printenv() { if (( $# == 0 )); then return 0; fi; cat "$tmp/$2"; }
+# Called by the sourced slot migration helper.
+# shellcheck disable=SC2329
 fw_setenv() { printf '%s\n' "$2" > "$tmp/$1"; }
 mkdir -p "$tmp/slots/"{a,b}
 echo "$legacy_tree" > "$tmp/$tree_file"

@@ -188,7 +188,7 @@ if [[ "${1:-}" = install ]]; then
     boot_dir="/boot/firmware/slots/$target_slot"
     target_root=""
 
-    # shellcheck disable=SC2317
+    # shellcheck disable=SC2317,SC2329
     cleanup_install()
     {
         if [[ -n "$target_root" ]]; then

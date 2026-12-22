@@ -4,11 +4,11 @@ MasjidFrame is a lightweight appliance for live masjid audio and prayer-time inf
 
 ## Current release
 
-**v1.6.9 is the current stable release.**
+[Latest published release](https://github.com/X-Calibre/MasjidPi/releases/latest) · [v1.7.0 release notes](docs/RELEASE_NOTES_v1.7.0.md)
 
-## v1.7.0 under test
+## v1.7.0
 
-The candidate includes improved Dhuhr spacing, the branded setup wizard, clock synchronisation, optional first-run audio and favourites, touchscreen output selection and Reset Settings. The Pi 3 update also handles both generations of boot selector. See the [acceptance record](docs/RELEASE_CANDIDATE_v1.7.0.md) for test coverage and pending checks.
+This release includes improved Dhuhr spacing, the branded setup wizard, clock synchronisation, optional first-run audio and favourites, touchscreen output selection and Reset Settings. The Pi 3 update also handles both generations of boot selector. See the [acceptance record](docs/RELEASE_CANDIDATE_v1.7.0.md) for test coverage and pending checks.
 
 ## Planned for v1.7.1
 
@@ -25,8 +25,7 @@ The candidate includes improved Dhuhr spacing, the branded setup wizard, clock s
 
 ### Reliability and validation
 
-- Validate the published v1.6.9 signed update on the Pi 3B, including probation, persistence and reboot.
-- Complete the RC6 24-hour stability review.
+- Verify the final signed v1.7.0 package and device image against the release commit.
 - Visually verify landscape rendering at a native 3840 × 2160 CSS viewport and 100% zoom.
 - Continue longer-duration Raspberry Pi 3B and Pi 4 soak monitoring.
 - Test HDMI disconnect and reconnect behavior.

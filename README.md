@@ -6,7 +6,7 @@ Listen to your masjid at home, see the next prayer time and follow community not
 
 [Quick start (PDF)](docs/MasjidFrame-Quick-Start.pdf) · [Illustrated user guide](docs/USER_GUIDE.md) · [User manual (PDF)](docs/MasjidFrame-User-Manual.pdf) · [Stable downloads](https://github.com/X-Calibre/MasjidPi/releases/latest)
 
-**Stable release** [v1.6.9](https://github.com/X-Calibre/MasjidPi/releases/tag/v1.6.9) · **In testing** [v1.7.0](docs/RELEASE_CANDIDATE_v1.7.0.md). The previews and manuals here show the upcoming version.
+**v1.7.0** · [Release notes](docs/RELEASE_NOTES_v1.7.0.md) · [Hardware validation](docs/RELEASE_CANDIDATE_v1.7.0.md) · [Latest published release](https://github.com/X-Calibre/MasjidPi/releases/latest)
 
 | Daily Times | Display & Audio | First-run setup |
 |---|---|---|
@@ -68,7 +68,7 @@ See the [User Guide](docs/USER_GUIDE.md#update-your-masjidframe) for update timi
 |---|---|
 | Compatible MasjidFrame device with a spare 16 GB or larger microSD card | [Full appliance image](docs/INSTALL.md#masjidframe-device-image) with two system slots and automatic rollback |
 | Existing supported ARM64 or AMD64 Linux system | [Application installer](docs/INSTALL.md) with a choice of profiles |
-| Supported older ARMv6 devices | [ARMv6 Listen-only supplement](docs/INSTALL.md#armv6-listen-only) for v1.6.9, pending physical validation |
+| Supported older ARMv6 devices | [ARMv6 Listen-only package](docs/INSTALL.md#armv6-listen-only) for v1.7.0, pending physical validation |
 
 See the [hardware guide](docs/HARDWARE.md) for display, audio and platform compatibility.
 

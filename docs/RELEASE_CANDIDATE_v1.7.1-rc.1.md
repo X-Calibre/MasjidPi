@@ -13,7 +13,17 @@ Candidate source [63f405f](https://github.com/X-Calibre/MasjidPi/commit/63f405f7
 
 ## Still to record
 
-- [ ] Review the [continuous playback run](RC_SOAK_MONITORING.md#v171-rc1) after 24 hours. Run `run.7BMXhzYz` began 23 December 2026 at 07:16:13 SAST. The first sample showed 13 available posters, 541 MiB available memory, 61.2 °C and no throttling. Save final counts, memory trend, peak temperature, service restarts, playback gaps and observed rotation.
-- [ ] Record [poster checks](MasjidBoard/POSTERS.md) for idle close, cached artwork offline and withdrawal after refresh. Use a controlled fixture for withdrawal. Keep network interruption tests separate from the continuous run.
-- [ ] Record [reminder checks](MasjidBoard/ISLAMIC-REMINDERS.md) for calendar boundaries, missing date or sunset and Dua priority. Review signed-image behaviour separately from the forced preview.
+- [ ] Superseded by RC2 at user request. The incomplete [continuous playback run](RC_SOAK_MONITORING.md#v171-rc1) will be retained as partial evidence. Run `run.7BMXhzYz` began 23 December 2026 at 07:16:13 SAST. The first sample showed 13 available posters, 541 MiB available memory, 61.2 °C and no throttling. Save final counts, memory trend, peak temperature, service restarts, playback gaps and observed rotation.
+- [ ] Check the viewer’s 60-second idle close and observe Dua interruption and return to rotation on the device. Keep any physical offline check separate from continuous playback.
 - [ ] Record the release decision, build the stable image and signed update from the final stable commit, then verify provenance, signature, payloads and checksums before publication.
+
+## Isolated simulations
+
+These passed on archived RC1 source (63f405f) and the local Hide and Restore working tree using the same test files. No device settings, network connections or system clocks were changed on MasjidFrame-3.
+
+- [x] [Reminder scheduling](MasjidBoard/ISLAMIC-REMINDERS.md). All 26 cards were reachable without duplicates per time window. Checked Friday and Islamic date cutovers, Fajr, Dhuhr fallback, Ramadan, Iftaar, Eid and Dhul Hijjah. The first board determined eligibility. Missing date or sunset suppressed reminders until recovery.
+- [x] Portrait priority. With simulated time and display elements, the production slide and clock functions replaced a poster and a reminder in separate runs with the Dua at Adhaan. It remained alone at 4 minutes 59 seconds. Both card types returned at 5 minutes. Disabling the Dua prevented interruption.
+- [x] [Poster cache and withdrawal](MasjidBoard/POSTERS.md). A simulated image source populated a temporary disk cache. A new handler served identical JPEG bytes offline without another request. An expired image with a fresh board returned 502 offline and refreshed on recovery. Stale board data and a refreshed board without the poster returned 404 even with a cached file present.
+- [x] After RC1 only, the hidden poster test also verified that withdrawal removes its preview and Restore all cannot bring it back.
+
+To repeat from the repository root with these tests present, run `node tests/masjidboard_reminder_priority_test.js` and then `cd backend && go test -race -count=1 -run 'Reminder|Poster' ./internal/masjidboard/display ./internal/api ./internal/masjidboard/service`.

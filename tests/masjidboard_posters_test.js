@@ -89,3 +89,55 @@ assert.deepEqual(cycle(),["a","b",1,"c","d",2]);
 assert.deepEqual(cycle(),["a","b",3,"c","d",1]);
 assert.deepEqual(ui.rotation(["a"],[1,2])(),["a",1]);
 assert.deepEqual(ui.rotation(["a","b"],[])(),["a","b"]);
+
+async function testHiddenPosters() {
+    const candidate = cards[3];
+    let advances = 0, refreshes = 0;
+    ui.activate(candidate, () => advances++);
+    const row = candidate.querySelector();
+    row.children.at(-1).onload();
+    row.fire("pointerdown",1,80);
+    row.fire("pointerup",1,80);
+    const viewer = env.document.body.children.at(-1);
+    const hide = viewer.children.at(-2);
+    assert.equal(hide.textContent,"Hide");
+    env.window.MasjidBoardDisplayUtils = {refresh: () => refreshes++};
+    env.fetch = async () => ({ok:false});
+    await hide.events.click[0]();
+    assert.ok(viewer.open && !hide.disabled);
+    const changes = [];
+    const url = candidate.dataset.poster;
+    let posters = [{url,board:"Fawkner"},{url:"/4",community:true}];
+    env.fetch = async (endpoint, options) => {
+        assert.equal(endpoint,"/api/masjidboard/hidden-posters");
+        if (options.method === "PUT") {
+            const change = JSON.parse(options.body);
+            changes.push(change);
+            if (change.action === "restore") posters = posters.filter(p => p.url !== change.url);
+            if (change.action === "restore_all") posters = [];
+        }
+        return {ok:true,json:async () => ({posters,count:posters.length})};
+    };
+    await hide.events.click[0]();
+    assert.ok(viewer.removed);
+    assert.equal(advances,1);
+    assert.equal(refreshes,1);
+    ui.activate(null);
+
+    const list = new Element(), all = new Element();
+    list.querySelectorAll = () => [];
+    env.document.getElementById = id => ({hiddenPosterList:list,restoreAllPosters:all}[id] || new Element());
+    env.document.querySelector = () => new Element();
+    env.window.addEventListener = () => {};
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname,"../frontend/masjidboard-hidden-posters.js"),"utf8"),env);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(list.children.length,2);
+    assert.equal(list.children[0].children[0].src,url+"?thumbnail=1");
+    await list.children[0].children.at(-1).onclick();
+    assert.equal(list.children.length,1);
+    await all.onclick();
+    assert.equal(list.children.length,0);
+    assert.ok(all.hidden);
+    assert.deepEqual(changes,[{action:"hide",url},{action:"restore",url},{action:"restore_all"}]);
+}
+testHiddenPosters().catch(error => { console.error(error); process.exit(1); });

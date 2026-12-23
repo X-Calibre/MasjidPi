@@ -1,10 +1,16 @@
 # Uploaded posters · issue 126
 
-Fawkner poster rotation, tap, pinch, double-tap, pan and closing passed on MasjidFrame-3. The preview also confirmed that tapping leaves no selection highlight. Offline cache and withdrawal tests still need individual results. See the [RC1 validation record](../RELEASE_CANDIDATE_v1.7.1-rc.1.md).
+Fawkner poster rotation, tap, pinch, double-tap, pan and closing passed on MasjidFrame-3. The preview also confirmed that tapping leaves no selection highlight. Local offline cache and withdrawal simulations passed. Physical offline testing remains separate. See the [RC1 validation record](../RELEASE_CANDIDATE_v1.7.1-rc.1.md).
 
 In Board → Display, masjid and community posters are independently enabled by default. The slide duration applies on both screens. Each distinct enabled image ID belongs to its first eligible board. The portrait rotation inserts one poster after each pair of regular slides while artwork is available. Further posters appear in subsequent rotations. On landscape displays Masjid artwork follows general notices and community artwork follows programmes. The normal Dua override takes precedence. [Islamic reminders](ISLAMIC-REMINDERS.md) have a separate display switch.
 
 The portrait display keeps the clock, countdown and footer. The TV keeps the timetable alongside square and portrait posters. A wider-than-tall image temporarily occupies the timetable area while the clock and daily strip remain. Images fit without cropping or rotation. Tap for full screen. Pinch or double tap to zoom up to 4× and drag to pan. Rotation pauses until you select Close, press Escape or leave the viewer idle for 60 seconds.
+
+## Individual poster choices (after RC1)
+
+Hide removes a poster across all selected boards on this device. Board → Display lists hidden posters with small previews, even when their category is off. Restore all clears saved choices including unavailable posters. Restoration respects category switches and source withdrawal. A new upload ID appears normally.
+
+The device saves opaque poster paths in Board settings. GET /api/masjidboard/hidden-posters returns the saved count and currently available previews. PUT accepts hide or restore with a poster URL, or restore_all without a URL. Only currently shared hidden images are available with ?thumbnail=1.
 
 ## Data handling
 

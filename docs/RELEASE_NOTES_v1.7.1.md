@@ -4,6 +4,8 @@
 
 Masjid and community posters from MasjidBoard Live appear alongside your regular cards. Tap a poster to open it full screen, then pinch or double-tap to zoom. Drag to move around the image. Tap **Close** to resume the slideshow, or leave the poster untouched for one minute.
 
+Tap **Hide** beside **Close** to remove an individual poster from the slideshow. Under **Board → Display → Hidden posters**, use the previews to restore one poster or choose **Restore all**.
+
 ## Islamic reminders
 
 MasjidFrame now includes 26 reminder cards based on MasjidBoard Live content. The cards appear on relevant days and at relevant times, including Jumuah, Ramadan and Eid. The first masjid on your list supplies the Islamic calendar. Reminders are skipped when the Islamic date or sunset time is unavailable.

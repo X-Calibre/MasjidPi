@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MasjidBoard Configuration - MasjidFrame</title>
     <link rel="stylesheet" href="style.css?v=20260926-brand-logo">
-    <link rel="stylesheet" href="masjidboard-config.css?v=20260927-preview-spacing">
+    <link rel="stylesheet" href="masjidboard-config.css?v=171-hide">
     <link rel="stylesheet" href="masjidboard-theme-config.css?v=20260906-light-themes">
 </head>
 <body data-component-page="board">
@@ -85,6 +85,15 @@
         </fieldset>
         <small id="displaySaveStatus" class="config-save-status" aria-live="polite">Changes are saved automatically.</small>
     </section>
+    <section class="card" id="hiddenPosters">
+        <div class="section-heading-row">
+            <h2>Hidden posters</h2>
+            <button type="button" id="restoreAllPosters" class="secondary compact-button" hidden>Restore all</button>
+        </div>
+        <p class="config-intro">Open a poster and tap Hide to remove it from your slideshow. Restore it here to show it again when its category is on.</p>
+        <p id="hiddenPosterStatus" role="status"></p>
+        <div id="hiddenPosterList"></div>
+    </section>
     </div>
     <div id="boardPanelStatus" class="board-panel" data-board-panel="status" hidden>
     <section class="card">
@@ -97,5 +106,6 @@
 </div>
 <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="false"></div>
 <script src="components-ui.js"></script><script src="masjidboard-config.js?v=20260829-autosave"></script><script src="masjidboard-layout-config.js?v=reminders135"></script><script src="masjidboard-tabs.js"></script>
+<script src="masjidboard-hidden-posters.js?v=171"></script>
 </body>
 </html>

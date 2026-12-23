@@ -30,7 +30,7 @@
 .landscape-layout.wide-poster .detailed-community-panel {grid-column:1 / -1; grid-row:2;}
 .landscape-layout.wide-poster .display-state {visibility:hidden;}
 .landscape-layout.wide-poster .board-topbar {grid-column:1 / -1;}
-.appliance-layout .appliance-dots {max-width:60%; overflow:hidden;}
+.appliance-layout .appliance-dots {max-width:100%; overflow:hidden;}
 .appliance-layout .appliance-dots button {flex-shrink:0;}
 /* The frame moves into the dialog. Keep touch feedback scoped to the artwork. */
 .poster-frame, .poster-frame img {
@@ -67,4 +67,16 @@
     padding: 14px 22px;
     border: 1px solid white;
     border-radius: 12px;
+}
+.poster-viewer .poster-hide { right: 136px; }
+.poster-hide-status:not(:empty) {
+    position: absolute;
+    bottom: 16px;
+    left: 5%;
+    right: 5%;
+    padding: 12px;
+    background: #171717;
+    color: white;
+    text-align: center;
+    font-size: 20px;
 }

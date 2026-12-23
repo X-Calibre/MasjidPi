@@ -79,7 +79,38 @@
                 dismiss();
             });
             document.body.append(viewer);
-            viewer.append(frame, close);
+            const hide = document.createElement("button");
+            hide.type = "button";
+            hide.className = "poster-hide";
+            hide.textContent = "Hide";
+            hide.setAttribute("aria-label", "Hide this poster from the slideshow");
+            const notice = document.createElement("div");
+            notice.setAttribute("role", "status");
+            notice.className = "poster-hide-status";
+            const dialog = viewer;
+            hide.addEventListener("click", async () => {
+                if (hide.disabled) return;
+                hide.disabled = true;
+                hide.textContent = "Saving…";
+                try {
+                    const result = await fetch("/api/masjidboard/hidden-posters", {
+                        method: "PUT", headers: {"Content-Type": "application/json"},
+                        body: JSON.stringify({action: "hide", url: card.dataset.poster})
+                    });
+                    if (!result.ok) throw new Error();
+                } catch {
+                    notice.textContent = "Could not hide this poster. Please try again.";
+                    hide.textContent = "Hide";
+                    hide.disabled = false;
+                    return;
+                }
+                if (viewer === dialog) {
+                    dismiss();
+                    skip();
+                }
+                window.MasjidBoardDisplayUtils.refresh();
+            });
+            viewer.append(frame, notice, hide, close);
             viewer.showModal();
             refreshTimeout();
         }

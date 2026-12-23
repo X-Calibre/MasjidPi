@@ -193,6 +193,10 @@ Where a masjid provides detailed Friday Jumu’ah times, you can choose whether 
 
 **Return to your cards.** Tap **Close**. If you leave the poster untouched for one minute, it closes automatically.
 
+**Hide a poster.** Open it and tap **Hide**. It stays hidden on this device even after a restart. Other posters continue to appear.
+
+**Bring posters back.** On your phone, open **Board → Display → Hidden posters**. Tap **Restore** below a picture or **Restore all**. Only posters still shared by your selected masjids can appear.
+
 **Choose which posters appear.** On your phone, open **Board → Display**. Turn **Show masjid posters** and **Show community posters** on or off separately. Both start on.
 
 <img src="images/user-guide/v1.7.1/poster.png" width="315" alt="Example community breakfast poster">

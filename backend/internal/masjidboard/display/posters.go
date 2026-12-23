@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"github.com/X-Calibre/MasjidFrame/backend/internal/masjidboard/model"
 	"github.com/X-Calibre/MasjidFrame/backend/internal/masjidboard/selection"
+	"slices"
 )
 
 func PosterURL(id string) string {
@@ -26,7 +27,11 @@ func visiblePosters(media []model.Media, state selection.State, seen map[string]
 			continue
 		}
 		seen[m.SourceID] = true
-		out = append(out, Poster{URL: PosterURL(m.SourceID), Community: community, Large: m.MediaType == "large" || m.MediaType == "community-large"})
+		url := PosterURL(m.SourceID)
+		if slices.Contains(state.HiddenPosters, url) {
+			continue
+		}
+		out = append(out, Poster{URL: url, Community: community, Large: m.MediaType == "large" || m.MediaType == "community-large"})
 	}
 	return out
 }

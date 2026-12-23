@@ -3,6 +3,7 @@ package api
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"fmt"
 	"image"
 	"image/jpeg"
@@ -11,6 +12,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"sync"
 	"time"
@@ -38,7 +40,19 @@ func (s *Server) masjidBoardPoster(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	results := s.masjidBoardService.Results()
-	view := display.Build(s.masjidBoardService.Configured(), s.masjidBoardService.Selection(), results)
+	state := s.masjidBoardService.Selection()
+	thumbnail := r.URL.Query().Get("thumbnail") == "1"
+	if thumbnail {
+		if !slices.Contains(state.HiddenPosters, r.URL.Path) {
+			http.NotFound(w, r)
+			return
+		}
+		// Recheck current board membership and freshness even for hidden thumbnails.
+		state.HiddenPosters = nil
+		state.ShowMasjidPosters = nil
+		state.ShowCommunityPosters = nil
+	}
+	view := display.Build(s.masjidBoardService.Configured(), state, results)
 	allowed := false
 	for _, b := range view.Boards {
 		for _, p := range b.Posters {
@@ -64,6 +78,9 @@ func (s *Server) masjidBoardPoster(w http.ResponseWriter, r *http.Request) {
 				dir = filepath.Join(filepath.Dir(s.masjidBoardCataloguePath), "poster-cache")
 			}
 			data, err := cachedPoster(r.Context(), dir, m.SourceID)
+			if err == nil && thumbnail {
+				data, err = resizePoster(bytes.NewReader(data), 256)
+			}
 			if err != nil {
 				http.Error(w, "Poster unavailable", http.StatusBadGateway)
 				return
@@ -134,6 +151,9 @@ func trimPosters(dir string) {
 }
 
 func preparePoster(r io.Reader) ([]byte, error) {
+	return resizePoster(r, 1920)
+}
+func resizePoster(r io.Reader, edge int) ([]byte, error) {
 	const limit = 15 << 20
 	raw, err := io.ReadAll(io.LimitReader(r, limit+1))
 	if err != nil || len(raw) > limit {
@@ -152,8 +172,8 @@ func preparePoster(r io.Reader) ([]byte, error) {
 		return nil, err
 	}
 	w, h := cfg.Width, cfg.Height
-	scale := max(w, h, 1920)
-	dw, dh := max(1, w*1920/scale), max(1, h*1920/scale)
+	scale := max(w, h, edge)
+	dw, dh := max(1, w*edge/scale), max(1, h*edge/scale)
 	dst := image.NewRGBA(image.Rect(0, 0, dw, dh))
 	// Average source pixels over each output cell to preserve fine text.
 	for y := 0; y < dh; y++ {
@@ -175,4 +195,85 @@ func preparePoster(r io.Reader) ([]byte, error) {
 	var out bytes.Buffer
 	err = jpeg.Encode(&out, dst, &jpeg.Options{Quality: 90})
 	return out.Bytes(), err
+}
+
+type hiddenPoster struct {
+	URL       string `json:"url"`
+	Board     string `json:"board"`
+	Community bool   `json:"community"`
+}
+
+func (s *Server) masjidBoardHiddenPosters(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
+	setter, ok := s.masjidBoardService.(interface{ SetPosterHidden(string, bool) error })
+	if !ok {
+		writeError(w, 503, "Poster preferences unavailable")
+		return
+	}
+	state := s.masjidBoardService.Selection()
+	var req struct {
+		Action string `json:"action"`
+		URL    string `json:"url"`
+	}
+	switch r.Method {
+	case http.MethodGet:
+	case http.MethodPut:
+		decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1024))
+		decoder.DisallowUnknownFields()
+		if decoder.Decode(&req) != nil || decoder.Decode(new(any)) != io.EOF {
+			writeError(w, 400, "Invalid poster request")
+			return
+		}
+	default:
+		w.WriteHeader(405)
+		return
+	}
+	hidden := state.HiddenPosters
+	if req.Action != "hide" {
+		state.HiddenPosters = nil
+		state.ShowMasjidPosters = nil
+		state.ShowCommunityPosters = nil
+	}
+	view := display.Build(s.masjidBoardService.Configured(), state, s.masjidBoardService.Results())
+	items := []hiddenPoster{}
+	visible := false
+	for _, b := range view.Boards {
+		for _, p := range b.Posters {
+			if p.URL == req.URL {
+				visible = true
+			}
+			if slices.Contains(hidden, p.URL) {
+				items = append(items, hiddenPoster{p.URL, b.Name, p.Community})
+			}
+		}
+	}
+	if r.Method == http.MethodGet {
+		writeJSON(w, 200, map[string]any{"posters": items, "count": len(hidden)})
+		return
+	}
+	switch req.Action {
+	case "hide":
+		if !visible && !slices.Contains(hidden, req.URL) {
+			writeError(w, 404, "Poster unavailable")
+			return
+		}
+	case "restore":
+		if req.URL == "" || !slices.Contains(hidden, req.URL) {
+			writeError(w, 404, "Poster is not hidden")
+			return
+		}
+	case "restore_all":
+		if req.URL != "" {
+			writeError(w, 400, "Unexpected poster")
+			return
+		}
+	default:
+		writeError(w, 400, "Unknown poster action")
+		return
+	}
+	if err := setter.SetPosterHidden(req.URL, req.Action == "hide"); err != nil {
+		writeError(w, 409, "Could not save poster preference")
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
 }

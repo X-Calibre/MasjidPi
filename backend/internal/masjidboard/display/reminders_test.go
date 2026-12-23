@@ -86,3 +86,59 @@ func TestEveryReminderReachableOnce(t *testing.T) {
 		t.Fatal("unexpected number of unique cards", len(seen))
 	}
 }
+
+func TestReminderPrimaryCalendarRecovery(t *testing.T) {
+	now := time.Date(2026, 12, 17, 18, 3, 6, 0, time.UTC)
+	a, b := selection.Board{CatalogueID: "a"}, selection.Board{CatalogueID: "b"}
+	early := model.Board{DateContext: model.DateContext{GregorianDate: now, IslamicDate: "cached"}, Astronomical: &model.AstronomicalTimes{Sunset: &model.ClockTime{Hour: 18}}}
+	late := early
+	late.Astronomical = &model.AstronomicalTimes{Sunset: &model.ClockTime{Hour: 19}}
+	check := func(first, second model.Board, want, missing bool) {
+		t.Helper()
+		v := BuildAt(true, selection.State{Boards: []selection.Board{a, b}}, []boardruntime.Result{{Selection: a, Board: &first}, {Selection: b, Board: &second}}, now)
+		cards := v.Boards[0].Reminders
+		if slices.Contains(cards, reminderCards["thursDuroodPoster"]) != want || len(v.Boards[1].Reminders) != 0 || missing && len(cards) > 0 {
+			t.Fatal(cards)
+		}
+	}
+	check(early, late, true, false)
+	check(late, early, false, false)
+	incomplete := early
+	incomplete.DateContext.IslamicDate = ""
+	check(incomplete, early, false, true)
+	incomplete = early
+	incomplete.Astronomical = &model.AstronomicalTimes{}
+	check(incomplete, early, false, true)
+	incomplete.Astronomical = nil
+	check(incomplete, early, false, true)
+	check(early, late, true, false)
+}
+
+func TestReminderCutovers(t *testing.T) {
+	p := model.PrayerTimes{}
+	p.Fajr.Adhan = &model.ClockTime{Hour: 5}
+	p.Dhuhr.Adhan = &model.ClockTime{Hour: 12}
+	for _, c := range []struct {
+		key               string
+		m, d, h, min, sec int
+		want              bool
+	}{
+		{"thursDuroodPoster", 7, 9, 18, 3, 5, true}, {"thursDuroodPoster", 7, 9, 18, 3, 6, false},
+		{"jumuahSunnah/1", 7, 9, 4, 59, 59, false}, {"jumuahSunnah/1", 7, 9, 5, 0, 0, true},
+		{"jumuahSunnah/2", 7, 9, 11, 59, 59, true}, {"jumuahSunnah/2", 7, 9, 12, 0, 0, false},
+		{"ramadanApproachPoster", 8, 22, 9, 0, 0, false}, {"ramadanApproachPoster", 8, 23, 9, 0, 0, true},
+		{"ramadanPoster1", 9, 10, 9, 0, 0, true}, {"ramadanPoster1", 9, 11, 9, 0, 0, false},
+		{"ramadanPoster2", 9, 11, 9, 0, 0, true}, {"ramadanPoster2", 9, 20, 9, 0, 0, true},
+		{"ramadanPoster2", 9, 21, 9, 0, 0, false}, {"ramadanPoster3", 9, 21, 9, 0, 0, true},
+		{"iftaarPoster", 9, 20, 17, 50, 0, true}, {"iftaarPoster", 9, 20, 18, 0, 0, false},
+		{"hajjPoster8", 12, 8, 9, 0, 0, true}, {"hajjPoster8", 12, 10, 9, 0, 0, false},
+		{"hajjPoster9", 12, 12, 9, 0, 0, true}, {"hajjPoster9", 12, 13, 9, 0, 0, false},
+		{"tashreeqPoster", 12, 13, 17, 59, 59, true}, {"eidDuaPoster", 12, 10, 9, 0, 0, true},
+	} {
+		now := time.Date(2026, 12, 18, c.h, c.min, c.sec, 0, time.UTC)
+		cards := scheduledReminders(model.IslamicDate{Month: c.m, Day: c.d, Year: 1448}, now, p, &model.ClockTime{Hour: 18})
+		if slices.Contains(cards, reminderCards[c.key]) != c.want {
+			t.Errorf("unexpected eligibility %+v", c)
+		}
+	}
+}

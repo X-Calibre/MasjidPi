@@ -88,3 +88,77 @@ func TestSharedCommunityPosterAppearsOnceAcrossBoards(t *testing.T) {
 		t.Fatal("expired board must not hide current artwork")
 	}
 }
+
+type posterPreferences struct{ fakeMasjidBoardStatusProvider }
+
+func (p *posterPreferences) SetPosterHidden(url string, hide bool) error {
+	if hide {
+		p.selection.HiddenPosters = []string{url}
+	} else {
+		p.selection.HiddenPosters = nil
+	}
+	return nil
+}
+
+func TestHiddenPosterAccess(t *testing.T) {
+	id := "testPosterABC123"
+	b := selection.Board{CatalogueID: "test", Name: "Example"}
+	board := model.Board{Media: []model.Media{{SourceID: id, MediaType: "poster"}}}
+	p := &posterPreferences{fakeMasjidBoardStatusProvider{configured: true, selection: selection.State{Boards: []selection.Board{b}}, results: []boardruntime.Result{{Selection: b, Board: &board, LastSuccessfulUpdate: time.Now()}}}}
+	dir := t.TempDir()
+	s := Server{masjidBoardCataloguePath: filepath.Join(dir, "boards.json"), masjidBoardService: p}
+	cache := filepath.Join(dir, "poster-cache")
+	if err := os.Mkdir(cache, 0700); err != nil {
+		t.Fatal(err)
+	}
+	url := display.PosterURL(id)
+	raw := new(bytes.Buffer)
+	if err := jpeg.Encode(raw, image.NewRGBA(image.Rect(0, 0, 640, 320)), nil); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(cache, filepath.Base(url)+".jpg"), raw.Bytes(), 0600); err != nil {
+		t.Fatal(err)
+	}
+	settings := func(method, body string, want int) string {
+		t.Helper()
+		w := httptest.NewRecorder()
+		s.masjidBoardHiddenPosters(w, httptest.NewRequest(method, "/api/masjidboard/hidden-posters", bytes.NewBufferString(body)))
+		if w.Code != want {
+			t.Fatal(w.Code, w.Body.String())
+		}
+		return w.Body.String()
+	}
+	imageRequest := func(suffix string, want int) {
+		t.Helper()
+		w := httptest.NewRecorder()
+		s.masjidBoardPoster(w, httptest.NewRequest("GET", url+suffix, nil))
+		if w.Code != want {
+			t.Fatal(w.Code, want)
+		}
+		if suffix != "" && want == 200 {
+			cfg, err := jpeg.DecodeConfig(w.Body)
+			if err != nil || cfg.Width != 256 || cfg.Height != 128 {
+				t.Fatal(cfg, err)
+			}
+		}
+	}
+	settings("PUT", `{"action":"hide","url":"/unknown"}`, 404)
+	hide := `{"action":"hide","url":"` + url + `"}`
+	settings("PUT", hide, 204)
+	imageRequest("", 404)
+	imageRequest("?thumbnail=1", 200)
+	if !bytes.Contains([]byte(settings("GET", "", 200)), []byte(url)) {
+		t.Fatal("missing hidden poster")
+	}
+	settings("PUT", `{"action":"restore","url":"`+url+`"}`, 204)
+	imageRequest("", 200)
+	imageRequest("?thumbnail=1", 404)
+	settings("PUT", hide, 204)
+	board.Media = nil
+	imageRequest("?thumbnail=1", 404)
+	if bytes.Contains([]byte(settings("GET", "", 200)), []byte(url)) {
+		t.Fatal("withdrawn thumbnail")
+	}
+	settings("PUT", `{"action":"restore_all"}`, 204)
+	imageRequest("", 404)
+}

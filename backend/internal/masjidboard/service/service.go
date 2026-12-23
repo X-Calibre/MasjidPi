@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -28,6 +29,7 @@ type Config struct {
 }
 
 type Service struct {
+	preferenceMu       sync.Mutex
 	mu                 sync.RWMutex
 	selection          selection.State
 	runtime            *runtime.Coordinator
@@ -140,7 +142,10 @@ func (s *Service) Reconfigure(state selection.State) error {
 	if err := selection.Validate(state); err != nil {
 		return err
 	}
+	s.preferenceMu.Lock()
+	defer s.preferenceMu.Unlock()
 	s.mu.RLock()
+	state.HiddenPosters = slices.Clone(s.selection.HiddenPosters)
 	cacheStore, factory, selectionStore := s.cacheStore, s.factory, s.selectionStore
 	s.mu.RUnlock()
 	coordinator, err := buildCoordinator(state, cacheStore, factory)
@@ -192,6 +197,22 @@ func (s *Service) SetIslamicReminders(enabled bool) error {
 	}, "Islamic reminders")
 }
 
+// SetPosterHidden stores only the opaque local poster URL, shared across boards.
+// An empty URL with hidden=false restores all, including withdrawn posters.
+func (s *Service) SetPosterHidden(url string, hidden bool) error {
+	return s.updateDisplayPreference(func(state *selection.State) {
+		i := slices.Index(state.HiddenPosters, url)
+		switch {
+		case hidden && i < 0:
+			state.HiddenPosters = append(state.HiddenPosters, url)
+		case !hidden && url == "":
+			state.HiddenPosters = nil
+		case !hidden && i >= 0:
+			state.HiddenPosters = slices.Delete(state.HiddenPosters, i, i+1)
+		}
+	}, "hidden posters")
+}
+
 func (s *Service) SetPosterPreferences(masjid, community *bool) error {
 	return s.updateDisplayPreference(func(state *selection.State) {
 		if masjid != nil {
@@ -213,6 +234,8 @@ func (s *Service) updateDisplayPreference(update func(*selection.State), label s
 	if s == nil {
 		return fmt.Errorf("masjidboard service: service is unavailable")
 	}
+	s.preferenceMu.Lock()
+	defer s.preferenceMu.Unlock()
 	s.mu.RLock()
 	state, store := cloneSelection(s.selection), s.selectionStore
 	s.mu.RUnlock()
@@ -427,6 +450,7 @@ func (s *Service) Results() []runtime.Result {
 
 func cloneSelection(state selection.State) selection.State {
 	copy := state
+	copy.HiddenPosters = append([]string(nil), state.HiddenPosters...)
 	copy.Boards = append([]selection.Board(nil), state.Boards...)
 	copy.ShowDailyAyah = cloneBool(state.ShowDailyAyah)
 	copy.ShowDailyHadith = cloneBool(state.ShowDailyHadith)

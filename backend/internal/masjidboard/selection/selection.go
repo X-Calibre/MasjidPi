@@ -50,17 +50,18 @@ func (b Board) ShowDetailedJumuahValue() bool { return enabledByDefault(b.ShowDe
 // significant and is preserved for display/UI purposes. Display profile is a
 // runtime hardware decision and is intentionally not persisted here.
 type State struct {
-	Boards                 []Board `json:"boards"`
-	Theme                  string  `json:"theme,omitempty"`
-	SlideDurationSeconds   int     `json:"slide_duration_seconds,omitempty"`
-	ShowEconomicIndicators bool    `json:"show_economic_indicators,omitempty"`
-	ShowDailyAyah          *bool   `json:"show_daily_ayah,omitempty"`
-	ShowDailyHadith        *bool   `json:"show_daily_hadith,omitempty"`
-	ShowDailySunnah        *bool   `json:"show_daily_sunnah,omitempty"`
-	ShowMasjidPosters      *bool   `json:"show_masjid_posters,omitempty"`
-	ShowIslamicReminders   *bool   `json:"show_islamic_reminders,omitempty"`
-	ShowCommunityPosters   *bool   `json:"show_community_posters,omitempty"`
-	ShowDuaAfterAdhan      *bool   `json:"show_dua_after_adhan,omitempty"`
+	Boards                 []Board  `json:"boards"`
+	Theme                  string   `json:"theme,omitempty"`
+	SlideDurationSeconds   int      `json:"slide_duration_seconds,omitempty"`
+	ShowEconomicIndicators bool     `json:"show_economic_indicators,omitempty"`
+	ShowDailyAyah          *bool    `json:"show_daily_ayah,omitempty"`
+	ShowDailyHadith        *bool    `json:"show_daily_hadith,omitempty"`
+	ShowDailySunnah        *bool    `json:"show_daily_sunnah,omitempty"`
+	HiddenPosters          []string `json:"hidden_posters,omitempty"`
+	ShowMasjidPosters      *bool    `json:"show_masjid_posters,omitempty"`
+	ShowIslamicReminders   *bool    `json:"show_islamic_reminders,omitempty"`
+	ShowCommunityPosters   *bool    `json:"show_community_posters,omitempty"`
+	ShowDuaAfterAdhan      *bool    `json:"show_dua_after_adhan,omitempty"`
 }
 
 func (s State) Configured() bool { return len(s.Boards) > 0 }
@@ -161,6 +162,7 @@ func FromCatalogueRecord(record catalogue.Record) (Board, error) {
 
 func cloneState(state State) State {
 	copy := state
+	copy.HiddenPosters = append([]string(nil), state.HiddenPosters...)
 	if state.Boards != nil {
 		copy.Boards = append([]Board(nil), state.Boards...)
 		for index := range copy.Boards {

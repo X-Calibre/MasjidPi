@@ -33,7 +33,7 @@ The pictures show examples. Choose your own network and masjid.
 
 **Use your phone.** Join the same Wi-Fi. Swipe up on the device, tap **Network** and type the full address shown into your phone’s browser. Open **Listen** to add favourites or **Board** to change timetables.
 
-**View a poster.** Tap to open it. Pinch or double-tap to zoom, then drag to move around. Tap **Close** to return.
+**View a poster.** Tap to open it. Pinch or double-tap to zoom, then drag to move around. Tap **Close** to return. Tap **Hide** to skip this poster in future. Bring it back under **Board → Display → Hidden posters**.
 
 **Choose what appears.** On your phone, open **Board → Display** to turn masjid posters, community posters and Islamic reminders on or off.
 

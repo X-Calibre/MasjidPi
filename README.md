@@ -6,7 +6,7 @@ Listen to your masjid at home, see the next prayer time and follow community not
 
 [Quick start (PDF)](docs/MasjidFrame-Quick-Start.pdf) · [Illustrated user guide](docs/USER_GUIDE.md) · [User manual (PDF)](docs/MasjidFrame-User-Manual.pdf) · [Stable downloads](https://github.com/X-Calibre/MasjidPi/releases/latest)
 
-**v1.7.1-rc.1** · [Posters and Islamic reminders](docs/RELEASE_NOTES_v1.7.1.md) · [Candidate checks](docs/RELEASE_CANDIDATE_v1.7.1-rc.1.md)
+**v1.7.1-rc.2** · [Posters and Islamic reminders](docs/RELEASE_NOTES_v1.7.1.md) · [Candidate checks](docs/RELEASE_CANDIDATE_v1.7.1-rc.2.md)
 
 **v1.7.0** · [Release notes](docs/RELEASE_NOTES_v1.7.0.md) · [Hardware validation](docs/RELEASE_CANDIDATE_v1.7.0.md) · [Latest published release](https://github.com/X-Calibre/MasjidPi/releases/latest)
 

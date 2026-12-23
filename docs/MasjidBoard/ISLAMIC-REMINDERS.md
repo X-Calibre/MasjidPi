@@ -1,6 +1,6 @@
 # Islamic reminders
 
-All 26 cards passed visual review in both themes on MasjidFrame-3 using a temporary preview. This checked readability and mark positioning. Calendar eligibility and interruption by the Dua after Adhaan require separate checks. See the [RC1 validation record](../RELEASE_CANDIDATE_v1.7.1-rc.1.md).
+All 26 cards passed visual review in both themes on MasjidFrame-3 using a temporary preview. This checked readability and mark positioning. Calendar eligibility and Dua priority passed local simulations. Physical interruption and recovery still need observation. See the [RC1 validation record](../RELEASE_CANDIDATE_v1.7.1-rc.1.md).
 
 Under **Board → Display**, turn **Show Islamic reminders** on or off. The switch defaults to on and works independently of uploaded posters, daily readings and the Dua after Adhan. The first selected Masjid supplies the calendar for all reminder cards. If its Islamic date or sunset is missing, the device skips these cards.
 

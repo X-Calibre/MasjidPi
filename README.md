@@ -12,7 +12,7 @@ Listen to your masjid at home, see the next prayer time and follow community not
 
 | Daily Times | Display & Audio | First-run setup |
 |---|---|---|
-| ![Daily Times](docs/images/user-guide/v1.7.0/daily.png) | ![Quick Settings](docs/images/user-guide/v1.7.0/quick.png) | ![Wi-Fi setup](docs/images/user-guide/v1.7.0/wifi.png) |
+| ![Daily Times](docs/images/user-guide/v1.7.1/daily.png) | ![Quick Settings](docs/images/user-guide/v1.7.1/quick.png) | ![Wi-Fi setup](docs/images/user-guide/v1.7.0/wifi.png) |
 
 ### New in the v1.7.1 candidate
 
@@ -51,6 +51,8 @@ View prayer times and notices on the MasjidFrame touchscreen.
 - Show prayer times, next-event countdowns, Daily Times and detailed Friday Jumu'ah schedules
 - Show supported announcements, programmes, funeral, Nikah, Eid, contribution and other community cards
 - View masjid and community posters. Tap to open, double-tap or pinch to zoom, then drag to read the details.
+- Hide individual posters and restore them using thumbnail previews under **Board → Display → Hidden posters**.
+- Tap the centred navigation dots to choose a card.
 - Read 26 Islamic reminders from MasjidBoard Live on relevant dates and at selected times, with Arabic lettering, translations and references where available.
 - Choose masjid posters, community posters and Islamic reminders independently under **Board → Display**.
 - Show optional Daily Ayah, Hadith, Sunnah, Islamic Economic Indicators and Dua after Adhan

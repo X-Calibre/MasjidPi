@@ -1,6 +1,6 @@
 # MasjidFrame Quick Start
 
-**v1.7.1** · [Print these two pages](MasjidFrame-Quick-Start.pdf) · [Read the full manual](USER_GUIDE.md)
+**v1.7.1** · [Print these two A5 pages](MasjidFrame-Quick-Start.pdf) · [Read the full manual](USER_GUIDE.md)
 
 ## Set up your MasjidFrame
 
@@ -21,11 +21,15 @@ The pictures show examples. Choose your own network and masjid.
 <img src="images/user-guide/v1.7.0/wifi.png" width="255" alt="Join your home Wi-Fi">
 <img src="images/user-guide/v1.7.0/choose.png" width="255" alt="Choose a timetable">
 
+**Need help?** Scan the QR code or visit [https://masjidframe.co.za/support/](https://masjidframe.co.za/support/).
+
+<img src="images/user-guide/v1.7.1/support-qr.png" width="150" alt="MasjidFrame support QR code">
+
 ## Everyday controls
 
 **Swipe down from the top** to change brightness, volume or speakers. A tick shows which speaker is selected.
 
-**Swipe up from the bottom** to choose a favourite masjid or radio station. Tap × to return to prayer times.
+**Swipe up from the bottom** to choose a favourite masjid or radio station. Tap × to return. Tap the centred dots to choose a card.
 
 **Hear your masjid.** Tap **Masjid**, choose a favourite and tap **Play Masjid**. You’ll hear it when it broadcasts. It takes priority over radio.
 
@@ -33,7 +37,7 @@ The pictures show examples. Choose your own network and masjid.
 
 **Use your phone.** Join the same Wi-Fi. Swipe up on the device, tap **Network** and type the full address shown into your phone’s browser. Open **Listen** to add favourites or **Board** to change timetables.
 
-**View a poster.** Tap to open it. Pinch or double-tap to zoom, then drag to move around. Tap **Close** to return. Tap **Hide** to skip this poster in future. Bring it back under **Board → Display → Hidden posters**.
+**View a poster.** Tap to open it. Pinch or double-tap to zoom, then drag to move around. Tap **Close** to return. Tap **Hide** to skip this poster in future. Under **Board → Display → Hidden posters**, tap **Restore** or **Restore all**.
 
 **Choose what appears.** On your phone, open **Board → Display** to turn masjid posters, community posters and Islamic reminders on or off.
 
@@ -41,5 +45,5 @@ The pictures show examples. Choose your own network and masjid.
 
 **During updates**, leave the power connected even if the screen goes blank or the device restarts twice.
 
-<img src="images/user-guide/v1.7.0/quick.png" width="255" alt="Display & Audio">
+<img src="images/user-guide/v1.7.1/quick.png" width="255" alt="Display & Audio">
 <img src="images/user-guide/v1.7.0/controls.png" width="255" alt="Main controls">

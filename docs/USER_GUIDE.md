@@ -1,6 +1,6 @@
 # MasjidFrame User Manual
 
-**v1.7.1** · [Printable manual](MasjidFrame-User-Manual.pdf) · [Two-page quick start](MasjidFrame-Quick-Start.pdf)
+**v1.7.1** · [Printable A5 manual](MasjidFrame-User-Manual.pdf) · [Two-page quick start](MasjidFrame-Quick-Start.pdf)
 
 1. [Welcome to MasjidFrame](#welcome-to-masjidframe)
 2. [Set up your MasjidFrame](#set-up-your-masjidframe)
@@ -33,7 +33,7 @@ This guide shows the upright touchscreen with Board and Listen turned on. You ma
 
 The pictures use sample names and times. Some screens show a test version of the software.
 
-<img src="images/user-guide/v1.7.0/board.png" width="315" alt="Salaah Times">
+<img src="images/user-guide/v1.7.1/board.png" width="315" alt="Salaah Times">
 
 ## Set up your MasjidFrame
 
@@ -77,14 +77,16 @@ If the list is unavailable, try again or choose **Set up Board later**. You can 
 
 **Daily Times** comes from the first masjid in your list. You may see sunrise, sunset and the Zawaal interval. A separate Sunday or public holiday Dhuhr time appears only when the masjid provides a distinct time.
 
+**Move between cards.** Tap the centred dots along the bottom of the screen to choose a card.
+
 **Notices** may include programmes, funerals, Nikaah and changes to prayer times. Look for the name of the masjid on the notice.
 
 You can also show an Ayah, Hadith, Sunnah, economic indicators or Dua after Adhaan. The Dua is off to start with. When you turn it on, it appears for five minutes after a listed Adhaan for the first masjid.
 
 If the internet drops, the last saved timetable can stay on screen. Check **Board → Status** on your phone if you think the times are old.
 
-<img src="images/user-guide/v1.7.0/daily.png" width="315" alt="Daily Times">
-<img src="images/user-guide/v1.7.0/notice.png" width="315" alt="Example notice">
+<img src="images/user-guide/v1.7.1/daily.png" width="315" alt="Daily Times">
+<img src="images/user-guide/v1.7.1/notice.png" width="315" alt="Example notice">
 
 ## Use the touchscreen
 
@@ -100,7 +102,7 @@ If the internet drops, the last saved timetable can stay on screen. Check **Boar
 
 **To return to the Board**, tap ×, tap the handle or tap outside the panel. The slides pause while the panel is open. It closes after a minute if you leave it alone.
 
-<img src="images/user-guide/v1.7.0/quick.png" width="315" alt="Display & Audio">
+<img src="images/user-guide/v1.7.1/quick.png" width="315" alt="Display & Audio">
 <img src="images/user-guide/v1.7.0/controls.png" width="315" alt="Main controls">
 
 ## Listen to a masjid
@@ -148,7 +150,7 @@ Only one output plays at a time. Tap **Refresh** on the device or **Refresh Devi
 
 **Masjid Volume** and **Radio Volume** let you balance the two sources. Start low. Going above 100% can make loud broadcasts sound distorted.
 
-<img src="images/user-guide/v1.7.0/quick.png" width="315" alt="Display & Audio">
+<img src="images/user-guide/v1.7.1/quick.png" width="315" alt="Display & Audio">
 <img src="images/user-guide/v1.7.0/output.png" width="315" alt="Choose a speaker">
 
 ## Open the full controls on another device
@@ -195,11 +197,12 @@ Where a masjid provides detailed Friday Jumu’ah times, you can choose whether 
 
 **Hide a poster.** Open it and tap **Hide**. It stays hidden on this device even after a restart. Other posters continue to appear.
 
-**Bring posters back.** On your phone, open **Board → Display → Hidden posters**. Tap **Restore** below a picture or **Restore all**. Only posters still shared by your selected masjids can appear.
+**Bring posters back.** On your phone, open **Board → Display → Hidden posters**. Tap **Restore** below a picture or **Restore all**. A restored poster appears when its poster switch is on and it is still shared by a selected masjid. Newly shared posters appear normally.
 
 **Choose which posters appear.** On your phone, open **Board → Display**. Turn **Show masjid posters** and **Show community posters** on or off separately. Both start on.
 
 <img src="images/user-guide/v1.7.1/poster.png" width="315" alt="Example community breakfast poster">
+<img src="images/user-guide/v1.7.1/hidden-posters.png" width="315" alt="Restore hidden posters">
 
 ## Islamic reminders
 
@@ -268,7 +271,7 @@ Reset Settings is available on MasjidFrame devices with Board. Use a trusted hom
 
 ## Troubleshooting
 
-**I can’t see posters.** Your masjid may have no current posters. Check both poster switches under **Board → Display** and let the cards cycle.
+**I can’t see posters.** Your masjid may have no current posters. Check both poster switches and **Hidden posters** under **Board → Display**, then let the cards cycle.
 
 **I see another masjid’s poster.** Any masjid under **Board → Masjids** can share posters. Check the name above the picture.
 

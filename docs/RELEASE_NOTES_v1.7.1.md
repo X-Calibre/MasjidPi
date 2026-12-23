@@ -4,7 +4,7 @@
 
 Masjid and community posters from MasjidBoard Live appear alongside your regular cards. Tap a poster to open it full screen, then pinch or double-tap to zoom. Drag to move around the image. Tap **Close** to resume the slideshow, or leave the poster untouched for one minute.
 
-Tap **Hide** beside **Close** to remove an individual poster from the slideshow. Under **Board → Display → Hidden posters**, use the previews to restore one poster or choose **Restore all**.
+Tap **Hide** beside **Close** to remove an individual poster from the slideshow. Under **Board → Display → Hidden posters**, use the previews to restore one poster or choose **Restore all**. Hidden posters stay hidden after a restart. Newly shared posters appear normally.
 
 ## Islamic reminders
 
@@ -17,6 +17,10 @@ Look for Duas, Hadith and Sunnah, including reminders for the White Days, Ashura
 Open **Board → Display** to turn masjid posters, community posters and Islamic reminders on or off separately. All three start enabled. Your selected masjids supply the posters. The reminder cards are included with MasjidFrame and follow the calendar even when no posters are available.
 
 [Poster details (#126)](MasjidBoard/POSTERS.md) · [Reminder schedule (#135)](MasjidBoard/ISLAMIC-REMINDERS.md)
+
+## Easier navigation
+
+The slide navigation dots are now centred at the bottom of the touchscreen. Tap a dot to go directly to a card, or swipe up from the bottom edge to open the controls.
 
 ## Updating from v1.7.0
 

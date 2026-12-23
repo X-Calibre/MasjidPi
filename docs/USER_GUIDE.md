@@ -1,6 +1,6 @@
 # MasjidFrame User Manual
 
-**v1.7.1 preview** · [Printable manual](MasjidFrame-User-Manual.pdf) · [Two-page quick start](MasjidFrame-Quick-Start.pdf)
+**v1.7.1** · [Printable manual](MasjidFrame-User-Manual.pdf) · [Two-page quick start](MasjidFrame-Quick-Start.pdf)
 
 1. [Welcome to MasjidFrame](#welcome-to-masjidframe)
 2. [Set up your MasjidFrame](#set-up-your-masjidframe)
@@ -12,10 +12,12 @@
 8. [Audio settings](#audio-settings)
 9. [Open the full controls on another device](#open-the-full-controls-on-another-device)
 10. [Customise MasjidBoard](#customise-masjidboard)
-11. [Change your Wi-Fi](#change-your-wi-fi)
-12. [Update your MasjidFrame](#update-your-masjidframe)
-13. [Reset Settings](#reset-settings)
-14. [Troubleshooting](#troubleshooting)
+11. [View posters](#view-posters)
+12. [Islamic reminders](#islamic-reminders)
+13. [Change your Wi-Fi](#change-your-wi-fi)
+14. [Update your MasjidFrame](#update-your-masjidframe)
+15. [Reset Settings](#reset-settings)
+16. [Troubleshooting](#troubleshooting)
 
 ## Welcome to MasjidFrame
 
@@ -71,13 +73,13 @@ If the list is unavailable, try again or choose **Set up Board later**. You can 
 
 **What’s next?** Look just below the clock for the next event, the time remaining and when it starts.
 
-**Salaah Times** shows the Adhan (call to prayer) and Jamaah (congregational prayer). The screen moves through the masjids you chose. Each can have its own times and notices.
+**Salaah Times** shows the Adhaan (call to prayer) and Jamaah (congregational prayer). The screen moves through the masjids you chose. Each can have its own times and notices.
 
 **Daily Times** comes from the first masjid in your list. You may see sunrise, sunset and the Zawaal interval. A separate Sunday or public holiday Dhuhr time appears only when the masjid provides a distinct time.
 
 **Notices** may include programmes, funerals, Nikaah and changes to prayer times. Look for the name of the masjid on the notice.
 
-You can also show an Ayah, Hadith, Sunnah, economic indicators or Dua after Adhan. The dua is off to start with. When you turn it on, it appears for five minutes after a listed Adhan for the first masjid.
+You can also show an Ayah, Hadith, Sunnah, economic indicators or Dua after Adhaan. The Dua is off to start with. When you turn it on, it appears for five minutes after a listed Adhaan for the first masjid.
 
 If the internet drops, the last saved timetable can stay on screen. Check **Board → Status** on your phone if you think the times are old.
 
@@ -175,15 +177,37 @@ The light or dark appearance on your phone is separate from the colours of your 
 
 Where a masjid provides detailed Friday Jumu’ah times, you can choose whether to show them for that masjid.
 
-**Posters and reminders.** In **Board → Display**, you can switch masjid posters, community posters and Islamic reminders on or off separately. Tap a poster to open it. Pinch or double-tap to zoom, then drag to look around. Tap **Close** to return to your cards. The poster closes on its own after a minute without a touch.
-
-Reminders appear on relevant days and at certain times. If you follow more than one masjid, the first one on your list sets the Islamic calendar.
-
 **Change the display.** In **Board → Display**, choose colours, set how long each screen stays visible (5 to 60 seconds) and choose which daily items to show. Changes save automatically.
 
 **Check for new times.** In **Board → Status**, look for **Current**, **Stale** or **Unavailable**. Tap **Refresh Timetables** to check again. If the provider is unavailable, the last saved times may still appear.
 
-<img src="images/user-guide/v1.7.0/display.png" width="315" alt="Change the display">
+<img src="images/user-guide/v1.7.1/controls.png" width="315" alt="Change the display">
+
+## View posters
+
+**Masjid posters** share news from your masjid. **Community posters** may announce local events. Look above the picture to see which masjid shared it. The breakfast invitation shown here is an example.
+
+**Open a poster.** Tap the picture on your MasjidFrame device. It fills the screen and pauses the slideshow so you can read it.
+
+**Read small print.** Spread two fingers apart or double-tap to zoom in. Drag with one finger to see another part of the poster. Pinch to zoom out.
+
+**Return to your cards.** Tap **Close**. If you leave the poster untouched for one minute, it closes automatically.
+
+**Choose which posters appear.** On your phone, open **Board → Display**. Turn **Show masjid posters** and **Show community posters** on or off separately. Both start on.
+
+<img src="images/user-guide/v1.7.1/poster.png" width="315" alt="Example community breakfast poster">
+
+## Islamic reminders
+
+**What you’ll see.** MasjidFrame includes 26 cards based on MasjidBoard Live content. They share Duas, Hadith and Sunnah. Arabic Duas include an English translation. Look below the text for the source and any reference.
+
+**When they appear.** Each card has its own time. For example, look for a Dua at the start of a new Islamic month, Friday reminders around Jumuah and reminders during Ramadan and on Eid. Some days have no special reminder.
+
+**Which calendar applies?** The first masjid under **Board → Masjids** supplies the Islamic calendar. MasjidFrame needs both the Islamic date and sunset time to show reminders.
+
+**Choose what to show.** Open **Board → Display** on your phone. **Show Islamic reminders** is on by default. Turning it off leaves posters and daily readings unchanged. If enabled, the Dua after Adhaan takes priority.
+
+<img src="images/user-guide/v1.7.1/reminder.png" width="315" alt="Dua for a new Islamic month">
 
 ## Change your Wi-Fi
 
@@ -206,7 +230,7 @@ Opening the list of networks does not disconnect you. The new connection takes o
 
 MasjidFrame normally checks for new software once a week. To check yourself, open **System** on the touchscreen or your phone and tap **Check now**. Older versions may call this tab **Updates**.
 
-**Approve update** allows installation overnight, usually between 23:00 and 03:00. MasjidFrame waits while audio is playing and avoids the 15 minutes before and after a listed Adhan.
+**Approve update** allows installation overnight, usually between 23:00 and 03:00. MasjidFrame waits while audio is playing and avoids the 15 minutes before and after a listed Adhaan.
 
 **Remind me in 7 days** gives you more time to decide. After 30 days from the first offer the device approves the update automatically. Reminders do not restart those 30 days.
 
@@ -239,6 +263,14 @@ Reset Settings is available on MasjidFrame devices with Board. Use a trusted hom
 <img src="images/user-guide/v1.7.0/reset.png" width="315" alt="Reset warning">
 
 ## Troubleshooting
+
+**I can’t see posters.** Your masjid may have no current posters. Check both poster switches under **Board → Display** and let the cards cycle.
+
+**I see another masjid’s poster.** Any masjid under **Board → Masjids** can share posters. Check the name above the picture.
+
+**The slideshow has paused.** Tap **Close** on an open poster. It also closes after one minute without a touch.
+
+**I can’t see reminders.** Check **Show Islamic reminders** under **Board → Display**. Cards only appear at certain times. Check your first masjid’s date and sunset time.
 
 **My masjid is silent.** Check **Now Playing**. Tap **Start Listening** if stopped. Check the chosen masjid, speaker and volume. If the masjid is offline, wait for its next broadcast.
 

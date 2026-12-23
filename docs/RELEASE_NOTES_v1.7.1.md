@@ -2,16 +2,24 @@
 
 ## Posters from your masjid
 
-Masjid and community posters from MasjidBoard Live appear alongside your regular cards. Tap a poster to open it, then pinch or double-tap to zoom. Drag to move around the image. Tap **Close** to resume the slideshow, or leave the poster untouched for one minute.
+Masjid and community posters from MasjidBoard Live appear alongside your regular cards. Tap a poster to open it full screen, then pinch or double-tap to zoom. Drag to move around the image. Tap **Close** to resume the slideshow, or leave the poster untouched for one minute.
 
 ## Islamic reminders
 
 MasjidFrame now includes 26 reminder cards based on MasjidBoard Live content. The cards appear on relevant days and at relevant times, including Jumuah, Ramadan and Eid. The first masjid on your list supplies the Islamic calendar. Reminders are skipped when the Islamic date or sunset time is unavailable.
 
-Arabic passages use Naskh lettering with carefully positioned vowel marks. English text uses (SAW). The Dua after Adhaan still takes priority.
+Look for Duas, Hadith and Sunnah, including reminders for the White Days, Ashura, Laylatul Qadr and Arafah. Arabic Duas use Naskh lettering with English translations and references where available. The Dua after Adhaan still takes priority.
 
 ## Choose what to show
 
-Open **Board → Display** to turn masjid posters, community posters and Islamic reminders on or off separately. All three start enabled. Your masjid decides which posters are available.
+Open **Board → Display** to turn masjid posters, community posters and Islamic reminders on or off separately. All three start enabled. Your selected masjids supply the posters. The reminder cards are included with MasjidFrame and follow the calendar even when no posters are available.
 
 [Poster details (#126)](MasjidBoard/POSTERS.md) · [Reminder schedule (#135)](MasjidBoard/ISLAMIC-REMINDERS.md)
+
+## Updating from v1.7.0
+
+On a MasjidFrame device with automatic updates, open **System → Check now**. When v1.7.1 is offered, select **Approve update**. Installation can take place overnight when playback is idle. Your favourites and saved choices carry over. There is no need to reset the device.
+
+Leave the power connected during the update. After the last restart, allow at least ten minutes for the device to finish its checks. Open **System** to check the installed version.
+
+[Quick Start Guide](MasjidFrame-Quick-Start.pdf) · [User Manual](MasjidFrame-User-Manual.pdf) · [Illustrated guide](USER_GUIDE.md) · [Changes since v1.7.0](https://github.com/X-Calibre/MasjidPi/pull/136/files)

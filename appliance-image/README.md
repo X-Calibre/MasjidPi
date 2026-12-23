@@ -1,5 +1,9 @@
 # MasjidFrame Raspberry Pi 3 A/B appliance image
 
+## v1.7.1 RC1
+
+The signed Pi 3 bundle was tested from a confirmed v1.7.0 slot B to slot A. Wait for automatic confirmation before rebooting. Check that running, active and rollback slots agree and that upgrade_available and bootcount are both zero. See [RC1 validation](../docs/RELEASE_CANDIDATE_v1.7.1-rc.1.md) for confirmation timing, fresh installation and stability testing.
+
 This directory builds a Raspberry Pi 3 Model B appliance image using
 [`rpi-image-gen`](https://github.com/raspberrypi/rpi-image-gen).
 

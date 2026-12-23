@@ -1,6 +1,6 @@
 # MasjidBoard Architecture
 
-**Status:** Current architecture in MasjidFrame v1.5.2
+**Status:** Architecture baseline from v1.5.2, updated for v1.7.1 poster and reminder handling
 
 ## Boundary
 
@@ -119,7 +119,9 @@ The frontend:
 
 ## Security and privacy
 
-Upstream HTML is treated as untrusted data and converted to safe text. Named-person content is rendered only where its upstream purpose is established. Poster/media content remains excluded until retrieval, caching and presentation rules are defined.
+Upstream HTML is treated as untrusted data and converted to safe text. Named-person content is rendered only where its upstream purpose is established. For [uploaded posters](POSTERS.md), the provider extracts approved image identifiers. The display receives local URLs. The server checks visibility and board freshness before serving cached artwork. The active slide loads one image at a time.
+
+[Islamic reminders](ISLAMIC-REMINDERS.md) use a separate path. The backend selects bundled text using the first board’s calendar. Arabic outlines come from the bundled Naskh font. Unknown phrases fall back to text. The three independent display preferences default to enabled when absent from older saved settings.
 
 ## Related documentation
 

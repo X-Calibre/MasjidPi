@@ -14,6 +14,14 @@ Listen to your masjid at home, see the next prayer time and follow community not
 |---|---|---|
 | ![Daily Times](docs/images/user-guide/v1.7.0/daily.png) | ![Quick Settings](docs/images/user-guide/v1.7.0/quick.png) | ![Wi-Fi setup](docs/images/user-guide/v1.7.0/wifi.png) |
 
+### New in the v1.7.1 candidate
+
+| Community poster | Islamic reminder | Board → Display |
+|---|---|---|
+| <img src="docs/images/user-guide/v1.7.1/poster.png" width="220" alt="Example community breakfast poster"> | <img src="docs/images/user-guide/v1.7.1/reminder.png" width="220" alt="New month Dua with translation"> | <img src="docs/images/user-guide/v1.7.1/controls.png" width="220" alt="Three independent display switches"> |
+
+These examples use sample settings and a fictional event. [Explore posters](docs/USER_GUIDE.md#view-posters) or [learn when reminders appear](docs/USER_GUIDE.md#islamic-reminders).
+
 ## Features
 
 Install **Listen**, **Board** or both. With both enabled, you can display one masjid’s timetable and listen to another.
@@ -42,6 +50,9 @@ View prayer times and notices on the MasjidFrame touchscreen.
 - Show a separate Sunday or public holiday Dhuhr time when supplied and different from the usual time
 - Show prayer times, next-event countdowns, Daily Times and detailed Friday Jumu'ah schedules
 - Show supported announcements, programmes, funeral, Nikah, Eid, contribution and other community cards
+- View masjid and community posters. Tap to open, double-tap or pinch to zoom, then drag to read the details.
+- Read 26 Islamic reminders from MasjidBoard Live on relevant dates and at selected times, with Arabic lettering, translations and references where available.
+- Choose masjid posters, community posters and Islamic reminders independently under **Board → Display**.
 - Show optional Daily Ayah, Hadith, Sunnah, Islamic Economic Indicators and Dua after Adhan
 - Highlight the published Zawaal/Istiwaa interval
 - Continue with last-known-good timetable data during temporary upstream outages

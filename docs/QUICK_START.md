@@ -1,6 +1,6 @@
 # MasjidFrame Quick Start
 
-**v1.7.0** · [Print these two pages](MasjidFrame-Quick-Start.pdf) · [Read the full manual](USER_GUIDE.md)
+**v1.7.1** · [Print these two pages](MasjidFrame-Quick-Start.pdf) · [Read the full manual](USER_GUIDE.md)
 
 ## Set up your MasjidFrame
 
@@ -32,6 +32,10 @@ The pictures show examples. Choose your own network and masjid.
 **Listen to radio.** Tap **Radio**, choose a station and tap **Play Now**. Tap **Stop Radio** to keep only masjid audio. Tap **Stop Listening** to silence both.
 
 **Use your phone.** Join the same Wi-Fi. Swipe up on the device, tap **Network** and type the full address shown into your phone’s browser. Open **Listen** to add favourites or **Board** to change timetables.
+
+**View a poster.** Tap to open it. Pinch or double-tap to zoom, then drag to move around. Tap **Close** to return.
+
+**Choose what appears.** On your phone, open **Board → Display** to turn masjid posters, community posters and Islamic reminders on or off.
 
 **Changing Wi-Fi?** Use **Network → Change Wi-Fi network**. Reset Settings erases your saved choices.
 

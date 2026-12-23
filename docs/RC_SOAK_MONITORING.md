@@ -1,5 +1,17 @@
 # MasjidFrame Release Candidate Soak Monitoring
 
+## v1.7.1 RC1
+
+Use the [RC1 script](release-testing/v1.7.1/rc1/v171-rc1-stability.sh) on a fresh, confirmed slot A. It expects RC1, a synchronised clock, active services, working graphics, playback and available posters. Enable all three switches, select Fawkner, set a 10-second slide duration and use scheduled radio without daily limits. Confirm audible playback and visible poster rotation.
+
+Run `sudo bash ~/v171-rc1-stability.sh start` once after copying the script to the device. Use `sudo bash ~/v171-rc1-stability.sh status` to check progress. SSH may disconnect. A reboot interrupts this run. Keep the interrupted results and start a new run for a full uninterrupted 24 hours.
+
+Results are in `/persistent/v171-rc1-stability/latest/`. Over 24 hours expect 8,641 playback checks at 10-second intervals and 1,441 health samples at one-minute intervals, including the endpoints. Review non-playing states, audio gaps over 15 seconds, health gaps over 90 seconds, flagged samples and changes between initial and final A/B states. Check memory, peak temperature, throttling and service restarts. Verify sound and visible rotation periodically in person. Playback state cannot detect silent audio or offline announcements, and poster counts measure availability only.
+
+## Earlier reusable service
+
+The instructions below describe a separate monitor with different reboot behaviour.
+
 This document describes a reusable lightweight monitoring service for release-candidate and post-release validation on Raspberry Pi hardware.
 
 The monitor is intended for temporary 24–48 hour soak testing. It records service health, process resource usage, system load, memory, disk usage, Raspberry Pi temperature/throttling state, Listen status, MasjidBoard status summaries, and recent MasjidFrame warnings/errors.

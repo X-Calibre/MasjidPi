@@ -1,5 +1,7 @@
 # Islamic reminders
 
+All 26 cards passed visual review in both themes on MasjidFrame-3 using a temporary preview. This checked readability and mark positioning. Calendar eligibility and interruption by the Dua after Adhaan require separate checks. See the [RC1 validation record](../RELEASE_CANDIDATE_v1.7.1-rc.1.md).
+
 Under **Board → Display**, turn **Show Islamic reminders** on or off. The switch defaults to on and works independently of uploaded posters, daily readings and the Dua after Adhan. The first selected Masjid supplies the calendar for all reminder cards. If its Islamic date or sunset is missing, the device skips these cards.
 
 ## Content
@@ -17,7 +19,7 @@ The cards retain the supplied references and attribute MasjidBoard Live. Longer 
 - Dhul Hijjah reminders vary by day, including Arafah on days 8–9, Qurbani on days 10–12 and Takbeer from Fajr on day 9 through the afternoon of day 13. The card remains visible until the Islamic date changes so it can still be read after Asr.
 - Eid greetings appear on 1 Shawwal and 10 Dhul Hijjah. The five nights reminder appears on the corresponding Islamic nights.
 
-The existing Dua after Adhan takes priority over the rotation. Verify Arabic rendering, text size, both themes and preference persistence on the appliance before release.
+The existing Dua after Adhaan takes priority over the rotation. The independent reminder preference survived the RC1 reboot test.
 
 ## Arabic rendering
 

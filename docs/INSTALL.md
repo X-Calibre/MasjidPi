@@ -8,7 +8,7 @@
 
 ### Update your MasjidFrame
 
-Open **Updates → Check now** on v1.6.9 or **System → Check now** on v1.7.0. Follow the [update instructions](USER_GUIDE.md#update-your-masjidframe). Keep the device plugged in. The screen may go blank and the device may restart twice. Allow at least ten minutes after the last restart for the checks to finish. If they fail, your device can return to its previous software.
+Open **Updates → Check now** on v1.6.9 or **System → Check now** on v1.7.0 and v1.7.1 RC1. Only install an offered stable release. Follow the [update instructions](USER_GUIDE.md#update-your-masjidframe). Keep the device plugged in. The screen may go blank and the device may restart twice. Allow at least ten minutes after the last restart for the checks to finish. If they fail, your device can return to its previous software.
 
 The installation instructions below are for existing Linux systems.
 
@@ -164,7 +164,7 @@ The wizard can:
 1. Scan for nearby 2.4 GHz Wi-Fi networks.
 2. Connect to a visible network using the on-screen keyboard.
 3. Add a hidden password-protected or open network by entering its SSID manually.
-4. On v1.7.0 wait for clock synchronisation. After 30 seconds use **Retry** or **Continue Anyway**. Select the initial country, province/region, town/city and MasjidBoard.
+4. On v1.7.0 and later, wait for clock synchronisation. After 30 seconds use **Retry** or **Continue Anyway**. Select the initial country, province/region, town/city and MasjidBoard.
 5. Optionally search for a LiveMasjid stream and start Listen when installed. The audio choice is independent of Board setup. **Save and listen** adds the stream to Favourites.
 6. Review the saved choices and start MasjidFrame.
 

@@ -12,9 +12,11 @@ This release includes improved Dhuhr spacing, the branded setup wizard, clock sy
 
 ## v1.7.1 release candidate
 
+Both features are in [draft PR #136](https://github.com/X-Calibre/MasjidPi/pull/136). Fresh setup and the signed upgrade from v1.7.0 passed on MasjidFrame-3. See the [RC1 record](docs/RELEASE_CANDIDATE_v1.7.1-rc.1.md) for outstanding checks.
+
 - [#126](https://github.com/X-Calibre/MasjidPi/issues/126) Show masjid and community posters from MasjidBoard Live. Validate image loading, memory use and uninterrupted audio on the device before release.
 
-- [#135](https://github.com/X-Calibre/MasjidPi/issues/135) Show 26 Islamic reminders on relevant dates and at prayer times.
+- [#135](https://github.com/X-Calibre/MasjidPi/issues/135) Show 26 Islamic reminders on relevant dates and at selected times.
 
 ## Future work without a release date
 

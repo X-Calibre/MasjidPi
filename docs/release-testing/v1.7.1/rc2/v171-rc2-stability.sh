@@ -24,6 +24,9 @@ failed(){ systemctl --failed --type=service --no-legend --plain --no-pager | awk
 posters(){
     api masjidboard/display | jq -er '[.boards[].posters[]? | select(.url != null and .url != "")] | length'
 }
+hidden(){
+    api masjidboard/hidden-posters | jq -cer '{count, urls: ([.posters[].url] | sort)} | select(.count > 0)'
+}
 playback(){
     api listen/status | jq -er '.playback_state | select(type=="string" and length>0) | gsub("[[:space:]]";"_")'
 }
@@ -69,6 +72,9 @@ sample(){
     local count
     count=$(posters 2>/dev/null) || count=error
     [[ $count =~ ^[1-9][0-9]*$ ]] || flags+=posters,
+    local hidden_now
+    hidden_now=$(hidden 2>/dev/null) || hidden_now=error
+    [[ "$hidden_now" == "$hidden0" ]] || flags+=hidden,
     failcount=$(failed) || failcount=unknown
     [[ $failcount == 0 ]] || flags+=failed,
     printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n'         "$elapsed" "$(date -u +%FT%TZ)" "$mem" "$t" "${p#throttled=}"         "$(awk '{print $3}' <<<"$a")" "${a##* }" "$(awk '{print $3}' <<<"$d")" "${d##* }"         "$ver" "$clock" "$(cut -d' ' -f1 /proc/loadavg)" "$play" "$failcount" "${flags:-ok}" "$count" >>"$dir/samples.tsv"
@@ -82,6 +88,8 @@ case ${1:-status} in
     count=$(posters) || die "Check Board connection"
     (( count > 0 )) || die "No posters available. Check Fawkner and poster switches"
     echo "Posters available: $count"
+    hidden0=$(hidden) || die "Hide at least one poster first"
+    echo "Hidden poster baseline: $hidden0"
     gpu || die "V3D driver missing"
     [[ $(failed) == 0 ]] || die "Inspect failed services"
     api setup/clock | jq -e '.synchronized == true' >/dev/null || die "Wait for clock sync"
@@ -102,6 +110,7 @@ case ${1:-status} in
         echo "${info% *}" >"$dir/$svc"
     done
     echo "$state" >"$dir/initial-ab"
+    echo "$hidden0" >"$dir/initial-hidden"
     boot >"$dir/boot"
     install -m 0600 "$0" "$dir/run.sh"
     systemd-run --collect --unit="$unit" /bin/bash "$dir/run.sh" collect
@@ -113,6 +122,7 @@ case ${1:-status} in
     dir=$(dirname "$0")
     app0=$(cat "$dir/masjidframe")
     display0=$(cat "$dir/masjidframe-display")
+    hidden0=$(cat "$dir/initial-hidden")
     begin=$(up)
     date -u +%s >"$dir/epoch"
     printf 'seconds\tUTC\tavailable_MiB\tC\tthrottle\tapp_restarts\tapp_MiB\tdisplay_restarts\tdisplay_MiB\tversion\tsync\tload1\tplayback\tfailed\tflags\tposters\n' >"$dir/samples.tsv"
@@ -131,6 +141,7 @@ case ${1:-status} in
         if (( wait_s>0 )); then sleep "$wait_s"; fi
     done
     masjidframe-ab machine-status >"$dir/final-ab"
+    hidden >"$dir/final-hidden" || echo error >"$dir/final-hidden"
     summary >"$dir/summary"
     touch "$dir/complete"
     ;;
@@ -140,6 +151,7 @@ case ${1:-status} in
     if [[ -f $dir/complete ]]; then
         echo "24-hour collection complete"
         diff -u "$dir/initial-ab" "$dir/final-ab" || echo "A/B state changed"
+        diff -u "$dir/initial-hidden" "$dir/final-hidden" || echo "Hidden poster availability changed"
     elif [[ $(cat "$dir/boot") != "$(boot)" ]]; then echo "INTERRUPTED: reboot detected"
     elif systemctl is-active --quiet "$unit"; then echo "Running"
     else echo "INTERRUPTED: inspect journalctl -u $unit"; fi

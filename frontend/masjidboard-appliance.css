@@ -109,11 +109,10 @@ body.appliance-layout {
 .appliance-time-row.upcoming { outline:1px solid var(--appliance-upcoming-line); outline-offset:-1px; background:var(--appliance-upcoming-bg); box-shadow:inset 6px 0 var(--appliance-accent); }
 .appliance-daily-row { height:78px; grid-template-columns:1fr auto; }
 .appliance-daily-row strong { min-width:110px; }
-.appliance-footer { position:absolute; z-index:2; bottom:19px; left:28px; right:28px; display:flex; align-items:center; justify-content:space-between; color:var(--appliance-muted); font-size:11px; }
+.appliance-footer { position:absolute; z-index:2; bottom:19px; left:28px; right:28px; display:flex; align-items:center; justify-content:center; color:var(--appliance-muted); font-size:11px; }
 .appliance-dots { display:flex; gap:8px; }
 .appliance-dots button { width:8px; height:8px; padding:0; border:1px solid var(--appliance-dot-line); border-radius:10px; background:var(--appliance-dot); cursor:pointer; }
 .appliance-dots button.active { width:24px; border-color:var(--appliance-heading-accent); background:var(--appliance-accent); }
-.appliance-listen-hint { color:var(--appliance-muted); font-size:12px; font-weight:700; letter-spacing:.02em; }
 .appliance-state.listen-panel-open { touch-action:pan-y; }
 
 .appliance-listen-panel { position:absolute; z-index:20; inset:0; }

@@ -316,3 +316,23 @@
 .display-option-toggle input { width:auto; margin-top:3px; }
 .display-option-toggle span { display:flex; flex-direction:column; gap:4px; }
 .display-option-toggle small { color:var(--muted); line-height:1.4; }
+#hiddenPosterList {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr));
+    gap: 16px;
+}
+#hiddenPosterList article {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 230px;
+    overflow-wrap: anywhere;
+}
+#hiddenPosterList img {
+    width: 100%;
+    height: 160px;
+    object-fit: contain;
+    background: var(--field);
+}
+#hiddenPosterList button { margin-top: auto; }
+#restoreAllPosters[hidden] { display: none; }

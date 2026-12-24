@@ -2,6 +2,9 @@
 
 ## Maintained references
 
+- [Uploaded posters](POSTERS.md) covers image retrieval, rotation, caching and touch controls.
+- [Islamic reminders](ISLAMIC-REMINDERS.md) covers the calendar, bundled texts and Arabic rendering.
+
 - `MASJIDBOARD-ARCHITECTURE.md` — subsystem boundaries and dependencies
 - `MASJIDBOARD-IMPLEMENTATION-STATUS.md` — implemented capability status
 - `MASJIDBOARD-MODEL.md` — normalized domain and presentation models

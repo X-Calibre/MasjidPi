@@ -56,7 +56,14 @@ func PresentDailyIslamicContent(content *dailycontent.Content, selected selectio
 	return presented
 }
 
+type Poster struct {
+	URL       string `json:"url"`
+	Community bool   `json:"community"`
+	Large     bool   `json:"large"`
+}
 type Board struct {
+	Reminders          []Reminder                `json:"reminders,omitempty"`
+	Posters            []Poster                  `json:"posters,omitempty"`
 	CatalogueID        string                    `json:"catalogue_id"`
 	Name               string                    `json:"name"`
 	AlternateName      string                    `json:"alternate_name,omitempty"`

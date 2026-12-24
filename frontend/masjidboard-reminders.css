@@ -1,0 +1,25 @@
+.reminder-text {
+    display: block;
+    width: 100%;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+.reminder-text [lang="ar"] {
+    display: block;
+    font-family: "MasjidFrame Naskh", "Noto Naskh Arabic", serif;
+    font-size: 1.22em;
+    font-weight: 500;
+    line-height: 1.85;
+    overflow-wrap: normal;
+    text-align: center;
+    margin-bottom: .45em;
+    letter-spacing: normal;
+}
+/* Mirror the Dua after Adhaan line spacing while retaining automatic sizing. */
+.appliance-720-layout .reminder-text [lang="ar"] { line-height: 1.65; }
+.detailed-community-card .reminder-text [lang="ar"] { line-height: 1.7; }
+.reminder-text [lang="ar"] svg {
+    display: inline-block;
+    vertical-align: middle;
+    overflow: visible;
+}

@@ -13,6 +13,9 @@
         show_daily_ayah: document.getElementById("showDailyAyah"),
         show_daily_hadith: document.getElementById("showDailyHadith"),
         show_daily_sunnah: document.getElementById("showDailySunnah"),
+        show_masjid_posters: document.getElementById("showMasjidPosters"),
+        show_islamic_reminders: document.getElementById("showIslamicReminders"),
+        show_community_posters: document.getElementById("showCommunityPosters"),
     };
 
     if (!saveStatus || !slideDuration || !slideDurationValue || !showEconomicIndicators || !showDuaAfterAdhan ||
@@ -57,6 +60,9 @@
             show_daily_ayah: !state || state.show_daily_ayah !== false,
             show_daily_hadith: !state || state.show_daily_hadith !== false,
             show_daily_sunnah: !state || state.show_daily_sunnah !== false,
+            show_masjid_posters: !state || state.show_masjid_posters !== false,
+            show_islamic_reminders: !state || state.show_islamic_reminders !== false,
+            show_community_posters: !state || state.show_community_posters !== false,
             show_dua_after_adhan: Boolean(state && state.show_dua_after_adhan),
         };
     }
@@ -69,6 +75,9 @@
             show_daily_ayah: dailyContentInputs.show_daily_ayah.checked,
             show_daily_hadith: dailyContentInputs.show_daily_hadith.checked,
             show_daily_sunnah: dailyContentInputs.show_daily_sunnah.checked,
+            show_masjid_posters: dailyContentInputs.show_masjid_posters.checked,
+            show_islamic_reminders: dailyContentInputs.show_islamic_reminders.checked,
+            show_community_posters: dailyContentInputs.show_community_posters.checked,
             show_dua_after_adhan: showDuaAfterAdhan.checked,
         });
     }

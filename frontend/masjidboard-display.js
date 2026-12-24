@@ -172,6 +172,7 @@
         nextEventForBoard,
         prayerRenderKey,
         viewSignature,
+        refresh,
     };
 
     function updateClock() {

@@ -29,6 +29,8 @@
     let latestView = null;
     let slides = [];
     let activeSlide = 0;
+    let nextPosterCycle = null;
+    let firstPosterURL;
     let slideDurationSeconds = 15;
     let slideTimer = 0;
     let dateTimer = 0;
@@ -230,6 +232,7 @@
 		}
         if (item.body) {
             const body = element("p", "appliance-community-body", item.body);
+            if (item.reminder) body.replaceChildren(window.MasjidBoardCommunityUtils.reminderText(item));
             if (isRefinedNotice(item)) {
                 body.replaceChildren(element("span", "appliance-notice-text", item.body));
                 if (/[\u0600-\u06ff]/.test(item.body)) body.classList.add("appliance-notice-arabic");
@@ -379,10 +382,17 @@
     function showSlide(index, restart = true) {
         if (slides.length === 0) return;
 
-        const nextIndex = (index + slides.length) % slides.length;
+        let nextIndex = (index + slides.length) % slides.length;
+        for (let n = 0; n < slides.length && !window.MasjidPosters.available(slides[nextIndex]); n++) {
+            nextIndex = (nextIndex + (index < activeSlide ? -1 : 1) + slides.length) % slides.length;
+        }
         const previousIndex = activeSlide;
-        const direction = index < previousIndex ? -1 : 1;
         const previousSlide = slides[previousIndex];
+        if (nextPosterCycle && index > previousIndex && nextIndex < previousIndex) {
+            slides = nextPosterCycle();
+            slidesHost.replaceChildren(...slides);
+        }
+        const direction = index < previousIndex ? -1 : 1;
         const nextSlide = slides[nextIndex];
 
         window.clearTimeout(transitionTimer);
@@ -404,6 +414,9 @@
         }
 
         activeSlide = nextIndex;
+        window.MasjidPosters.activate(nextSlide, () => showSlide(activeSlide + 1), startTimer);
+        const dot = dotsHost.children[activeSlide];
+        if (dot) dotsHost.scrollLeft = Math.max(0, dot.offsetLeft - dotsHost.clientWidth / 2);
         window.requestAnimationFrame(() => fitDailyContentText(nextSlide));
         window.requestAnimationFrame(() => fitPortraitNotices(nextSlide));
         Array.from(dotsHost.children).forEach((dot, itemIndex) => dot.classList.toggle("active", itemIndex === activeSlide));
@@ -458,7 +471,7 @@
         window.clearInterval(slideTimer);
         if (state.classList.contains("listen-panel-open")) return;
         if (slides.length < 2) return;
-        slideTimer = window.setInterval(() => showSlide(activeSlide + 1, false), slideDurationSeconds * 1000);
+        slideTimer = window.setInterval(() => { if (!window.MasjidPosters.paused()) showSlide(activeSlide + 1, false); }, slideDurationSeconds * 1000);
     }
 
     function renderSlides(boards, indicators, dailyContent, showDuaAfterAdhan) {
@@ -466,6 +479,8 @@
         dotsHost.replaceChildren();
         slides = [];
         const primaryBoard = boards[0];
+        nextPosterCycle = null;
+        const posters = [];
         const duaItem = duaAfterAdhanItem(primaryBoard ? [primaryBoard] : [], utils.displayNow(), showDuaAfterAdhan || useDuaAfterAdhanFixture, duaAfterAdhanWindowMinutes, useDuaAfterAdhanFixture);
         duaAfterAdhanVisible = Boolean(duaItem);
         if (duaItem) {
@@ -480,11 +495,25 @@
                 if (useJumuahKhateebFixture) {
                     for (const item of communityGroups.flat().filter((entry) => entry.type === "jumuah_schedule")) item.body = "Khateeb: To be announced";
                 }
-                for (const group of communityGroups) slides.push(...communitySlides(group));
+                for (const group of communityGroups) {
+                    if (group[0]?.type === "poster") {
+                        posters.push(window.MasjidPosters.create(group[0], true));
+                    } else slides.push(...communitySlides(group));
+                }
             });
             for (const item of dailyIslamicItems(dailyContent)) slides.push(communitySlide([item]));
             const indicatorsSlide = economicSlide(indicators);
             if (indicatorsSlide) slides.push(indicatorsSlide);
+            if (posters.length) {
+                const start = Math.max(0, posters.findIndex(card => card.dataset.poster === firstPosterURL));
+                const rotate = window.MasjidPosters.rotation(slides, posters, start);
+                nextPosterCycle = () => {
+                    const cycle = rotate();
+                    firstPosterURL = cycle.find(card => card.dataset.poster)?.dataset.poster;
+                    return cycle;
+                };
+                slides = nextPosterCycle();
+            }
         }
         slides.forEach((slide, index) => {
             slidesHost.append(slide);
@@ -529,7 +558,16 @@
     function render(view) {
         latestView = view;
         const boards = view && Array.isArray(view.boards) ? view.boards.slice(0, 3) : [];
-        if (!view || !view.configured || boards.length === 0) return;
+        if (!view || !view.configured || boards.length === 0) {
+            window.MasjidPosters.activate(null);
+            window.clearInterval(slideTimer);
+            slidesHost.replaceChildren();
+            dotsHost.replaceChildren();
+            slides = [];
+            nextPosterCycle = null;
+            firstPosterURL = null;
+            return;
+        }
         const displayName = plainText(boards[0].name);
         primaryName.textContent = displayName;
         primaryName.classList.toggle("name-long", displayName.length > 22);

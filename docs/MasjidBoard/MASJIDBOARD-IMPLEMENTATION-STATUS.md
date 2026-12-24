@@ -1,6 +1,6 @@
 # MasjidBoard Implementation Status
 
-**Status:** Current implementation reviewed for MasjidFrame v1.6.9
+**Status:** v1.7.1 RC1 feature update. Earlier validation results below apply to the versions named.
 
 This document summarises the current production implementation. Provider research and superseded design proposals are retained separately as historical records.
 
@@ -93,7 +93,7 @@ Supported content includes:
 
 Community cards complete one selected masjid at a time in priority groups. Shared daily Islamic content and economic data are shown once after masjid-specific content.
 
-Arabic and mixed-direction text is sanitized and rendered with automatic direction. Static cellphone-reminder chrome and poster/media content are deliberately excluded.
+Arabic and mixed-direction text is sanitized and rendered with automatic direction. Static cellphone reminders are excluded. RC1 supports [uploaded posters](POSTERS.md) and 26 [Islamic reminders](ISLAMIC-REMINDERS.md). See the [hardware record](../RELEASE_CANDIDATE_v1.7.1-rc.1.md).
 
 The optional built-in Dua after Adhan is disabled by default. When enabled, it takes over the Appliance slide or complete landscape notice column for five minutes beginning at a primary-masjid Adhan time.
 
@@ -124,7 +124,7 @@ See [../VALIDATION_CHECKLIST.md](../VALIDATION_CHECKLIST.md) and [../RELEASE_CAN
 
 Non-blocking follow-up work includes:
 
-- poster/media transport and caching;
+- offline cache and poster withdrawal checks, tracked in the RC1 record;
 - broader real-world Arabic/RTL validation;
 - Ramadan Maghrib/Iftar source validation;
 - HDMI reconnect and wider hardware testing; and

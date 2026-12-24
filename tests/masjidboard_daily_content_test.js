@@ -63,3 +63,17 @@ assert.match(landscapeCSS, /\.detailed-daily-ayah-number/);
 assert.match(landscapeCSS, /\.content-very-long/);
 
 console.log("MasjidBoard daily Islamic content tests passed");
+
+const reminders = [
+    {kind:"Dua", title:"New month", arabic:"اللَّهُمَّ", body:"Translation", reference:"Tabrani"},
+    {kind:"Sunnah", title:"Friday", body:"Checklist"},
+];
+const reminderGroups = context.window.MasjidBoardCommunityUtils.orderedCommunityItemGroups({reminders}, new Date(), () => false);
+assert.equal(reminderGroups.length,2);
+for (const [index, group] of reminderGroups.entries()) {
+    assert.equal(group.length,1);
+    assert.equal(group[0].source,"MasjidBoard Live");
+    assert.equal(group[0].typeLabel,reminders[index].kind);
+}
+assert.equal(reminderGroups[0][0].fields.reference,"Tabrani");
+assert.equal(reminderGroups[0][0].arabic,reminders[0].arabic);

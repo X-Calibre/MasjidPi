@@ -1,5 +1,9 @@
 # MasjidFrame Hardware Guide
 
+## v1.7.1 on Raspberry Pi 3 Model B
+
+MasjidFrame-3 passed fresh setup and a signed upgrade from v1.7.0 on slot B to RC1 on slot A. The VC4 driver bound on kernel `6.18.65+rpt-rpi-v8`. The display and audio worked after the upgrade. [RC1 validation](RELEASE_CANDIDATE_v1.7.1-rc.1.md) separates preview results from appliance tests. The [RC2 validation record](RELEASE_CANDIDATE_v1.7.1-rc.2.md) covers the direct upgrade from v1.6.9 and 21.32 hours of continuous playback with three visible and nine hidden posters. All 7,680 audio checks reported playing. Peak temperature was 77.9 °C and available memory stayed above 515 MiB.
+
 ## v1.7.0 candidate testing
 
 The Raspberry Pi 3 Model B Rev 1.2 ran the 64-bit appliance with the 720 × 1280 Touch Display 2, built-in USB audio and 3.5 mm external stereo output. Switching outputs and restoring the choice after reboot passed during candidate testing. The RC6 upgrade and rollback results are in the [acceptance record](RELEASE_CANDIDATE_v1.7.0.md). The [24-hour RC6 test](RELEASE_CANDIDATE_v1.7.0.md#stability-and-recovery) passed with 543 MiB minimum available memory and a peak temperature of 77.9 °C. Earlier measurements below are historical. Pi 4 and ARMv6 were outside this RC6 trial.
@@ -85,14 +89,14 @@ USB audio hot-plug fallback and restoration have been validated with a Logitech 
 
 Use this image only on the Raspberry Pi 3 Model B. Verify the model before writing the card.
 
-The [v1.6.9 release](https://github.com/X-Calibre/MasjidPi/releases/tag/v1.6.9) includes `masjidframe-v1.6.9-pi3-ab.img.zst` and its `.sha256` checksum for a fresh SD-card installation. Verify the checksum before flashing. Flashing replaces the destination card contents; use the correct card. Existing A/B appliances can use **Updates → Check now** on v1.6.9 or **System → Check now** on v1.7.0 and the signed update flow described in the [User Guide](USER_GUIDE.md#update-your-masjidframe), subject to rollout eligibility. The fresh image reports `v1.6.9-image`.
+The [stable v1.7.0 release](https://github.com/X-Calibre/MasjidPi/releases/tag/v1.7.0) includes `masjidframe-v1.7.0-pi3-ab.img.zst` and its `.sha256` checksum for a fresh SD-card installation. Verify the checksum before flashing. Flashing replaces the destination card contents; use the correct card. Existing A/B appliances can use **Updates → Check now** on v1.6.9 or **System → Check now** on v1.7.0 and the signed update flow described in the [User Guide](USER_GUIDE.md#update-your-masjidframe), subject to rollout eligibility. The fresh image reports `v1.7.0-image`.
 
 The application-package installer below is for an existing supported Linux installation; it is separate from the full A/B image and signed appliance updater.
 
 ### Write a fresh card
 
-1. Download the image and matching checksum into the same folder. On Linux run `sha256sum -c masjidframe-v1.6.9-pi3-ab.img.zst.sha256` for the stable image above. Stop if verification fails.
-2. Use a spare microSD card of at least 16 GB. Back up its contents. Decompress the image with `zstd -d masjidframe-v1.6.9-pi3-ab.img.zst`.
+1. Download the image and matching checksum into the same folder. On Linux run `sha256sum -c masjidframe-v1.7.0-pi3-ab.img.zst.sha256` for the stable image above. Stop if verification fails.
+2. Use a spare microSD card of at least 16 GB. Back up its contents. Decompress the image with `zstd -d masjidframe-v1.7.0-pi3-ab.img.zst`.
 3. In Raspberry Pi Imager choose a custom image, select the resulting `.img` and check the destination card carefully. Skip OS customisation. Write and verify the card.
 4. Insert it with the Pi powered off. Connect the display and audio hardware, power on and complete [first-run setup](USER_GUIDE.md#set-up-your-masjidframe).
 

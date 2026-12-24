@@ -45,6 +45,7 @@ type updateController interface {
 }
 
 type Server struct {
+	posters                     posterCache
 	httpServer                  *http.Server
 	logger                      *slog.Logger
 	playback                    *playback.Manager
@@ -167,6 +168,8 @@ func New(config Config, dependencies Dependencies) *Server {
 		mux.HandleFunc("/api/setup/board", server.boardSetup)
 		mux.HandleFunc("/api/masjidboard/status", server.masjidBoardStatus)
 		mux.HandleFunc("/api/masjidboard/boards/refresh", server.masjidBoardBoardsRefresh)
+		mux.HandleFunc("/api/masjidboard/hidden-posters", server.masjidBoardHiddenPosters)
+		mux.HandleFunc("/api/masjidboard/posters/", server.masjidBoardPoster)
 		mux.HandleFunc("/api/masjidboard/display", server.masjidBoardDisplay)
 		mux.HandleFunc("/api/masjidboard/hierarchy", server.masjidBoardHierarchy)
 		mux.HandleFunc("/api/masjidboard/hierarchy/refresh", server.masjidBoardHierarchyRefresh)

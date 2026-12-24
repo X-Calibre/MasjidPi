@@ -21,7 +21,8 @@
     const communityPanel = document.getElementById("detailedCommunityPanel");
     const communityCards = document.getElementById("detailedCommunityCards");
     const communityEmpty = document.getElementById("detailedCommunityEmpty");
-    const communityPageIntervalMs = 15_000;
+    let communityPageIntervalMs = 15_000;
+    let communityTimer;
     let communityItems = [];
     let communityPages = [];
     let communityPageNodes = [];
@@ -194,6 +195,7 @@
     }
 
     function renderCommunityCard(item, span) {
+        if (item.type === "poster") return window.MasjidPosters.create(item, false);
         const card = makeElement("article", `detailed-community-card detailed-community-${item.type} community-span-${span}`);
         if (isRefinedNotice(item)) card.classList.add("detailed-refined-notice");
 		const contentLength = plainText(item.title).length + plainText(item.body).length + orderedFields(item).reduce((total, field) => total + field.value.length, 0);
@@ -222,7 +224,9 @@
         if (item.body) {
             const body = makeElement("p", "detailed-community-body", item.body);
             if (isDailyItem(item)) {
-                body.replaceChildren(makeElement("span", "detailed-daily-text", item.body));
+                const text = makeElement("span", "detailed-daily-text", item.body);
+                if (item.reminder) text.replaceChildren(window.MasjidBoardCommunityUtils.reminderText(item));
+                body.replaceChildren(text);
                 card.classList.add("detailed-daily-card");
             }
             if (isRefinedNotice(item)) {
@@ -316,12 +320,13 @@
         const hasItems = communityItems.length > 0;
         communityCards.classList.toggle("hidden", !hasItems);
         communityEmpty.classList.toggle("hidden", hasItems);
-        if (!hasItems) return;
+        if (!hasItems) { window.MasjidPosters.activate(null); return; }
 
         const pageIndex = communityPage % communityPages.length;
         const page = communityPages[pageIndex];
         communityCards.className = `detailed-community-cards community-layout-${page.layout}`;
         communityCards.replaceChildren(...communityPageNodes[pageIndex]);
+        window.MasjidPosters.activate(communityPageNodes[pageIndex][0], advanceCommunityPage, restartCommunityTimer);
         communityCards.style.gridTemplateRows = page.layout === "daily"
             ? page.entries.map(({item}) => `${Math.max(1, Math.min(2.5, Math.sqrt(plainText(item.body).length / 100)))}fr`).join(" ")
             : "";
@@ -427,6 +432,9 @@
     function renderCommunityContent(boards, dailyContent, indicators, showDuaAfterAdhan) {
         if (!communityPanel) return;
         if (boards.length === 0) {
+            window.MasjidPosters.activate(null);
+            communityPages = [];
+            communitySignature = null;
             communityPanel.classList.add("hidden");
             return;
         }
@@ -571,6 +579,12 @@
 
     function refresh(view) {
             latestCommunityView = view;
+            const seconds = Number(view.slide_duration_seconds);
+            const interval = (seconds >= 5 && seconds <= 60 ? seconds : 15) * 1000;
+            if (!communityTimer || interval !== communityPageIntervalMs) {
+                communityPageIntervalMs = interval;
+                restartCommunityTimer();
+            }
             const boards = Array.isArray(view.boards) ? view.boards.slice(0, 3) : [];
             document.body.dataset.boardCount = String(Math.max(1, boards.length));
             render(boards[0] || null);
@@ -594,9 +608,18 @@
             renderCommunityContent(boards, latestCommunityView.daily_islamic_content, latestCommunityView.economic_indicators, latestCommunityView.show_dua_after_adhan);
         }
     }, 1000);
-    window.setInterval(() => {
-        if (communityPages.length <= 1) return;
-        communityPage = (communityPage + 1) % communityPages.length;
-        renderCommunityPage();
-    }, communityPageIntervalMs);
+    function restartCommunityTimer() {
+        window.clearInterval(communityTimer);
+        communityTimer = window.setInterval(advanceCommunityPage, communityPageIntervalMs);
+    }
+    function advanceCommunityPage() {
+        if (!communityPages.length || window.MasjidPosters.paused()) return;
+        for (let n = 0; n < communityPages.length; n++) {
+            communityPage = (communityPage + 1) % communityPages.length;
+            if (window.MasjidPosters.available(communityPageNodes[communityPage][0])) {
+                renderCommunityPage();
+                return;
+            }
+        }
+    }
 })();

@@ -38,9 +38,9 @@ assert.doesNotMatch(html, /data-touch-tab="display"/);
 assert.doesNotMatch(html, /applianceDisplayPanel|White balance|data-temperature|display-adjustments\.js/);
 assert.doesNotMatch(setup, /display-adjustments\.js/);
 assert.match(html, /masjidboard-touch-controls\.js\?v=20261218-audio-output/);
-assert.match(html, /masjidboard-appliance-720\.css\?v=20261218-dhuhr-large/);
-assert.match(html, /masjidboard-appliance\.js\?v=20261218-dhuhr-spacing/);
-assert.match(html, /masjidboard-appliance\.css\?v=20261218-audio-output/);
+assert.match(html, /masjidboard-appliance-720\.css\?v=171-footer/);
+assert.match(html, /masjidboard-appliance\.js\?v=reminders135/);
+assert.match(html, /masjidboard-appliance\.css\?v=171-footer/);
 
 assert.match(controller, /profile !== "appliance-720"/);
 assert.match(controller, /start\.y <= 120 && dy > 70/);
@@ -118,4 +118,7 @@ for (const theme of ["ivory", "sage", "sky", "rose"]) {
     assert.match(themes, new RegExp(`body\\[data-board-theme="${theme}"\\]`));
 }
 
+
+assert.doesNotMatch(html, /Swipe up for controls|appliance-listen-hint/i);
+assert.match(css, /\.appliance-footer\s*\{[^}]*justify-content:\s*center/);
 console.log("MasjidBoard appliance touch-control tests passed");

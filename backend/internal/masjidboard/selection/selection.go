@@ -50,14 +50,18 @@ func (b Board) ShowDetailedJumuahValue() bool { return enabledByDefault(b.ShowDe
 // significant and is preserved for display/UI purposes. Display profile is a
 // runtime hardware decision and is intentionally not persisted here.
 type State struct {
-	Boards                 []Board `json:"boards"`
-	Theme                  string  `json:"theme,omitempty"`
-	SlideDurationSeconds   int     `json:"slide_duration_seconds,omitempty"`
-	ShowEconomicIndicators bool    `json:"show_economic_indicators,omitempty"`
-	ShowDailyAyah          *bool   `json:"show_daily_ayah,omitempty"`
-	ShowDailyHadith        *bool   `json:"show_daily_hadith,omitempty"`
-	ShowDailySunnah        *bool   `json:"show_daily_sunnah,omitempty"`
-	ShowDuaAfterAdhan      *bool   `json:"show_dua_after_adhan,omitempty"`
+	Boards                 []Board  `json:"boards"`
+	Theme                  string   `json:"theme,omitempty"`
+	SlideDurationSeconds   int      `json:"slide_duration_seconds,omitempty"`
+	ShowEconomicIndicators bool     `json:"show_economic_indicators,omitempty"`
+	ShowDailyAyah          *bool    `json:"show_daily_ayah,omitempty"`
+	ShowDailyHadith        *bool    `json:"show_daily_hadith,omitempty"`
+	ShowDailySunnah        *bool    `json:"show_daily_sunnah,omitempty"`
+	HiddenPosters          []string `json:"hidden_posters,omitempty"`
+	ShowMasjidPosters      *bool    `json:"show_masjid_posters,omitempty"`
+	ShowIslamicReminders   *bool    `json:"show_islamic_reminders,omitempty"`
+	ShowCommunityPosters   *bool    `json:"show_community_posters,omitempty"`
+	ShowDuaAfterAdhan      *bool    `json:"show_dua_after_adhan,omitempty"`
 }
 
 func (s State) Configured() bool { return len(s.Boards) > 0 }
@@ -158,6 +162,7 @@ func FromCatalogueRecord(record catalogue.Record) (Board, error) {
 
 func cloneState(state State) State {
 	copy := state
+	copy.HiddenPosters = append([]string(nil), state.HiddenPosters...)
 	if state.Boards != nil {
 		copy.Boards = append([]Board(nil), state.Boards...)
 		for index := range copy.Boards {
@@ -167,6 +172,9 @@ func cloneState(state State) State {
 	copy.ShowDailyAyah = cloneBool(state.ShowDailyAyah)
 	copy.ShowDailyHadith = cloneBool(state.ShowDailyHadith)
 	copy.ShowDailySunnah = cloneBool(state.ShowDailySunnah)
+	copy.ShowMasjidPosters = cloneBool(state.ShowMasjidPosters)
+	copy.ShowIslamicReminders = cloneBool(state.ShowIslamicReminders)
+	copy.ShowCommunityPosters = cloneBool(state.ShowCommunityPosters)
 	copy.ShowDuaAfterAdhan = cloneBool(state.ShowDuaAfterAdhan)
 	return copy
 }
@@ -177,4 +185,15 @@ func cloneBool(value *bool) *bool {
 	}
 	copy := *value
 	return &copy
+}
+
+func (s State) ShowMasjidPostersValue() bool {
+	return s.ShowMasjidPosters == nil || *s.ShowMasjidPosters
+}
+func (s State) ShowIslamicRemindersValue() bool {
+	return s.ShowIslamicReminders == nil || *s.ShowIslamicReminders
+}
+
+func (s State) ShowCommunityPostersValue() bool {
+	return s.ShowCommunityPosters == nil || *s.ShowCommunityPosters
 }

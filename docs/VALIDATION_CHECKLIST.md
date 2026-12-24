@@ -1,5 +1,9 @@
 # MasjidFrame Validation Checklist
 
+## v1.7.1 release review
+
+Use the [RC2 validation record](RELEASE_CANDIDATE_v1.7.1-rc.2.md) and the [RC1 results](RELEASE_CANDIDATE_v1.7.1-rc.1.md). The 21.32-hour stability run and direct signed v1.6.9 → v1.7.1-rc.2 upgrade passed. Verify the final signed artifacts against the stable commit. Keep preview results separate from signed-image tests.
+
 ## v1.7.0 release review
 
 See the [candidate validation matrix](RELEASE_CANDIDATE_v1.7.0.md). RC6 passed the 24-hour stability and outage recovery checks. Record stable artifact verification separately before publication.

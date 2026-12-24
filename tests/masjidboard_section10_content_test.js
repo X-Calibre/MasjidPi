@@ -82,7 +82,7 @@ assert.match(landscapeJS, /item\.type !== "dua_after_adhan"/, "Landscape must om
 assert.match(applianceJS, /item\.type !== "dua_after_adhan"/, "Appliance must omit Dua source attribution");
 assert.match(displayJS, /window\.MasjidBoardCurrentView = view/, "the base renderer must retain the latest view for late layout modules");
 assert.match(landscapeJS, /if \(window\.MasjidBoardCurrentView\) refresh\(window\.MasjidBoardCurrentView\)/, "Landscape must replay an already-fetched view");
-assert.match(html, /masjidboard-community-utils\.js\?v=20261011-notice-labels/, "special-Dhuhr assets must use a new cache key");
-assert.match(html, /masjidboard-appliance\.js\?v=20261218-dhuhr-spacing/, "the Appliance controller must use the current layout cache key");
+assert.match(html, /masjidboard-community-utils\.js\?v=reminders135/, "special-Dhuhr assets must use a new cache key");
+assert.match(html, /masjidboard-appliance\.js\?v=reminders135/, "the Appliance controller must use the current layout cache key");
 
 console.log("MasjidBoard Section 10 community-content tests passed");

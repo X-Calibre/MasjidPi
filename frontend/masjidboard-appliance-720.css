@@ -74,7 +74,6 @@ body.appliance-720-layout {
 .appliance-720-layout .appliance-dots { gap:10px; }
 .appliance-720-layout .appliance-dots button { width:10px; height:10px; }
 .appliance-720-layout .appliance-dots button.active { width:29px; }
-.appliance-720-layout .appliance-listen-hint { font-size:15px; }
 
 .appliance-720-layout .appliance-community-slide { padding:28px 36px 62px; gap:18px; }
 .appliance-720-layout .appliance-community-card { padding:36px 34px 30px; border-radius:21px; }
@@ -193,10 +192,6 @@ body.appliance-720-layout {
     border-width:2px;
 }
 .appliance-720-layout .appliance-dots button.active { width:32px; }
-.appliance-720-layout .appliance-listen-hint {
-    color:var(--appliance-secondary-text);
-    font-size:17px;
-}
 
 .appliance-720-layout .appliance-economic-date {
     color:var(--appliance-secondary-text);

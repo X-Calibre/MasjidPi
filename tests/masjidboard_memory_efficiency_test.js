@@ -23,7 +23,7 @@ assert.equal(
     "notice cards must be built only when the notice-page cache changes",
 );
 
-assert.match(html, /masjidboard-display\.js\?v=20260905-zawaal-warning/);
-assert.match(html, /masjidboard-detailed\.js\?v=20261011-landscape-4k/);
+assert.match(html, /masjidboard-display\.js\?v=171-hide/);
+assert.match(html, /masjidboard-detailed\.js\?v=reminders135/);
 
 console.log("MasjidBoard memory efficiency tests passed");

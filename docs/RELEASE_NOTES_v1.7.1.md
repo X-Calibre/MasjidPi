@@ -22,10 +22,10 @@ Open **Board → Display** to turn masjid posters, community posters and Islamic
 
 The slide navigation dots are now centred at the bottom of the touchscreen. Tap a dot to go directly to a card, or swipe up from the bottom edge to open the controls.
 
-## Updating from v1.7.0
+## Updating from v1.6.9 or v1.7.0
 
-On a MasjidFrame device with automatic updates, open **System → Check now**. When v1.7.1 is offered, select **Approve update**. Installation can take place overnight when playback is idle. Your favourites and saved choices carry over. There is no need to reset the device.
+MasjidFrame appliances with automatic updates can upgrade directly from either version. On your device, open **System → Check now**. When v1.7.1 is offered, select **Approve update**. Installation can take place overnight when playback is idle. Your favourites and saved choices carry over. There is no need to reset the device.
 
-Leave the power connected during the update. After the last restart, allow at least ten minutes for the device to finish its checks. Open **System** to check the installed version.
+Leave the power connected during the update. Older devices may restart twice. After the last restart, allow at least ten minutes for the device to finish its checks. Open **System** to check the installed version.
 
 [Quick Start Guide](MasjidFrame-Quick-Start.pdf) · [User Manual](MasjidFrame-User-Manual.pdf) · [Illustrated guide](USER_GUIDE.md) · [Changes since v1.7.0](https://github.com/X-Calibre/MasjidPi/pull/136/files)

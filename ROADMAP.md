@@ -10,11 +10,11 @@ MasjidFrame is a lightweight appliance for live masjid audio and prayer-time inf
 
 This release includes improved Dhuhr spacing, the branded setup wizard, clock synchronisation, optional first-run audio and favourites, touchscreen output selection and Reset Settings. The Pi 3 update also handles both generations of boot selector. See the [acceptance record](docs/RELEASE_CANDIDATE_v1.7.0.md) for test coverage and pending checks.
 
-## v1.7.1 release candidate
+## v1.7.1
 
-Both features are in [draft PR #136](https://github.com/X-Calibre/MasjidPi/pull/136). Fresh setup and the signed upgrade from v1.7.0 passed on MasjidFrame-3. See the [RC1 record](docs/RELEASE_CANDIDATE_v1.7.1-rc.1.md) for outstanding checks.
+MasjidFrame-3 passed fresh setup and the upgrade from v1.7.0 on RC1. RC2 passed a direct upgrade from v1.6.9 and 21.32 hours of continuous playback. See the [RC2 record](docs/RELEASE_CANDIDATE_v1.7.1-rc.2.md).
 
-- [#126](https://github.com/X-Calibre/MasjidPi/issues/126) Show masjid and community posters from MasjidBoard Live. Validate image loading, memory use and uninterrupted audio on the device before release.
+- [#126](https://github.com/X-Calibre/MasjidPi/issues/126) Show masjid and community posters from MasjidBoard Live. Hide individual posters and restore them from thumbnail previews.
 
 - [#135](https://github.com/X-Calibre/MasjidPi/issues/135) Show 26 Islamic reminders on relevant dates and at selected times.
 

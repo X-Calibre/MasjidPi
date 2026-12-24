@@ -6,7 +6,7 @@ In Board → Display, masjid and community posters are independently enabled by 
 
 The portrait display keeps the clock, countdown and footer. The TV keeps the timetable alongside square and portrait posters. A wider-than-tall image temporarily occupies the timetable area while the clock and daily strip remain. Images fit without cropping or rotation. Tap for full screen. Pinch or double tap to zoom up to 4× and drag to pan. Rotation pauses until you select Close, press Escape or leave the viewer idle for 60 seconds.
 
-## Individual poster choices (after RC1)
+## Individual poster choices
 
 Hide removes a poster across all selected boards on this device. Board → Display lists hidden posters with small previews, even when their category is off. Restore all clears saved choices including unavailable posters. Restoration respects category switches and source withdrawal. A new upload ID appears normally.
 

@@ -1,8 +1,8 @@
 # MasjidFrame Hardware Guide
 
-## v1.7.1 RC1 on Raspberry Pi 3 Model B
+## v1.7.1 on Raspberry Pi 3 Model B
 
-MasjidFrame-3 passed fresh setup and a signed upgrade from v1.7.0 on slot B to RC1 on slot A. The VC4 driver bound on kernel `6.18.65+rpt-rpi-v8`. The display and audio worked after the upgrade. [RC1 validation](RELEASE_CANDIDATE_v1.7.1-rc.1.md) separates preview results from appliance tests. The 24-hour run is pending review.
+MasjidFrame-3 passed fresh setup and a signed upgrade from v1.7.0 on slot B to RC1 on slot A. The VC4 driver bound on kernel `6.18.65+rpt-rpi-v8`. The display and audio worked after the upgrade. [RC1 validation](RELEASE_CANDIDATE_v1.7.1-rc.1.md) separates preview results from appliance tests. The [RC2 validation record](RELEASE_CANDIDATE_v1.7.1-rc.2.md) covers the direct upgrade from v1.6.9 and 21.32 hours of continuous playback with three visible and nine hidden posters. All 7,680 audio checks reported playing. Peak temperature was 77.9 °C and available memory stayed above 515 MiB.
 
 ## v1.7.0 candidate testing
 

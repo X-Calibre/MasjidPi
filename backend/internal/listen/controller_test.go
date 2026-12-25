@@ -317,3 +317,27 @@ func TestControllerRejectsWrongSourceKinds(t *testing.T) {
 		t.Fatal("expected masjid rejection")
 	}
 }
+
+func TestRadioScheduleUsesDeviceClock(t *testing.T) {
+	local := time.Date(2026, 12, 24, 8, 0, 0, 0, time.FixedZone("SAST", 7200))
+	controller := NewWithRadioClock(nil, &fakeOutput{}, func(time.Time) time.Time { return local })
+	if err := controller.SelectRadio(&stream.Stream{ID: "radio-a", Kind: stream.KindRadio}); err != nil {
+		t.Fatal(err)
+	}
+	if err := controller.SetRadioSchedule(true, "08:00", "09:00"); err != nil {
+		t.Fatal(err)
+	}
+	controller.Listen()
+	controller.step()
+	if status := controller.Status(); !status.RadioScheduleAllowsNow || status.ActiveSource != ActiveRadio {
+		t.Fatalf("expected playback at local start: %+v", status)
+	}
+	if err := controller.SetRadioMode(RadioModePlayNow); err != nil {
+		t.Fatal(err)
+	}
+	local = local.Add(time.Hour)
+	controller.step()
+	if status := controller.Status(); status.RadioScheduleAllowsNow || status.ActiveSource != ActiveNone {
+		t.Fatalf("expected silence at local stop: %+v", status)
+	}
+}

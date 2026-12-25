@@ -180,7 +180,7 @@ func Run() error {
 	log.Info("LiveMasjid live-status monitor started")
 
 	playbackManager.Start(ctx)
-	listenController := listen.New(liveStatus, playback.NewListenOutput(playbackManager))
+	listenController := listen.NewWithRadioClock(liveStatus, playback.NewListenOutput(playbackManager), timezoneController.LocalTime)
 	preferences := storage.NewPreferences(paths.PreferencesState)
 	prefs, err := preferences.Load()
 	if err != nil {

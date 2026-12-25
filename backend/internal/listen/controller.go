@@ -83,6 +83,7 @@ type Controller struct {
 	playNowScheduleState bool
 	radioResumeDelay     time.Duration
 	radioResumeAt        time.Time
+	radioClock           func(time.Time) time.Time
 	radioScheduleEnabled bool
 	radioScheduleStart   string
 	radioScheduleStop    string
@@ -94,7 +95,12 @@ type Controller struct {
 }
 
 func New(availability Availability, output Output) *Controller {
+	return NewWithRadioClock(availability, output, time.Time.Local)
+}
+
+func NewWithRadioClock(availability Availability, output Output, localTime func(time.Time) time.Time) *Controller {
 	return &Controller{
+		radioClock:       localTime,
 		availability:     availability,
 		output:           output,
 		masjidEnabled:    true,
@@ -184,7 +190,7 @@ func (c *Controller) SetRadioMode(mode RadioMode) error {
 			c.mu.Unlock()
 			return errors.New("no radio station is selected")
 		}
-		c.playNowScheduleState = !c.radioScheduleEnabled || radioWindowAllows(time.Now(), c.radioScheduleStart, c.radioScheduleStop)
+		c.playNowScheduleState = !c.radioScheduleEnabled || radioWindowAllows(c.radioClock(time.Now()), c.radioScheduleStart, c.radioScheduleStop)
 	}
 	c.radioMode = mode
 	c.radioResumeAt = time.Time{}
@@ -273,7 +279,7 @@ func (c *Controller) Stop() {
 func (c *Controller) Status() Status {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	allowsNow := !c.radioScheduleEnabled || radioWindowAllows(time.Now(), c.radioScheduleStart, c.radioScheduleStop)
+	allowsNow := !c.radioScheduleEnabled || radioWindowAllows(c.radioClock(time.Now()), c.radioScheduleStart, c.radioScheduleStop)
 	status := Status{
 		Listening:               c.listening,
 		MasjidEnabled:           c.masjidEnabled,
@@ -386,7 +392,7 @@ func (c *Controller) step() {
 		return
 	}
 
-	allowedNow := !scheduleEnabled || radioWindowAllows(time.Now(), scheduleStart, scheduleStop)
+	allowedNow := !scheduleEnabled || radioWindowAllows(c.radioClock(time.Now()), scheduleStart, scheduleStop)
 	if mode == RadioModePlayNow && scheduleEnabled && allowedNow != playNowScheduleState {
 		c.mu.Lock()
 		c.radioMode = RadioModeSchedule

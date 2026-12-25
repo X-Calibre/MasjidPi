@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 )
 
 type fakeRunner struct {
@@ -160,5 +161,24 @@ func TestRestoreMissingStateIsNoOp(t *testing.T) {
 	}
 	if restored {
 		t.Fatal("Restore() = true for missing state")
+	}
+}
+
+func TestLocalTimeTracksSetupAndRestore(t *testing.T) {
+	controller := testController(t, &fakeRunner{})
+	ctx := context.Background()
+	instant := time.Date(2026, 12, 24, 22, 30, 0, 0, time.UTC)
+	if err := controller.Set(ctx, "Africa/Johannesburg"); err != nil {
+		t.Fatal(err)
+	}
+	if got := controller.LocalTime(instant).Format("02 15:04"); got != "25 00:30" {
+		t.Fatalf("local time after setup = %s", got)
+	}
+	restored := newController(controller.statePath, controller.zoneTable, &fakeRunner{})
+	if _, err := restored.Restore(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if got := restored.LocalTime(instant).Format("02 15:04"); got != "25 00:30" {
+		t.Fatalf("local time after restore = %s", got)
 	}
 }

@@ -33,6 +33,7 @@ type PreferencesState struct {
 	RadioVolume             int    `json:"radio_volume"`
 	SourceVolumesSet        bool   `json:"source_volumes_set,omitempty"`
 	RadioResumeDelayMinutes int    `json:"radio_resume_delay_minutes,omitempty"`
+	AdhaanEnabled           bool   `json:"adhaan_enabled,omitempty"`
 	RadioScheduleEnabled    bool   `json:"radio_schedule_enabled,omitempty"`
 	RadioScheduleStart      string `json:"radio_schedule_start,omitempty"`
 	RadioScheduleStop       string `json:"radio_schedule_stop,omitempty"`
@@ -97,6 +98,7 @@ func preferencesEqual(a, b PreferencesState) bool {
 		a.RadioVolume == b.RadioVolume &&
 		a.SourceVolumesSet == b.SourceVolumesSet &&
 		a.RadioResumeDelayMinutes == b.RadioResumeDelayMinutes &&
+		a.AdhaanEnabled == b.AdhaanEnabled &&
 		a.RadioScheduleEnabled == b.RadioScheduleEnabled &&
 		a.RadioScheduleStart == b.RadioScheduleStart &&
 		a.RadioScheduleStop == b.RadioScheduleStop &&

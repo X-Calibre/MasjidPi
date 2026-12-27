@@ -291,6 +291,11 @@
             statusBadge.className = "appliance-listen-badge stopped";
             nowPlaying.textContent = "Listening is stopped";
             detail.textContent = "Choose a source and start playback.";
+        } else if (status.active_source === "adhaan") {
+            statusBadge.textContent = "Adhaan";
+            statusBadge.className = "appliance-listen-badge";
+            nowPlaying.textContent = "Recorded Adhaan";
+            detail.textContent = "Live Masjid audio takes priority.";
         } else if (status.active_source === "masjid") {
             statusBadge.textContent = "Masjid";
             statusBadge.className = "appliance-listen-badge";

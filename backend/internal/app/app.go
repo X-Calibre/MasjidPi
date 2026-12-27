@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
 	"time"
 
@@ -237,7 +238,6 @@ func Run() error {
 		listenController.Listen()
 		log.Info("Restoring Listen active state")
 	}
-	listenController.Start(ctx)
 
 	go monitorAudioDevice(ctx, playbackManager, mpv, audioDeviceState, log)
 
@@ -257,6 +257,12 @@ func Run() error {
 	}
 	if installed.Board {
 		masjidBoardService, masjidBoardMaintenance := startMasjidBoard(ctx, paths, log)
+		if masjidBoardService != nil {
+			path := filepath.Join(paths.AppRoot, "adhaan.mp3")
+			if info, err := os.Stat(path); err == nil && info.Mode().IsRegular() && info.Size() > 0 {
+				listenController.ConfigureAdhaan(path, masjidBoardService.AdhaanDue, prefs.AdhaanEnabled)
+			}
+		}
 		dependencies.MasjidBoardService = masjidBoardService
 		dependencies.MasjidBoardMaintenance = masjidBoardMaintenance
 		applianceUpdateController.SetSafetyProviders(
@@ -266,6 +272,7 @@ func Run() error {
 	} else {
 		applianceUpdateController.SetSafetyProviders(playbackManager, nil)
 	}
+	listenController.Start(ctx)
 	go monitorUpdateChecks(ctx, applianceUpdateController, log)
 	server := newAPIServer(cfg, paths, installed, dependencies)
 

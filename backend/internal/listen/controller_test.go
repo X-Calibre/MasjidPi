@@ -341,3 +341,49 @@ func TestRadioScheduleUsesDeviceClock(t *testing.T) {
 		t.Fatalf("expected silence at local stop: %+v", status)
 	}
 }
+
+type adhaanOutput struct {
+	fakeOutput
+	playing bool
+}
+
+func (o *adhaanOutput) AdhaanPlaying() bool { return o.playing }
+
+func TestAdhaanInterruptsRadioOnceAndYieldsToMasjid(t *testing.T) {
+	availability := &fakeAvailability{available: map[string]bool{"masjid": false}}
+	output := &adhaanOutput{playing: true}
+	c := New(availability, output)
+	due := time.Now()
+	c.ConfigureAdhaan("adhaan.mp3", func(time.Time) time.Time { return due }, false)
+	_ = c.SelectMasjid(&stream.Stream{ID: "masjid", Kind: stream.KindMasjid})
+	_ = c.SelectRadio(&stream.Stream{ID: "radio", Kind: stream.KindRadio})
+	c.Listen()
+	c.step()
+	if c.Status().ActiveSource != ActiveRadio {
+		t.Fatal("expected radio by default")
+	}
+	c.SetAdhaanEnabled(true)
+	c.step()
+	c.step()
+	if c.Status().ActiveSource != ActiveAdhaan || len(output.activations) != 2 {
+		t.Fatal("expected one Adhaan")
+	}
+	output.playing = false
+	c.step()
+	if c.Status().ActiveSource != ActiveRadio {
+		t.Fatal("expected radio to resume")
+	}
+	due = due.Add(time.Hour)
+	output.playing = true
+	c.step()
+	availability.available["masjid"] = true
+	c.step()
+	if c.Status().ActiveSource != ActiveMasjid {
+		t.Fatal("expected live priority")
+	}
+	availability.available["masjid"] = false
+	c.step()
+	if c.Status().ActiveSource == ActiveAdhaan {
+		t.Fatal("interrupted recording replayed")
+	}
+}

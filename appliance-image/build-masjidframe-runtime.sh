@@ -80,6 +80,8 @@ install -m 0644 \
     "$project_root/backend/data/catalogue.json" \
     "$staging_dir/catalogue.json"
 
+install -m 0644 "$project_root/adhaan.mp3" "$staging_dir/adhaan.mp3"
+
 printf '%s\n' "$runtime_version" > "$staging_dir/VERSION"
 
 jq -n \

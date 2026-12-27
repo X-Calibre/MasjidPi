@@ -4,10 +4,14 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"path/filepath"
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/X-Calibre/MasjidFrame/backend/internal/listen"
 	"github.com/X-Calibre/MasjidFrame/backend/internal/playback"
+	"github.com/X-Calibre/MasjidFrame/backend/internal/storage"
 )
 
 func TestListenStatusIncludesActiveAudioDevice(t *testing.T) {
@@ -36,5 +40,29 @@ func TestListenStatusIncludesActiveAudioDevice(t *testing.T) {
 	}
 	if status.AudioDevice != audioDevice {
 		t.Fatalf("audio device = %q, want %q", status.AudioDevice, audioDevice)
+	}
+}
+
+func TestAdhaanPreference(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "preferences.json")
+	server := &Server{listen: listen.New(nil, nil), preferences: storage.NewPreferences(path)}
+	save := func(body string) int {
+		response := httptest.NewRecorder()
+		server.listenAdhaan(response, httptest.NewRequest(http.MethodPut, "/api/listen/adhaan", strings.NewReader(body)))
+		return response.Code
+	}
+	if save(`{"enabled":true}`) != http.StatusServiceUnavailable {
+		t.Fatal("missing recording should prevent enabling")
+	}
+	server.listen.ConfigureAdhaan("adhaan.mp3", func(time.Time) time.Time { return time.Time{} }, false)
+	if save(`{}`) != http.StatusBadRequest || save(`{"enabled":true}`) != http.StatusOK {
+		t.Fatal("invalid Adhaan preference response")
+	}
+	prefs, err := storage.NewPreferences(path).Load()
+	if err != nil || !prefs.AdhaanEnabled || !server.listen.Status().AdhaanEnabled {
+		t.Fatal("Adhaan setting did not persist")
+	}
+	if save(`{"enabled":false}`) != http.StatusOK || server.listen.Status().AdhaanEnabled {
+		t.Fatal("could not disable Adhaan")
 	}
 }

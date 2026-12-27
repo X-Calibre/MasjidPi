@@ -56,3 +56,8 @@ func (o *ListenOutput) Stop() error {
 	o.manager.Stop()
 	return nil
 }
+
+func (o *ListenOutput) AdhaanPlaying() bool {
+	status := o.manager.Status()
+	return status.Listening && status.StreamID == "adhaan"
+}

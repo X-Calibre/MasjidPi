@@ -317,3 +317,73 @@ func TestControllerRejectsWrongSourceKinds(t *testing.T) {
 		t.Fatal("expected masjid rejection")
 	}
 }
+
+func TestRadioScheduleUsesDeviceClock(t *testing.T) {
+	local := time.Date(2026, 12, 24, 8, 0, 0, 0, time.FixedZone("SAST", 7200))
+	controller := NewWithRadioClock(nil, &fakeOutput{}, func(time.Time) time.Time { return local })
+	if err := controller.SelectRadio(&stream.Stream{ID: "radio-a", Kind: stream.KindRadio}); err != nil {
+		t.Fatal(err)
+	}
+	if err := controller.SetRadioSchedule(true, "08:00", "09:00"); err != nil {
+		t.Fatal(err)
+	}
+	controller.Listen()
+	controller.step()
+	if status := controller.Status(); !status.RadioScheduleAllowsNow || status.ActiveSource != ActiveRadio {
+		t.Fatalf("expected playback at local start: %+v", status)
+	}
+	if err := controller.SetRadioMode(RadioModePlayNow); err != nil {
+		t.Fatal(err)
+	}
+	local = local.Add(time.Hour)
+	controller.step()
+	if status := controller.Status(); status.RadioScheduleAllowsNow || status.ActiveSource != ActiveNone {
+		t.Fatalf("expected silence at local stop: %+v", status)
+	}
+}
+
+type adhaanOutput struct {
+	fakeOutput
+	playing bool
+}
+
+func (o *adhaanOutput) AdhaanPlaying() bool { return o.playing }
+
+func TestAdhaanInterruptsRadioOnceAndYieldsToMasjid(t *testing.T) {
+	availability := &fakeAvailability{available: map[string]bool{"masjid": false}}
+	output := &adhaanOutput{playing: true}
+	c := New(availability, output)
+	due := time.Now()
+	c.ConfigureAdhaan("adhaan.mp3", func(time.Time) time.Time { return due }, false)
+	_ = c.SelectMasjid(&stream.Stream{ID: "masjid", Kind: stream.KindMasjid})
+	_ = c.SelectRadio(&stream.Stream{ID: "radio", Kind: stream.KindRadio})
+	c.Listen()
+	c.step()
+	if c.Status().ActiveSource != ActiveRadio {
+		t.Fatal("expected radio by default")
+	}
+	c.SetAdhaanEnabled(true)
+	c.step()
+	c.step()
+	if c.Status().ActiveSource != ActiveAdhaan || len(output.activations) != 2 {
+		t.Fatal("expected one Adhaan")
+	}
+	output.playing = false
+	c.step()
+	if c.Status().ActiveSource != ActiveRadio {
+		t.Fatal("expected radio to resume")
+	}
+	due = due.Add(time.Hour)
+	output.playing = true
+	c.step()
+	availability.available["masjid"] = true
+	c.step()
+	if c.Status().ActiveSource != ActiveMasjid {
+		t.Fatal("expected live priority")
+	}
+	availability.available["masjid"] = false
+	c.step()
+	if c.Status().ActiveSource == ActiveAdhaan {
+		t.Fatal("interrupted recording replayed")
+	}
+}

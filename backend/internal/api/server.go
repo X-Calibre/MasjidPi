@@ -152,6 +152,7 @@ func New(config Config, dependencies Dependencies) *Server {
 		mux.HandleFunc("/api/listen/volume", server.listenVolume)
 		mux.HandleFunc("/api/listen/radio-delay", server.listenRadioDelay)
 		mux.HandleFunc("/api/listen/radio-schedule", server.listenRadioSchedule)
+		mux.HandleFunc("/api/listen/adhaan", server.listenAdhaan)
 		mux.HandleFunc("/api/listen/radio-mode", server.listenRadioMode)
 		mux.HandleFunc("/api/listen/start", server.listenStart)
 		mux.HandleFunc("/api/listen/stop", server.listenStop)

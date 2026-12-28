@@ -58,6 +58,16 @@ install_runtime() {
 
     mkdir -p "$target_dir/bin"
 
+    local recording
+    if $SOURCE_MODE; then
+        recording="$PROJECT_ROOT/adhaan.mp3"
+    else
+        recording="$RELEASE_DIR/adhaan.mp3"
+    fi
+    if [[ -f "$recording" ]]; then
+        install -m 0644 "$recording" "$target_dir/adhaan.mp3"
+    fi
+
     if [[ -n "${RUNTIME_TARGET:-}" ]]; then
         # During an update, configuration and persistent runtime data remain
         # outside the replaceable application runtime.

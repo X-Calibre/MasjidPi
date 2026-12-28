@@ -1,6 +1,6 @@
 # Islamic reminders
 
-All 26 cards passed visual review in both themes on MasjidFrame-3 using a temporary preview. This checked readability and mark positioning. Calendar eligibility and Dua priority passed local simulations. Physical interruption and recovery still need observation. See the [RC1 validation record](../RELEASE_CANDIDATE_v1.7.1-rc.1.md).
+All 26 reminders, the Dua after Adhaan and the three daily cards passed visual review in light and dark themes on MasjidFrame-3. The temporary preview covered readability, Arabic diacritics, line breaks and centred body text. Calendar eligibility and Dua priority passed local simulations. Physical interruption and recovery still need observation. See the [RC1 validation record](../RELEASE_CANDIDATE_v1.7.1-rc.1.md).
 
 Under **Board → Display**, turn **Show Islamic reminders** on or off. The switch defaults to on and works independently of uploaded posters, daily readings and the Dua after Adhan. The first selected Masjid supplies the calendar for all reminder cards. If its Islamic date or sunset is missing, the device skips these cards.
 
@@ -8,7 +8,7 @@ Under **Board → Display**, turn **Show Islamic reminders** on or off. The swit
 
 The [bundled collection](../../backend/internal/masjidboard/display/reminder_content.go) contains 26 cards from 25 distinct [MasjidBoard Live](https://premium.masjidboardlive.com/v2/?mid=fawkner-masjid) English posters. To locate a source, append the key and `.jpg` to `https://premium.masjidboardlive.com/v2/images/posters/en/`. Both checklist pages use `jumuahSunnah`. Hajj 6 and 10 duplicate Hajj 3. The numbered Jumuah Durood and Sha’baan images were unavailable when checked.
 
-The cards retain the supplied references and attribute MasjidBoard Live. Longer narrations are summaries. The application uses local text and does not fetch reminder images. It needs a current system clock and board calendar. Changes appear at the next board display refresh.
+The cards retain the supplied references and attribute MasjidBoard Live. The 12 Hadith cards, the Dhikr in Dhul Hijjah card and the Eid greeting use the English wording from the posters. The cards use (SAW), (RA) and (SWT) for the honorifics shown on the source posters. The Ashura card separates the narration from the poster’s fasting advice. The application uses local text and does not fetch reminder images. It needs a current system clock and board calendar. Changes appear at the next board display refresh.
 
 ## Schedule
 
@@ -23,6 +23,6 @@ The existing Dua after Adhaan takes priority over the rotation. The independent 
 
 ## Arabic rendering
 
-The 11 cards with Arabic passages use scalable Naskh word outlines to preserve diacritic placement on the touchscreen. Each passage retains its original Arabic as an accessible label. Unknown words trigger a plain-text fallback for the entire passage. English reminders use (SAW) for the blessing.
+The 11 reminders with Arabic passages and the Dua after Adhaan use scalable Naskh word outlines to preserve diacritic placement on the touchscreen. Each passage retains its original Arabic as an accessible label. Unknown words trigger a plain-text fallback for the entire passage. English reminders use (SAW) for the blessing.
 
-After editing Arabic in `reminder_content.go`, run `python3 scripts/reminder-outlines.py` with fontTools and libharfbuzz.so.0 installed. Commit the regenerated `frontend/masjidboard-reminder-outlines.js` alongside the wording changes.
+After editing Arabic in `reminder_content.go` or the Dua in `masjidboard-community-utils.js`, run `python3 scripts/reminder-outlines.py` with fontTools and libharfbuzz.so.0 installed. Commit the regenerated `frontend/masjidboard-reminder-outlines.js` alongside the wording changes.

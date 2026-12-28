@@ -67,6 +67,7 @@ jobs:
             # next to the executable. Keep the complete frontend in every
             # release package so all selected component UIs are available.
             cp -R frontend "$package_dir/frontend"
+            cp adhaan.mp3 "$package_dir/adhaan.mp3"
 
             # Include the complete installer and service definitions so a
             # downloaded release can install Listen, Board, or both without a
@@ -91,6 +92,7 @@ jobs:
             test -x "$binary"
             require_file "$package_dir/default.yaml"
             require_file "$package_dir/catalogue.json"
+            require_file "$package_dir/adhaan.mp3"
             require_file "$package_dir/VERSION"
             require_file "$package_dir/frontend/index.html"
             require_file "$package_dir/frontend/updates.html"

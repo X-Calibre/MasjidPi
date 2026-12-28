@@ -11,6 +11,7 @@ for required_file in \
     frontend/masjidboard.html \
     default.yaml \
     catalogue.json \
+    adhaan.mp3 \
     VERSION \
     scripts/masjidboard-display.sh \
     scripts/masjidboard-warmup.sh \
@@ -38,6 +39,10 @@ install -d -o root -g root -m 0755 \
 install -o root -g root -m 0755 \
     "$runtime_source/bin/masjidframe" \
     "$filesystem/opt/masjidframe/bin/masjidframe"
+
+install -o root -g root -m 0644 \
+    "$runtime_source/adhaan.mp3" \
+    "$filesystem/opt/masjidframe/adhaan.mp3"
 
 cp -a \
     "$runtime_source/frontend/." \

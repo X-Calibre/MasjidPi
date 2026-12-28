@@ -285,7 +285,11 @@
                         value.lang = "ar";
                     }
                     if (item.type === "dua_after_adhan" && ["Arabic", "Translation"].includes(field.label)) {
-                        value.replaceChildren(makeElement("span", "detailed-dua-text", field.value));
+                        const text = makeElement("span", "detailed-dua-text", field.value);
+                        if (field.label === "Arabic") {
+                            window.MasjidBoardCommunityUtils.renderArabicOutlines(text, field.value);
+                        }
+                        value.replaceChildren(text);
                     }
                 }
                 row.append(value);

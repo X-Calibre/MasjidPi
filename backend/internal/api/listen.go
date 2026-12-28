@@ -263,6 +263,36 @@ func (s *Server) listenRadioDelay(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, s.listen.Status())
 }
 
+func (s *Server) listenAdhaan(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPut {
+		writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+		return
+	}
+	if s.listen == nil || s.preferences == nil {
+		writeError(w, http.StatusServiceUnavailable, "Listen is unavailable")
+		return
+	}
+	var req struct {
+		Enabled *bool `json:"enabled"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.Enabled == nil {
+		writeError(w, http.StatusBadRequest, "enabled must be true or false")
+		return
+	}
+	if *req.Enabled && !s.listen.Status().AdhaanAvailable {
+		writeError(w, http.StatusServiceUnavailable, "Adhaan recording or MasjidBoard is unavailable")
+		return
+	}
+	if _, err := s.preferences.Update(func(prefs *storage.PreferencesState) {
+		prefs.AdhaanEnabled = *req.Enabled
+	}); err != nil {
+		writeError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	s.listen.SetAdhaanEnabled(*req.Enabled)
+	writeJSON(w, http.StatusOK, s.listen.Status())
+}
+
 func (s *Server) listenRadioSchedule(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPut {
 		writeError(w, http.StatusMethodNotAllowed, "method not allowed")

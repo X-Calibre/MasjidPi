@@ -218,7 +218,7 @@ func (m *Manager) Play(selected stream.Stream) {
 	persistence := m.persistence
 	m.updateStatusLocked(nil)
 	m.mu.Unlock()
-	if persistence != nil {
+	if persistence != nil && selected.Kind != stream.KindAdhaan {
 		if err := persistence.Save(selected.ID); err != nil {
 			m.logPersistenceError("saving last playback stream", err)
 		}
@@ -462,7 +462,7 @@ func (m *Manager) nextStepDelay(state *runtimeState) (time.Duration, bool) {
 	now := time.Now()
 	deadline := state.nextAttempt
 	selected, listening, availability := m.snapshot()
-	if listening && selected != nil && availability != nil && !state.active {
+	if listening && selected != nil && selected.Kind != stream.KindAdhaan && availability != nil && !state.active {
 		if available, known, updatedAt := availability.Status(selected.ID); available && known && !updatedAt.IsZero() {
 			startupDeadline := updatedAt.Add(m.mountStartupDelay)
 			// A status tick can consume an expired startup timer before step runs.
@@ -492,7 +492,7 @@ func (m *Manager) step(ctx context.Context, state *runtimeState) {
 		m.setState(StateIdle, "", nil)
 		return
 	}
-	if availability != nil {
+	if availability != nil && selected.Kind != stream.KindAdhaan {
 		available, known, updatedAt := availability.Status(selected.ID)
 		if !known || !available {
 			m.stopActive(state)
@@ -531,6 +531,10 @@ func (m *Manager) step(ctx context.Context, state *runtimeState) {
 	m.setCurrentEndpoint(candidateURL)
 	m.setState(StateConnecting, "", nil)
 	if err := m.player.Play(candidateURL); err != nil {
+		if selected.Kind == stream.KindAdhaan {
+			m.finishAdhaan(state, selected)
+			return
+		}
 		if m.tryNextCandidate(state) {
 			m.setState(StateConnecting, "", nil)
 			m.logEndpointFailure(selected, candidateURL, err)
@@ -552,18 +556,22 @@ func (m *Manager) checkPlayerStatus(state *runtimeState) {
 	if !state.active {
 		return
 	}
+	selected, listening, availability := m.snapshot()
+	if !listening || selected == nil || selected.ID != state.selectedID {
+		return
+	}
 	status, err := m.player.Status()
 	if err != nil {
+		if selected.Kind == stream.KindAdhaan {
+			m.finishAdhaan(state, selected)
+			return
+		}
 		delay := m.scheduleRetry(state)
 		m.setState(StateRetrying, err.Error(), nil)
 		m.logRetryFromStatus("player status failed", err, delay)
 		return
 	}
-	selected, listening, availability := m.snapshot()
-	if !listening || selected == nil {
-		return
-	}
-	if availability != nil {
+	if availability != nil && selected.Kind != stream.KindAdhaan {
 		available, known, _ := availability.Status(selected.ID)
 		if !known || !available {
 			m.stopActive(state)
@@ -577,6 +585,10 @@ func (m *Manager) checkPlayerStatus(state *runtimeState) {
 		m.mu.Unlock()
 		if deviceChanged {
 			if err := m.applyAudioDeviceVolume(status); err != nil {
+				if selected.Kind == stream.KindAdhaan {
+					m.finishAdhaan(state, selected)
+					return
+				}
 				delay := m.scheduleRetry(state)
 				m.setState(StateRetrying, err.Error(), status)
 				m.logRetryFromStatus("restoring volume for audio device", err, delay)
@@ -587,6 +599,10 @@ func (m *Manager) checkPlayerStatus(state *runtimeState) {
 	if status.State == "stopped" {
 		if !state.attemptStarted.IsZero() && time.Since(state.attemptStarted) < m.startupGracePeriod {
 			m.setState(StateConnecting, "Connecting to stream...", status)
+			return
+		}
+		if selected.Kind == stream.KindAdhaan {
+			m.finishAdhaan(state, selected)
 			return
 		}
 		failedURL := state.activeURL
@@ -614,6 +630,21 @@ func (m *Manager) checkPlayerStatus(state *runtimeState) {
 		return
 	}
 	m.setState(StatePlaying, "", status)
+}
+
+// A local recording ends once. Only clear the selection if a live stream
+// has not already replaced it while MPV was reporting completion.
+func (m *Manager) finishAdhaan(state *runtimeState, selected *stream.Stream) {
+	m.stopActive(state)
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.selected == selected {
+		m.listening = false
+		m.currentURL = ""
+		m.state = StateIdle
+		m.lastError = ""
+		m.updateStatusLocked(nil)
+	}
 }
 
 func (m *Manager) restoreVolume(playerVolume *int) error {

@@ -443,3 +443,17 @@ func waitFor(t *testing.T, timeout time.Duration, ok func() bool) {
 
 	t.Fatal("condition was not met before timeout")
 }
+
+func TestAdhaanEndsWithoutRetry(t *testing.T) {
+	mpv := &fakePlayer{statuses: []*player.Status{{State: "playing"}, {State: "stopped"}}}
+	manager := New(mpv, Config{})
+	manager.Play(stream.Stream{ID: "adhaan", Kind: stream.KindAdhaan, URL: "adhaan.mp3"})
+	state := &runtimeState{}
+	manager.step(context.Background(), state)
+	manager.checkPlayerStatus(state)
+	manager.checkPlayerStatus(state)
+	manager.step(context.Background(), state)
+	if manager.Status().Listening || mpv.playCount() != 1 || !state.nextAttempt.IsZero() {
+		t.Fatal("recording should finish without retrying")
+	}
+}

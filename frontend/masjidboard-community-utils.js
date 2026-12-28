@@ -291,34 +291,58 @@
             groups.push([{
                 type: reminder.kind === "Sunnah" ? "daily_sunnah" : "daily_hadith",
                 typeLabel: reminder.kind, title: reminder.title, body: reminder.body,
-                reminder: true, arabic: reminder.arabic,
+                reminder: true, arabic: reminder.arabic, arabicAfter: reminder.arabic_after,
                 fields: {reference: reminder.reference || ""}, source: "MasjidBoard Live",
             }]);
         }
         return groups;
     }
 
+    function renderArabicOutlines(element, passage) {
+        const outlines = window.MasjidReminderOutlines;
+        const words = passage.trim().split(/\s+/);
+        if (!outlines || !words.every(word => Object.prototype.hasOwnProperty.call(outlines, word))) {
+            element.textContent = passage;
+            return;
+        }
+        element.setAttribute("role", "img");
+        element.setAttribute("aria-label", passage.replace(/\n/g, " "));
+        // Only bundled SVGs can enter the markup. Preserve the authored line breaks.
+        element.innerHTML = passage.split("\n").map(line =>
+            line.trim().split(/\s+/).map(word => outlines[word]).join(" ")
+        ).join("<br>");
+    }
+
+    function appendReminderBody(text, body) {
+        const parts = body.split(/(\[[^\]\n]+\]|\(approximate wording\)|\n\nIf one wishes to fast,.*)/);
+        for (const part of parts) {
+            if (part.startsWith("\n\nIf one wishes to fast,")) {
+                const advice = document.createElement("em");
+                advice.textContent = part;
+                text.append(advice);
+            } else if (part.startsWith("[") || part === "(approximate wording)") {
+                const reference = document.createElement("small");
+                reference.textContent = part;
+                text.append(reference);
+            } else {
+                text.append(part);
+            }
+        }
+    }
+
     function reminderText(item) {
         const text = document.createElement("span");
         text.className = "reminder-text";
         text.dir = "ltr";
+        if (item.arabicAfter) appendReminderBody(text, item.body);
         if (item.arabic) {
             const arabic = document.createElement("span");
             arabic.lang = "ar";
             arabic.dir = "rtl";
-            // Only insert trusted, bundled outlines. Preserve text for new or unknown phrases.
-            const outlines = window.MasjidReminderOutlines;
-            const words = item.arabic.trim().split(/\s+/);
-            if (outlines && words.every(word => Object.prototype.hasOwnProperty.call(outlines, word))) {
-                arabic.setAttribute("role", "img");
-                arabic.setAttribute("aria-label", item.arabic);
-                arabic.innerHTML = words.map(word => outlines[word]).join(" ");
-            } else {
-                arabic.textContent = item.arabic;
-            }
+            renderArabicOutlines(arabic, item.arabic);
             text.append(arabic);
         }
-        text.append(item.body);
+        if (!item.arabicAfter) appendReminderBody(text, item.body);
         return text;
     }
 
@@ -616,6 +640,7 @@
 
     window.MasjidBoardCommunityUtils = {
         reminderText,
+        renderArabicOutlines,
         collectCommunityItems,
 		dailyIslamicItems,
         detailedJumuahItems,

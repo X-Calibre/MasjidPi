@@ -33,6 +33,7 @@ type ActiveSource string
 type RadioMode string
 
 const (
+	ActiveAdhaan ActiveSource = "adhaan"
 	ActiveNone   ActiveSource = "none"
 	ActiveMasjid ActiveSource = "masjid"
 	ActiveRadio  ActiveSource = "radio"
@@ -60,6 +61,8 @@ type Status struct {
 	RadioResumeDelayMinutes int          `json:"radio_resume_delay_minutes"`
 	RadioResumePending      bool         `json:"radio_resume_pending"`
 	RadioResumeAt           string       `json:"radio_resume_at,omitempty"`
+	AdhaanEnabled           bool         `json:"adhaan_enabled"`
+	AdhaanAvailable         bool         `json:"adhaan_available"`
 	RadioScheduleEnabled    bool         `json:"radio_schedule_enabled"`
 	RadioScheduleStart      string       `json:"radio_schedule_start,omitempty"`
 	RadioScheduleStop       string       `json:"radio_schedule_stop,omitempty"`
@@ -83,6 +86,8 @@ type Controller struct {
 	playNowScheduleState bool
 	radioResumeDelay     time.Duration
 	radioResumeAt        time.Time
+	adhaan               adhaanSchedule
+	radioClock           func(time.Time) time.Time
 	radioScheduleEnabled bool
 	radioScheduleStart   string
 	radioScheduleStop    string
@@ -94,7 +99,12 @@ type Controller struct {
 }
 
 func New(availability Availability, output Output) *Controller {
+	return NewWithRadioClock(availability, output, time.Time.Local)
+}
+
+func NewWithRadioClock(availability Availability, output Output, localTime func(time.Time) time.Time) *Controller {
 	return &Controller{
+		radioClock:       localTime,
 		availability:     availability,
 		output:           output,
 		masjidEnabled:    true,
@@ -184,7 +194,7 @@ func (c *Controller) SetRadioMode(mode RadioMode) error {
 			c.mu.Unlock()
 			return errors.New("no radio station is selected")
 		}
-		c.playNowScheduleState = !c.radioScheduleEnabled || radioWindowAllows(time.Now(), c.radioScheduleStart, c.radioScheduleStop)
+		c.playNowScheduleState = !c.radioScheduleEnabled || radioWindowAllows(c.radioClock(time.Now()), c.radioScheduleStart, c.radioScheduleStop)
 	}
 	c.radioMode = mode
 	c.radioResumeAt = time.Time{}
@@ -238,7 +248,7 @@ func (c *Controller) setSourceVolume(kind stream.Kind, volume int) error {
 	} else {
 		c.radioVolume = volume
 	}
-	active := (kind == stream.KindMasjid && c.activeSource == ActiveMasjid) ||
+	active := (kind == stream.KindMasjid && (c.activeSource == ActiveMasjid || c.activeSource == ActiveAdhaan)) ||
 		(kind == stream.KindRadio && c.activeSource == ActiveRadio)
 	output := c.output
 	c.mu.Unlock()
@@ -273,7 +283,7 @@ func (c *Controller) Stop() {
 func (c *Controller) Status() Status {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	allowsNow := !c.radioScheduleEnabled || radioWindowAllows(time.Now(), c.radioScheduleStart, c.radioScheduleStop)
+	allowsNow := !c.radioScheduleEnabled || radioWindowAllows(c.radioClock(time.Now()), c.radioScheduleStart, c.radioScheduleStop)
 	status := Status{
 		Listening:               c.listening,
 		MasjidEnabled:           c.masjidEnabled,
@@ -286,6 +296,8 @@ func (c *Controller) Status() Status {
 		RadioMode:               c.radioMode,
 		RadioResumeDelayMinutes: int(c.radioResumeDelay / time.Minute),
 		RadioResumePending:      !c.radioResumeAt.IsZero(),
+		AdhaanEnabled:           c.adhaan.enabled,
+		AdhaanAvailable:         c.adhaan.due != nil,
 		RadioScheduleEnabled:    c.radioScheduleEnabled,
 		RadioScheduleStart:      c.radioScheduleStart,
 		RadioScheduleStop:       c.radioScheduleStop,
@@ -304,6 +316,8 @@ func (c *Controller) Status() Status {
 		status.RadioName = c.selectedRadio.Name
 	}
 	switch c.activeSource {
+	case ActiveAdhaan:
+		status.ActiveStreamName = "Adhaan"
 	case ActiveMasjid:
 		status.ActiveStreamName = status.MasjidName
 	case ActiveRadio:
@@ -363,12 +377,15 @@ func (c *Controller) step() {
 	c.masjidOnline = masjidOnline
 	c.mu.Unlock()
 
-	if !listening {
+	if !listening || !masjidEnabled {
 		c.clearRadioResumeDelay()
 		c.deactivate()
 		return
 	}
 
+	if c.playAdhaan(activeSource, masjidVolume, masjidOnline) {
+		return
+	}
 	if masjidEnabled && masjidOnline && masjid != nil {
 		c.clearRadioResumeDelay()
 		if mode == RadioModePlayNow {
@@ -386,7 +403,7 @@ func (c *Controller) step() {
 		return
 	}
 
-	allowedNow := !scheduleEnabled || radioWindowAllows(time.Now(), scheduleStart, scheduleStop)
+	allowedNow := !scheduleEnabled || radioWindowAllows(c.radioClock(time.Now()), scheduleStart, scheduleStop)
 	if mode == RadioModePlayNow && scheduleEnabled && allowedNow != playNowScheduleState {
 		c.mu.Lock()
 		c.radioMode = RadioModeSchedule

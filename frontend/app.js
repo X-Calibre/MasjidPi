@@ -387,6 +387,14 @@ function renderStatus(status) {
         return;
     }
 
+    if (status.active_source === "adhaan") {
+        state.textContent = "Adhaan";
+        state.className = "status-badge status-playing";
+        currentStream.textContent = "Recorded Adhaan";
+        sourceExplanation.textContent = "Live Masjid audio takes priority.";
+        return;
+    }
+
     if (status.active_source === "masjid") {
         const current = findStream(status.active_stream_id);
         state.textContent = status.playback_state === "playing" ? "Masjid" : status.playback_state;

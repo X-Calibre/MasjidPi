@@ -15,6 +15,7 @@ type Kind string
 const (
 	KindMasjid Kind = "masjid"
 	KindRadio  Kind = "radio"
+	KindAdhaan Kind = "adhaan"
 )
 
 type Stream struct {

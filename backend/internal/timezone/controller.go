@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"sort"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/X-Calibre/MasjidFrame/backend/internal/atomicfile"
@@ -86,6 +87,7 @@ func (timedatectlRunner) SetTimezone(ctx context.Context, name string) error {
 }
 
 type Controller struct {
+	location  atomic.Pointer[time.Location]
 	statePath string
 	zoneTable string
 	runner    commandRunner
@@ -152,12 +154,32 @@ func (c *Controller) Current() (string, bool, error) {
 	return state.Name, true, nil
 }
 
+// LocalTime uses the configured zone even if Go cached the system zone before setup.
+func (c *Controller) LocalTime(t time.Time) time.Time {
+	if location := c.location.Load(); location != nil {
+		return t.In(location)
+	}
+	return t.Local()
+}
+
+func (c *Controller) apply(ctx context.Context, name string) error {
+	location, err := time.LoadLocation(name)
+	if err != nil {
+		return fmt.Errorf("load timezone: %w", err)
+	}
+	if err := c.runner.SetTimezone(ctx, name); err != nil {
+		return err
+	}
+	c.location.Store(location)
+	return nil
+}
+
 func (c *Controller) Set(ctx context.Context, name string) error {
 	name = strings.TrimSpace(name)
 	if err := c.validate(name); err != nil {
 		return err
 	}
-	if err := c.runner.SetTimezone(ctx, name); err != nil {
+	if err := c.apply(ctx, name); err != nil {
 		return err
 	}
 	if err := atomicfile.WriteJSON(
@@ -175,7 +197,7 @@ func (c *Controller) Restore(ctx context.Context) (bool, error) {
 	if err != nil || !ok {
 		return false, err
 	}
-	if err := c.runner.SetTimezone(ctx, name); err != nil {
+	if err := c.apply(ctx, name); err != nil {
 		return false, err
 	}
 	return true, nil

@@ -3,6 +3,7 @@ from ctypes import CDLL, POINTER, byref, c_char_p, c_int, c_void_p
 from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
 import json
+import re
 h = CDLL('libharfbuzz.so.0')
 P = c_void_p
 I = c_int
@@ -54,6 +55,10 @@ for line in source.read_text().splitlines():
     if line.strip().startswith('"'):
         fields = json.loads("[" + line.split("{", 1)[1].rsplit("}", 1)[0] + "]")
         words.update(fields[2].split())
+# The post-Adhaan Dua shares the same shaped words as the reminders.
+community = (web / "masjidboard-community-utils.js").read_text()
+dua = re.search(r'const duaAfterAdhanArabic = "([^"]+)";', community)
+words.update(dua.group(1).split())
 assert words
 outlines = {text: word(text) for text in sorted(words)}
 (web / "masjidboard-reminder-outlines.js").write_text(

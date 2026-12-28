@@ -1,6 +1,6 @@
 # MasjidFrame User Manual
 
-**v1.7.1** · [Printable A5 manual](MasjidFrame-User-Manual.pdf) · [Two-page quick start](MasjidFrame-Quick-Start.pdf)
+**v1.7.2** · [Printable A5 manual](MasjidFrame-User-Manual.pdf) · [Two-page quick start](MasjidFrame-Quick-Start.pdf)
 
 1. [Welcome to MasjidFrame](#welcome-to-masjidframe)
 2. [Set up your MasjidFrame](#set-up-your-masjidframe)
@@ -8,6 +8,7 @@
 4. [Read the Board](#read-the-board)
 5. [Use the touchscreen](#use-the-touchscreen)
 6. [Listen to a masjid](#listen-to-a-masjid)
+   - [Recorded Adhaan](#recorded-adhaan)
 7. [Islamic Radio](#islamic-radio)
 8. [Audio settings](#audio-settings)
 9. [Open the full controls on another device](#open-the-full-controls-on-another-device)
@@ -115,10 +116,18 @@ If the internet drops, the last saved timetable can stay on screen. Check **Boar
 
 **Waiting for a broadcast?** Look at **Now Playing**. Your masjid takes priority. If it starts broadcasting while the radio is playing, MasjidFrame switches to the masjid automatically.
 
-**For silence**, tap **Stop Listening** on the touchscreen or **Stop** on your phone. Prayer times stay on screen. To hear only your masjid, keep listening turned on and tap **Stop Radio**.
+**For silence**, tap **Stop Listening** on the touchscreen or **Stop** on your phone. Prayer times stay on screen. To hear only your masjid, keep listening turned on, tap **Stop Radio** and leave **Play recorded Adhaan** off.
 
 <img src="images/user-guide/v1.7.0/audio.png" width="315" alt="Choose masjid audio">
 <img src="images/user-guide/v1.7.0/listen.png" width="315" alt="Listen on your phone">
+
+## Recorded Adhaan
+
+On your phone, open **Listen → Audio** and turn on **Play recorded Adhaan**. This option starts off. You need both Listen and Board, a selected masjid on Board and **Start Listening** turned on.
+
+The recording plays one minute after the Adhaan time for the first masjid on your Board list. On Fridays, it uses the first listed Jumuah instead of Dhuhr. The same recording plays for all prayers, including Fajr, at your Masjid volume.
+
+A live broadcast from your selected audio masjid takes priority. If the recording interrupts Radio, Radio resumes when it finishes as long as your Radio settings allow it. The recording can play outside your Radio hours.
 
 ## Islamic Radio
 

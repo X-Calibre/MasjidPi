@@ -6,6 +6,8 @@ Listen to your masjid at home, see the next prayer time and follow community not
 
 [Quick start (PDF)](docs/MasjidFrame-Quick-Start.pdf) · [Illustrated user guide](docs/USER_GUIDE.md) · [User manual (PDF)](docs/MasjidFrame-User-Manual.pdf) · [Stable downloads](https://github.com/X-Calibre/MasjidPi/releases/latest)
 
+**v1.7.2** · [Recorded Adhaan and clearer reminders](docs/RELEASE_NOTES_v1.7.2.md) · [Hardware validation](docs/RELEASE_CANDIDATE_v1.7.2-rc.2.md)
+
 **v1.7.1** · [Posters and Islamic reminders](docs/RELEASE_NOTES_v1.7.1.md) · [Hardware validation](docs/RELEASE_CANDIDATE_v1.7.1-rc.2.md)
 
 **v1.7.0** · [Release notes](docs/RELEASE_NOTES_v1.7.0.md) · [Hardware validation](docs/RELEASE_CANDIDATE_v1.7.0.md) · [Latest published release](https://github.com/X-Calibre/MasjidPi/releases/latest)
@@ -30,6 +32,7 @@ Install **Listen**, **Board** or both. With both enabled, you can display one ma
 
 - Choose an optional LiveMasjid stream during setup and save it to Favourites automatically
 - Search LiveMasjid streams and save favourites
+- Play a recorded Adhaan from the first Board timetable when Listening is on
 - Give the selected masjid immediate priority over Radio
 - Resume Radio after a configurable delay or within a daily schedule
 - Use scheduled, immediate or stopped Radio modes

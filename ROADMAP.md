@@ -4,7 +4,7 @@ MasjidFrame is a lightweight appliance for live masjid audio and prayer-time inf
 
 ## Current release
 
-[Latest published release](https://github.com/X-Calibre/MasjidPi/releases/latest) · [v1.7.0 release notes](docs/RELEASE_NOTES_v1.7.0.md)
+[Latest published release](https://github.com/X-Calibre/MasjidPi/releases/latest) · [v1.7.2 release notes](docs/RELEASE_NOTES_v1.7.2.md)
 
 ## v1.7.0
 
@@ -18,20 +18,26 @@ MasjidFrame-3 passed fresh setup and the upgrade from v1.7.0 on RC1. RC2 passed 
 
 - [#135](https://github.com/X-Calibre/MasjidPi/issues/135) Show 26 Islamic reminders on relevant dates and at selected times.
 
+## v1.7.2
+
+- [#130](https://github.com/X-Calibre/MasjidPi/issues/130) Optional recorded Adhaan playback using the first selected masjid’s timetable.
+- [#137](https://github.com/X-Calibre/MasjidPi/issues/137) Apply the device time zone to scheduled Radio immediately after setup.
+- Restore the wording of MasjidBoard Live narrations and improve Arabic rendering and card layouts. See the [RC2 validation record](docs/RELEASE_CANDIDATE_v1.7.2-rc.2.md).
+
 ## Future work without a release date
 
 - [#133](https://github.com/X-Calibre/MasjidPi/issues/133) Standalone upgrades and Install Now.
 - [#134](https://github.com/X-Calibre/MasjidPi/issues/134) Preserve headless installation preferences.
 - [#131](https://github.com/X-Calibre/MasjidPi/issues/131) Improve radio availability detection, alternate stream selection and recovery. A provider can play an offline announcement over an apparently healthy connection.
 
-- [#130](https://github.com/X-Calibre/MasjidPi/issues/130) Optional prerecorded Adhaan playback.
+- Offer separate Fajr and regular Adhaan recordings and a choice of recordings.
 - Assess simultaneous built-in and external audio output.
 
 ## Current priorities
 
 ### Reliability and validation
 
-- Verify the final signed v1.7.1 package and device image against the release commit.
+- Verify the final signed v1.7.2 package and device image against the release commit.
 - Visually verify landscape rendering at a native 3840 × 2160 CSS viewport and 100% zoom.
 - Continue longer-duration Raspberry Pi 3B and Pi 4 soak monitoring.
 - Test HDMI disconnect and reconnect behavior.

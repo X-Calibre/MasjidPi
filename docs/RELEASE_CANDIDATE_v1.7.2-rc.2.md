@@ -8,6 +8,7 @@ RC2 includes the recorded Adhaan and scheduled Radio time zone changes from RC1.
 - [x] The saved settings, board order, six favourites and audio selection matched RC1 after confirmation and a normal reboot. Slot A remained confirmed. Both services were active with zero restarts and no failed units. The installed MP3 and six card assets passed both checks.
 - [ ] Check the installed card layouts, including the Arabic text and the separate Ashura advice.
 - [x] Radio Islam International started automatically at 08:00 SAST on 28 December 2026 while Masjid Taqwa was offline.
-- [ ] Review the Dhuhr playback log for the 12:31 SAST Adhaan decision and verify live Masjid priority during a broadcast.
+- [x] On 28 December 2026, MasjidFrame selected the recording at 12:31:00 SAST, one minute after Masjid us Salaam’s listed Dhuhr time. Playback ran from 12:31:01 to 12:34:25. Scheduled Radio resumed at 12:34:29.
+- Live Masjid priority during a broadcast was deferred unless an issue arises. Masjid Taqwa stayed offline throughout the Dhuhr test.
 
 The RC1 Fajr test on 28 December 2026 used Masjid us Salaam’s 04:25 timetable with Masjid Taqwa offline. The recording started at 04:26:02 SAST and ended at 04:29:26. Radio remained silent outside its scheduled hours.

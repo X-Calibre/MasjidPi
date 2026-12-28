@@ -1,6 +1,7 @@
 .reminder-text {
     display: block;
     width: 100%;
+    text-align: center;
     white-space: pre-line;
     overflow-wrap: anywhere;
 }
@@ -18,8 +19,22 @@
 /* Mirror the Dua after Adhaan line spacing while retaining automatic sizing. */
 .appliance-720-layout .reminder-text [lang="ar"] { line-height: 1.65; }
 .detailed-community-card .reminder-text [lang="ar"] { line-height: 1.7; }
-.reminder-text [lang="ar"] svg {
+.reminder-text small {
+    font-size: .76em;
+}
+.reminder-text [lang="ar"] svg,
+.appliance-dua-arabic svg,
+.detailed-dua-arabic svg {
     display: inline-block;
     vertical-align: middle;
     overflow: visible;
+}
+
+.appliance-community-daily_ayah .appliance-community-body,
+.appliance-community-daily_hadith .appliance-community-body,
+.appliance-community-daily_sunnah .appliance-community-body,
+.detailed-daily-card .detailed-community-body,
+.appliance-dua-translation .appliance-community-field-value,
+.detailed-dua-translation .detailed-community-field-value {
+    text-align: center;
 }

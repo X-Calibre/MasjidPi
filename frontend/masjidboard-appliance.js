@@ -278,6 +278,7 @@
                 if (item.type === "dua_after_adhan" && field.label === "Arabic") {
                     value.dir = "rtl";
                     value.lang = "ar";
+                    window.MasjidBoardCommunityUtils.renderArabicOutlines(value, field.value);
                 }
                 row.append(value);
                 list.append(row);

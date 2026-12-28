@@ -24,6 +24,6 @@ assert.equal(
 );
 
 assert.match(html, /masjidboard-display\.js\?v=171-hide/);
-assert.match(html, /masjidboard-detailed\.js\?v=reminders135/);
+assert.match(html, /masjidboard-detailed\.js\?v=172-layout/);
 
 console.log("MasjidBoard memory efficiency tests passed");

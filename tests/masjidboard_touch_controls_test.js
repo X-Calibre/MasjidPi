@@ -39,7 +39,7 @@ assert.doesNotMatch(html, /applianceDisplayPanel|White balance|data-temperature|
 assert.doesNotMatch(setup, /display-adjustments\.js/);
 assert.match(html, /masjidboard-touch-controls\.js\?v=20261218-audio-output/);
 assert.match(html, /masjidboard-appliance-720\.css\?v=171-footer/);
-assert.match(html, /masjidboard-appliance\.js\?v=reminders135/);
+assert.match(html, /masjidboard-appliance\.js\?v=172-layout/);
 assert.match(html, /masjidboard-appliance\.css\?v=171-footer/);
 
 assert.match(controller, /profile !== "appliance-720"/);

@@ -16,6 +16,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/X-Calibre/MasjidFrame/backend/internal/atomicfile"
 	"github.com/X-Calibre/MasjidFrame/backend/internal/stream"
 )
 
@@ -226,27 +227,7 @@ func (r *RemoteCatalogue) accept(ctx context.Context, signed signedCatalogue) (b
 			return false, fmt.Errorf("missing previously published station %q", station.ID)
 		}
 	}
-	raw, err := json.Marshal(signed)
-	if err != nil {
-		return false, err
-	}
-	f, err := os.CreateTemp(filepath.Dir(r.path), ".radio-catalogue-")
-	if err != nil {
-		return false, err
-	}
-	defer os.Remove(f.Name())
-	if _, err := f.Write(raw); err != nil {
-		f.Close()
-		return false, err
-	}
-	if err := f.Sync(); err != nil {
-		f.Close()
-		return false, err
-	}
-	if err := f.Close(); err != nil {
-		return false, err
-	}
-	if err := os.Rename(f.Name(), r.path); err != nil {
+	if err := atomicfile.WriteJSON(r.path, signed, 0600); err != nil {
 		return false, err
 	}
 	r.current, r.signed = doc, signed

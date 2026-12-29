@@ -5,6 +5,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"io"
 	"math"
 	"os/exec"
 	"time"
@@ -170,11 +171,25 @@ func (Probe) Check(ctx context.Context, endpoint string, fingerprints []stream.O
 		"-protocol_whitelist", "http,https,tcp,tls,crypto", "-rw_timeout", "5000000",
 		"-i", endpoint, "-vn", "-sn", "-dn", "-ac", "1", "-ar", "8000",
 		"-t", "45", "-f", "s16le", "pipe:1")
-	raw, err := cmd.Output()
+	// The decoder's duration limit is backed by a hard byte cap on stdout.
+	stdout, err := cmd.StdoutPipe()
 	if err != nil {
+		return false, err
+	}
+	if err := cmd.Start(); err != nil {
+		return false, fmt.Errorf("start radio sample decoder: %w", err)
+	}
+	const maxBytes = probeSeconds*sampleRate*2 + frameSamples*2
+	raw, err := io.ReadAll(io.LimitReader(stdout, maxBytes+1))
+	if err != nil || len(raw) > maxBytes {
+		cancel()
+		_ = cmd.Wait()
+		return false, errors.New("radio decoded sample exceeded the read limit")
+	}
+	if err := cmd.Wait(); err != nil {
 		return false, fmt.Errorf("radio sample decode: %w", err)
 	}
-	if len(raw) > probeSeconds*sampleRate*2+frameSamples*2 || len(raw)%2 != 0 {
+	if len(raw)%2 != 0 {
 		return false, errors.New("invalid decoded sample size")
 	}
 	pcm := make([]int16, len(raw)/2)
@@ -186,7 +201,7 @@ func (Probe) Check(ctx context.Context, endpoint string, fingerprints []stream.O
 		if RepeatedMatch(pcm, fp) {
 			return true, nil
 		}
-		minimum = max(minimum, 2*len(fp.Frames)*frameSamples)
+		minimum = max(minimum, 3*len(fp.Frames)*frameSamples)
 	}
 	if len(pcm) < minimum {
 		return false, errors.New("radio sample too short to check")

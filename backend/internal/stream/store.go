@@ -69,15 +69,26 @@ func (s *Store) ReplaceKind(kind Kind, entries []Stream) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	next := make([]Stream, 0, len(s.streams)+len(entries))
-	for _, item := range s.streams {
-		if item.SourceKind() != kind {
-			next = append(next, item)
+	inserted := false
+	appendEntries := func() {
+		for _, item := range entries {
+			if item.SourceKind() == kind {
+				next = append(next, item)
+			}
 		}
+		inserted = true
 	}
-	for _, item := range entries {
+	for _, item := range s.streams {
 		if item.SourceKind() == kind {
-			next = append(next, item)
+			if !inserted {
+				appendEntries()
+			}
+			continue
 		}
+		next = append(next, item)
+	}
+	if !inserted {
+		appendEntries()
 	}
 	s.streams = next
 }

@@ -37,6 +37,15 @@ jobs:
         working-directory: backend
         run: go vet ./...
 
+      - name: Validate radio HTTP probe fixtures
+        working-directory: backend
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg
+          fi
+          go test -race -v ./internal/radio
+
       - name: Run Go tests with race detector
         working-directory: backend
         run: go test -race ./...

@@ -21,7 +21,7 @@ in v1.7.2; the radio work extends that manager, not a separate player.
   start-up delay and a brief additional stream connection for conservative
   detection; measure the cost on the Pi 3B before enabling a reference.
 - A confirmed repeat is treated as endpoint failure; the next candidate is
-  preflighted. Samples on retry are silent. A failed or inconclusive preflight
+  preflighted. Samples on retry are silent. A negative match needs coverage of three reference durations and audible content. A failed or inconclusive preflight
   cannot establish a healthy endpoint. An inconclusive background check warns
   in diagnostics but does not itself interrupt playback.
 - Stop, station changes, schedule changes and masjid/Adhaan priority remain
@@ -52,7 +52,12 @@ catalogue remains unchanged. The payload uses this schema:
       ]
     }
 
-The example is abbreviated; publish all existing station IDs. Each station may
+The example is abbreviated; publish all existing station IDs. Generate the
+complete unsigned revision-one template from the backend directory with:
+
+    go run ./cmd/radio-catalogue > radio-catalogue.json
+
+Inspect the JSON, then sign and publish it using the release signing machine. Each station may
 also contain `fallback_urls` and `offline_fingerprints`. Preserve all formerly
 published IDs; increase the revision for each update. The maximum payload is
 128 KiB. Sign the exact JSON with the existing appliance-update signing key

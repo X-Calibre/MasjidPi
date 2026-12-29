@@ -28,12 +28,12 @@ const (
 	standaloneWorkerLock      = "/run/lock/masjidframe-update.lock"
 	standaloneBootIDPath      = "/proc/sys/kernel/random/boot_id"
 
-	StandalonePhaseQueued     = "queued"
-	StandalonePhaseVerifying  = "verifying"
-	StandalonePhaseOS         = "updating_os"
-	StandalonePhaseApp        = "updating_application"
-	StandalonePhaseSucceeded  = "succeeded"
-	StandalonePhaseFailed     = "failed"
+	StandalonePhaseQueued    = "queued"
+	StandalonePhaseVerifying = "verifying"
+	StandalonePhaseOS        = "updating_os"
+	StandalonePhaseApp       = "updating_application"
+	StandalonePhaseSucceeded = "succeeded"
+	StandalonePhaseFailed    = "failed"
 )
 
 // StandaloneJob pins the exact approved artifact and attempt. The worker has

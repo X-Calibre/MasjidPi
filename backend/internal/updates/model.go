@@ -58,14 +58,17 @@ type InstallAttempt struct {
 }
 
 type InstallationState struct {
-	Version      string           `json:"version"`
-	Status       string           `json:"status"`
-	StartedAt    *time.Time       `json:"started_at,omitempty"`
-	StagedAt     *time.Time       `json:"staged_at,omitempty"`
-	ConfirmedAt  *time.Time       `json:"confirmed_at,omitempty"`
-	RolledBackAt *time.Time       `json:"rolled_back_at,omitempty"`
-	LastError    string           `json:"last_error,omitempty"`
-	Attempts     []InstallAttempt `json:"attempts,omitempty"`
+	Version         string              `json:"version"`
+	Status          string              `json:"status"`
+	StartedAt       *time.Time          `json:"started_at,omitempty"`
+	StagedAt        *time.Time          `json:"staged_at,omitempty"`
+	ConfirmedAt     *time.Time          `json:"confirmed_at,omitempty"`
+	RolledBackAt    *time.Time          `json:"rolled_back_at,omitempty"`
+	LastError       string              `json:"last_error,omitempty"`
+	Attempts        []InstallAttempt    `json:"attempts,omitempty"`
+	PreviousVersion string              `json:"previous_version,omitempty"`
+	StandaloneID    string              `json:"standalone_id,omitempty"`
+	Standalone      *StandaloneProgress `json:"standalone,omitempty"`
 }
 
 const (
@@ -218,6 +221,19 @@ func (s State) Validate() error {
 		if installation.StartedAt == nil {
 			return fmt.Errorf("updates: installation start time is required")
 		}
+		if installation.PreviousVersion != "" || installation.StandaloneID != "" {
+			if release.Architecture == "" || installation.PreviousVersion == "" || !validStandaloneID(installation.StandaloneID) {
+				return fmt.Errorf("updates: invalid standalone installation reservation")
+			}
+		}
+		if installation.Standalone != nil {
+			if release.Architecture == "" || installation.PreviousVersion == "" ||
+				installation.Standalone.Version != installation.Version ||
+				installation.Standalone.AttemptID != installation.StandaloneID ||
+				!installation.Standalone.StartedAt.Equal(*installation.StartedAt) {
+				return fmt.Errorf("updates: standalone progress does not match installation")
+			}
+		}
 		if len(installation.Attempts) == 0 {
 			return fmt.Errorf("updates: installation attempt is required")
 		}
@@ -287,6 +303,10 @@ func cloneState(state State) State {
 	if state.Installation != nil {
 		installation := *state.Installation
 		cloned.Installation = &installation
+		if state.Installation.Standalone != nil {
+			progress := *state.Installation.Standalone
+			cloned.Installation.Standalone = &progress
+		}
 		cloned.Installation.Attempts = append([]InstallAttempt(nil), state.Installation.Attempts...)
 		if state.Installation.StartedAt != nil {
 			value := *state.Installation.StartedAt

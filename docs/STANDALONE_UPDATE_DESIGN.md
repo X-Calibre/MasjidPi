@@ -1,8 +1,13 @@
 # Standalone Web UI upgrades (v1.7.3 development)
 
 This is the implementation plan for issue #133. Standalone Web UI upgrades
-remain unavailable until the independent update worker, result reconciliation
-and end-to-end safeguards are complete.
+remain unavailable in production while the release safety gate is in place.
+The independent systemd worker, verified bounded extraction, OS/application
+stages, attempt-specific persistent progress and controller reconciliation are
+implemented for integration testing. Before enabling the production route,
+complete interrupted runtime transaction recovery across unexpected power loss,
+reboot controls/post-reboot health validation, headless display preservation
+(issue #134), and end-to-end validation on supported installations.
 
 ## Scope
 

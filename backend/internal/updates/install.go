@@ -58,9 +58,11 @@ func (r CommandRebooter) Reboot(ctx context.Context) error {
 }
 
 type installJob struct {
-	version   string
-	installer UpdateInstaller
-	rebooter  DeviceRebooter
+	version       string
+	installer     UpdateInstaller
+	standalone    StandaloneInstallWorker
+	standaloneJob StandaloneJob
+	rebooter      DeviceRebooter
 }
 
 // StartInstall records the install attempt synchronously and performs the
@@ -112,6 +114,13 @@ func (c *Controller) beginInstall(
 	if err := c.platformError(); err != nil {
 		return c.viewState(state), installJob{}, err
 	}
+	if !c.releaseMatchesPlatform(state.AvailableRelease) {
+		return c.viewState(state), installJob{}, fmt.Errorf("updates: available release does not match installation platform")
+	}
+	state, err = c.reconcileStandaloneLocked(state)
+	if err != nil {
+		return c.viewState(state), installJob{}, err
+	}
 	if state.Installation != nil &&
 		(state.Installation.Status == InstallStatusInstalling ||
 			state.Installation.Status == InstallStatusRebootPending ||
@@ -134,7 +143,8 @@ func (c *Controller) beginInstall(
 			"updates: installation is already running",
 		)
 	}
-	if c.installer == nil || c.rebooter == nil {
+	standalone := state.AvailableRelease.Architecture != ""
+	if (standalone && c.standalone == nil) || (!standalone && (c.installer == nil || c.rebooter == nil)) {
 		return cloneState(state), installJob{}, fmt.Errorf(
 			"updates: installer is unavailable",
 		)
@@ -142,6 +152,18 @@ func (c *Controller) beginInstall(
 
 	now := c.now().UTC()
 	version := state.AvailableRelease.Version
+	var workerJob StandaloneJob
+	if standalone {
+		workerJob, err = newStandaloneJob(*state.AvailableRelease, now, c.currentVersion)
+		if err != nil {
+			return c.viewState(state), installJob{}, err
+		}
+		// Unlike the legacy direct appliance installer API, the worker always
+		// requires persisted explicit or deadline-based approval.
+		if state.ApprovedAt == nil && (state.ApprovalDeadline == nil || now.Before(*state.ApprovalDeadline)) {
+			return c.viewState(state), installJob{}, fmt.Errorf("updates: standalone installation requires approval")
+		}
+	}
 	attempts := retainedAttempts(state.Installation, now)
 	attempts = append(attempts, InstallAttempt{
 		StartedAt: now,
@@ -153,11 +175,18 @@ func (c *Controller) beginInstall(
 		StartedAt: &now,
 		Attempts:  attempts,
 	}
+	if standalone {
+		state.Installation.PreviousVersion = c.currentVersion
+		state.Installation.StandaloneID = workerJob.ID
+	}
 	saved, err := c.saveState(state)
 	if err != nil {
 		return saved, installJob{}, err
 	}
 	c.installing = true
+	if standalone {
+		return saved, installJob{version: version, standalone: c.standalone, standaloneJob: workerJob}, nil
+	}
 	return saved, installJob{
 		version:   version,
 		installer: c.installer,
@@ -169,6 +198,9 @@ func (c *Controller) runInstall(
 	ctx context.Context,
 	job installJob,
 ) (State, error) {
+	if job.standalone != nil {
+		return c.startStandalone(job)
+	}
 	installErr := job.installer.Install(ctx, job.version)
 
 	c.mu.Lock()

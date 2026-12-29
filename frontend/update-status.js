@@ -70,8 +70,11 @@
         const installation = state?.installation;
         const download = state?.download;
         if (installation?.last_error) {
+            const standalone = state?.platform?.kind === "standalone";
             return {
-                summary: "The update could not be installed. The current system remains safe; try again when convenient.",
+                summary: standalone
+                    ? "The standalone update did not complete. OS packages may have changed; review the diagnostics before retrying."
+                    : "The update could not be installed. The current system remains safe; try again when convenient.",
                 technical: installation.last_error
             };
         }
@@ -155,8 +158,16 @@
         if (download?.status === "verified") downloadText = "Downloaded and verified";
         setText(widget, "[data-update-download]", release ? downloadText : "Not applicable");
         let installationText = "Not started";
-        if (installation?.status === "installing") installationText = "Installing…";
-        if (installation?.status === "reboot_pending") installationText = "Restart pending";
+        if (installation?.status === "installing") {
+            installationText = ({
+                verifying: "Re-verifying application package…",
+                updating_os: "Updating operating-system packages…",
+                updating_application: "Updating and validating MasjidFrame…"
+            })[installation?.standalone?.phase] || "Installing…";
+        }
+        if (installation?.status === "reboot_pending") installationText = state?.platform?.kind === "standalone"
+            ? "Restart required to finish OS updates; reboot when safe."
+            : "Restart pending";
         if (installation?.status === "probation") installationText = "Health probation in progress";
         if (installation?.status === "installed") installationText = "Installed and confirmed";
         if (installation?.status === "rolled_back") installationText = "Rolled back safely";
@@ -317,7 +328,10 @@
         const button = widget.querySelector("[data-update-install]");
         if (button?.disabled || widget.updateActionPending) return;
         const verified = widget.updateState?.download?.status === "verified";
-        const confirmed = window.confirm(verified
+        const standalone = widget.updateState?.platform?.kind === "standalone";
+        const confirmed = window.confirm(standalone
+            ? "Install this approved update now? Operating-system packages and MasjidFrame will be updated. Audio and network access may be interrupted. A restart may be required."
+            : verified
             ? "Install this verified update now? MasjidFrame may stop active audio and will restart automatically."
             : "Download and verify this approved update, then install as soon as it is safe? Audio continues during the download. When installation begins, audio may stop and MasjidFrame will restart automatically.");
         if (!confirmed) return;

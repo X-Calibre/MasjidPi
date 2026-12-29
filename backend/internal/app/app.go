@@ -70,17 +70,21 @@ func Run() error {
 		log.Warn("Could not restore display brightness", "error", err)
 	}
 
+	platform := updates.DetectUpdatePlatform(version.Version)
+	releaseSource := updates.GitHubClient{}
+	if platform.Kind == updates.PlatformStandalone {
+		releaseSource.StandaloneArchitecture = platform.Architecture
+	}
 	updateController := updates.NewController(
 		updates.NewStore(paths.UpdateState),
-		updates.GitHubClient{},
+		releaseSource,
 		version.Version,
 	)
-	platform := updates.DetectUpdatePlatform(version.Version)
 	updateController.SetPlatform(platform)
 	log.Info("Update platform", "kind", platform.Kind, "architecture", platform.Architecture, "supported", platform.Supported, "reason", platform.Reason)
 
 	applianceUpdateController := newApplianceUpdates(updateController)
-	if platform.Supported {
+	if platform.Supported && platform.Kind == updates.PlatformApplianceAB {
 		updateController.SetBundlePreparer(updates.Downloader{
 			Directory: paths.UpdateDownloads,
 			Verifier:  updates.CommandVerifier{},
@@ -91,6 +95,12 @@ func Run() error {
 		)
 		applianceUpdateController.SetTrialStatusSource(updates.CommandTrialStatus{})
 		applianceUpdateController.SetReleaseRecordPath(updates.DefaultReleaseRecordPath)
+	} else if platform.Supported && platform.Kind == updates.PlatformStandalone {
+		updateController.SetBundlePreparer(updates.StandaloneDownloader{
+			Directory:    paths.UpdateDownloads,
+			Architecture: platform.Architecture,
+		})
+		updateController.SetStandaloneWorker(updates.StandaloneWorker{Directory: paths.UpdateDownloads})
 	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)

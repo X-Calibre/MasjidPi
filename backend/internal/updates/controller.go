@@ -46,6 +46,7 @@ type Controller struct {
 	artifactCleaner PreparedArtifactCleaner
 	preparing       *preparationJob
 	installer       UpdateInstaller
+	standalone      StandaloneInstallWorker
 	rebooter        DeviceRebooter
 	installing      bool
 	platform        *UpdatePlatform
@@ -65,9 +66,12 @@ func (c *Controller) viewState(state State) State {
 	state.CurrentVersion = c.currentVersion
 	state.Platform = c.platform
 	state.ImmediateInstall = nil
-	if c.platform != nil && !c.platform.Supported {
+	if c.platform != nil && (!c.platform.Supported || !c.releaseMatchesPlatform(state.AvailableRelease)) {
 		clearAvailableRelease(&state)
 		state.LastCheckError = ""
+		if c.platform.Supported {
+			state.LastCheckedAt = nil
+		}
 	}
 	return cloneState(state)
 }
@@ -77,6 +81,22 @@ func (c *Controller) platformError() error {
 		return fmt.Errorf("updates: %s", c.platform.Reason)
 	}
 	return nil
+}
+
+func (c *Controller) releaseMatchesPlatform(release *Release) bool {
+	if release == nil || c.platform == nil {
+		return true
+	}
+	if c.platform.Kind == PlatformStandalone {
+		return release.Architecture == c.platform.Architecture
+	}
+	return release.Architecture == ""
+}
+
+func (c *Controller) SetStandaloneWorker(worker StandaloneInstallWorker) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.standalone = worker
 }
 
 func (c *Controller) SetInstaller(
@@ -122,7 +142,8 @@ func (c *Controller) Status() (State, error) {
 		return State{}, err
 	}
 	state.CurrentVersion = c.currentVersion
-	return c.viewState(state), nil
+	state, err = c.reconcileStandaloneLocked(state)
+	return c.viewState(state), err
 }
 
 func (c *Controller) EvaluateInstall(
@@ -157,6 +178,15 @@ func (c *Controller) Check(
 		return c.viewState(state), nil
 	}
 
+	if !c.releaseMatchesPlatform(state.AvailableRelease) {
+		clearAvailableRelease(&state)
+	} else {
+		state, err = c.reconcileStandaloneLocked(state)
+		if err != nil {
+			return c.viewState(state), err
+		}
+	}
+
 	// Never allow discovery to discard an install that was reserved while a
 	// status/check request was in flight.
 	if state.Installation != nil {
@@ -185,6 +215,10 @@ func (c *Controller) Check(
 		clearAvailableRelease(&state)
 		state.LastCheckError = ""
 		return c.saveState(state)
+	}
+
+	if !c.releaseMatchesPlatform(&release) {
+		return c.recordCheckError(state, fmt.Errorf("updates: release source returned an incompatible update"))
 	}
 
 	candidateVersion, err := ParseStableVersion(
@@ -256,7 +290,7 @@ func (c *Controller) PrepareForVersion(ctx context.Context, expectedVersion stri
 		c.mu.Unlock()
 		return view, err
 	}
-	if state.AvailableRelease == nil {
+	if state.AvailableRelease == nil || !c.releaseMatchesPlatform(state.AvailableRelease) {
 		view := c.viewState(state)
 		c.mu.Unlock()
 		return view, fmt.Errorf("updates: no release is available to prepare")
@@ -367,8 +401,8 @@ func (c *Controller) Approve() (State, error) {
 	if err := c.platformError(); err != nil {
 		return c.viewState(state), err
 	}
-	if state.AvailableRelease == nil {
-		return c.viewState(state), fmt.Errorf("updates: no release is available for approval")
+	if state.AvailableRelease == nil || !c.releaseMatchesPlatform(state.AvailableRelease) {
+		return c.viewState(state), fmt.Errorf("updates: no compatible release is available for approval")
 	}
 
 	now := c.now().UTC()
@@ -390,7 +424,7 @@ func (c *Controller) Postpone(until time.Time) (State, error) {
 	if err := c.platformError(); err != nil {
 		return c.viewState(state), err
 	}
-	if state.AvailableRelease == nil || state.ApprovalDeadline == nil {
+	if state.AvailableRelease == nil || state.ApprovalDeadline == nil || !c.releaseMatchesPlatform(state.AvailableRelease) {
 		return c.viewState(state), fmt.Errorf("updates: no release is available to postpone")
 	}
 

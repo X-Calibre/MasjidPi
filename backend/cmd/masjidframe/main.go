@@ -6,6 +6,7 @@ import (
 	"os"
 
 	"github.com/X-Calibre/MasjidFrame/backend/internal/app"
+	"github.com/X-Calibre/MasjidFrame/backend/internal/updates"
 	"github.com/X-Calibre/MasjidFrame/backend/internal/version"
 )
 
@@ -25,6 +26,14 @@ func handleCommandLine(args []string) bool {
 	}
 
 	switch args[0] {
+	case "--standalone-update-worker":
+		if len(args) != 2 {
+			log.Fatal("standalone update worker requires an attempt identifier")
+		}
+		if err := updates.RunStandaloneWorker(args[1], version.Version); err != nil {
+			log.Fatal(err)
+		}
+		return true
 	case "--help", "-h":
 		printUsage()
 		return true

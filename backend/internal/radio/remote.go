@@ -22,19 +22,19 @@ import (
 const (
 	RemoteURL = "https://raw.githubusercontent.com/X-Calibre/MasjidPi/radio-catalogue/radio-catalogue.json"
 	// Same trusted public key as the signed appliance update bundles.
-	publicKey = "RWRA+d+wVFQuXYucgan9IVqoGLCNpcUfCpJKvjFc+fZWW7Wx/x2bVmzf"
-	maxCatalogueBytes = 128*1024
+	publicKey         = "RWRA+d+wVFQuXYucgan9IVqoGLCNpcUfCpJKvjFc+fZWW7Wx/x2bVmzf"
+	maxCatalogueBytes = 128 * 1024
 	maxSignatureBytes = 4096
 )
 
 type Document struct {
-	SchemaVersion int `json:"schema_version"`
-	Revision uint64 `json:"revision"`
-	Stations []stream.Stream `json:"stations"`
+	SchemaVersion int             `json:"schema_version"`
+	Revision      uint64          `json:"revision"`
+	Stations      []stream.Stream `json:"stations"`
 }
 
 type signedCatalogue struct {
-	Payload []byte `json:"payload"`
+	Payload   []byte `json:"payload"`
 	Signature []byte `json:"signature"`
 }
 
@@ -42,10 +42,10 @@ type verifier func(context.Context, []byte, []byte) error
 
 // RemoteCatalogue is owned by the scheduled refresh goroutine after Load.
 type RemoteCatalogue struct {
-	path string
+	path    string
 	current Document
-	signed signedCatalogue
-	verify verifier
+	signed  signedCatalogue
+	verify  verifier
 }
 
 func NewRemoteCatalogue(path string) *RemoteCatalogue {
@@ -175,7 +175,7 @@ func readLimited(reader io.Reader, limit int64) ([]byte, error) {
 }
 
 func (r *RemoteCatalogue) Refresh(ctx context.Context) (bool, error) {
-	client := &http.Client{Timeout: 15*time.Second, CheckRedirect: func(_ *http.Request, _ []*http.Request) error {
+	client := &http.Client{Timeout: 15 * time.Second, CheckRedirect: func(_ *http.Request, _ []*http.Request) error {
 		return http.ErrUseLastResponse
 	}}
 	get := func(endpoint string, maxBytes int64) ([]byte, error) {

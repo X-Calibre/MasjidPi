@@ -8,6 +8,6 @@ type OfflineFingerprint struct {
 }
 
 type OfflineFrame struct {
-	Level int `json:"level_dbfs"`
+	Level       int    `json:"level_dbfs"`
 	Correlation [4]int `json:"correlation"`
 }

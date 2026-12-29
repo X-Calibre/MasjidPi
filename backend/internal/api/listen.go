@@ -15,7 +15,7 @@ type listenStatusResponse struct {
 	AudioDevice           string `json:"audio_device,omitempty"`
 	PlaybackState         string `json:"playback_state"`
 	PlaybackMessage       string `json:"playback_message,omitempty"`
-	PlaybackError string `json:"playback_error,omitempty"`
+	PlaybackError         string `json:"playback_error,omitempty"`
 	PlaybackURL           string `json:"playback_url,omitempty"`
 	PlaybackEndpoint      string `json:"playback_endpoint,omitempty"`
 	PlaybackFallbackUsed  bool   `json:"playback_fallback_used,omitempty"`
@@ -68,7 +68,7 @@ func (s *Server) listenStatus(w http.ResponseWriter, r *http.Request) {
 		AudioDevice:           playbackStatus.AudioDevice,
 		PlaybackState:         playbackStatus.State,
 		PlaybackMessage:       playbackStatus.Message,
-		PlaybackError: playbackStatus.Error,
+		PlaybackError:         playbackStatus.Error,
 		PlaybackURL:           playbackStatus.URL,
 		PlaybackEndpoint:      playbackStatus.Endpoint,
 		PlaybackFallbackUsed:  playbackStatus.FallbackUsed,

@@ -13,10 +13,10 @@ import (
 )
 
 const (
-	sampleRate = 8000
+	sampleRate   = 8000
 	frameSamples = sampleRate / 10
 	probeSeconds = 45
-	quietLevel = -45
+	quietLevel   = -45
 )
 
 // Fingerprint builds a reference from a locally supplied, known offline clip.
@@ -70,7 +70,7 @@ func describe(pcm []int16) []stream.OfflineFrame {
 		pcm = pcm[frameSamples:]
 		var energy float64
 		for _, v := range x {
-			energy += float64(v)*float64(v)
+			energy += float64(v) * float64(v)
 		}
 		f := stream.OfflineFrame{Level: -100}
 		if energy > 0 {
@@ -78,9 +78,9 @@ func describe(pcm []int16) []stream.OfflineFrame {
 			for i, lag := range []int{1, 2, 4, 8} {
 				var cross float64
 				for j := lag; j < len(x); j++ {
-					cross += float64(x[j])*float64(x[j-lag])
+					cross += float64(x[j]) * float64(x[j-lag])
 				}
-				f.Correlation[i] = int(math.Round(100*cross/energy))
+				f.Correlation[i] = int(math.Round(100 * cross / energy))
 			}
 		}
 		frames = append(frames, f)
@@ -95,7 +95,7 @@ func matches(ref, observed []stream.OfflineFrame) bool {
 	for i, f := range ref {
 		if f.Level > quietLevel {
 			active++
-			offset += observed[i].Level-f.Level
+			offset += observed[i].Level - f.Level
 		}
 	}
 	if active < 20 {
@@ -119,7 +119,7 @@ func matches(ref, observed []stream.OfflineFrame) bool {
 		}
 		distance := 0
 		for j := range f.Correlation {
-			distance += abs(f.Correlation[j]-o.Correlation[j])
+			distance += abs(f.Correlation[j] - o.Correlation[j])
 		}
 		if distance <= 45 {
 			activeMatches++
@@ -136,7 +136,7 @@ func RepeatedMatch(pcm []int16, fp stream.OfflineFingerprint) bool {
 		return false
 	}
 	const phaseStep = frameSamples / 5
-	length := len(fp.Frames)*frameSamples
+	length := len(fp.Frames) * frameSamples
 	first := -1
 	for phase := 0; phase < frameSamples && phase < len(pcm); phase += phaseStep {
 		frames := describe(pcm[phase:])
@@ -144,7 +144,7 @@ func RepeatedMatch(pcm []int16, fp stream.OfflineFingerprint) bool {
 			if !matches(fp.Frames, frames[i:i+len(fp.Frames)]) {
 				continue
 			}
-			pos := phase+i*frameSamples
+			pos := phase + i*frameSamples
 			if first >= 0 && abs(pos-first) >= length {
 				return true
 			}

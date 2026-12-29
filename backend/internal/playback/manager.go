@@ -61,7 +61,7 @@ type OfflineProbe interface {
 }
 
 type Config struct {
-	OfflineProbe OfflineProbe
+	OfflineProbe        OfflineProbe
 	RetryInterval       time.Duration
 	StartupGracePeriod  time.Duration
 	MountStartupDelay   time.Duration
@@ -336,21 +336,21 @@ func (m *Manager) applyAudioDeviceVolume(status *player.Status) error {
 func (m *Manager) Status() Status { m.mu.Lock(); defer m.mu.Unlock(); return m.status }
 
 type runtimeState struct {
-	active         bool
-	activeURL      string
-	selectedID     string
-	selection *stream.Stream
-	probeCancel context.CancelFunc
-	probeResults <-chan probeResult
+	active          bool
+	activeURL       string
+	selectedID      string
+	selection       *stream.Stream
+	probeCancel     context.CancelFunc
+	probeResults    <-chan probeResult
 	preflightPassed bool
-	nextProbe time.Time
-	playingSince time.Time
-	offlineReason string
-	candidates     []string
-	candidateIndex int
-	attemptStarted time.Time
-	nextAttempt    time.Time
-	retryAttempt   int
+	nextProbe       time.Time
+	playingSince    time.Time
+	offlineReason   string
+	candidates      []string
+	candidateIndex  int
+	attemptStarted  time.Time
+	nextAttempt     time.Time
+	retryAttempt    int
 }
 
 func (state *runtimeState) cancelProbe() {

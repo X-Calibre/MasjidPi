@@ -94,7 +94,7 @@ type Controller struct {
 	radioScheduleStop    string
 	activeSource         ActiveSource
 	activeStreamID       string
-	activeRadio *stream.Stream
+	activeRadio          *stream.Stream
 	masjidOnline         bool
 	lastError            string
 	wake                 chan struct{}

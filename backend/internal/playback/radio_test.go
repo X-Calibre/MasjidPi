@@ -21,7 +21,7 @@ func TestRadioAllEndpointsOfflineRetries(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	mpv := &fakePlayer{playErrors: []error{errors.New("primary failed"), errors.New("fallback failed")}}
-	m := New(mpv, Config{RetryInterval: 300*time.Millisecond, StatusCheckInterval: 5*time.Millisecond})
+	m := New(mpv, Config{RetryInterval: 300 * time.Millisecond, StatusCheckInterval: 5 * time.Millisecond})
 	m.Start(ctx)
 	m.Play(stream.Stream{ID: "radio-test", Kind: stream.KindRadio, URL: "primary", FallbackURLs: []string{"fallback"}})
 	waitFor(t, time.Second, func() bool { return m.Status().State == string(StateOffline) })
@@ -38,13 +38,13 @@ func TestRadioKnownAnnouncementNeverOpensAudio(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	mpv := &fakePlayer{}
-	m := New(mpv, Config{OfflineProbe: scriptedRadioProbe{offline: true}, RetryInterval: 30*time.Millisecond})
+	m := New(mpv, Config{OfflineProbe: scriptedRadioProbe{offline: true}, RetryInterval: 30 * time.Millisecond})
 	m.Start(ctx)
 	m.Play(stream.Stream{ID: "radio-test", Kind: stream.KindRadio, URL: "primary", FallbackURLs: []string{"fallback"}, OfflineFingerprints: []stream.OfflineFingerprint{{}}})
 	waitFor(t, time.Second, func() bool { return m.Status().State == string(StateOffline) })
 	m.Stop()
 	waitFor(t, time.Second, func() bool { return m.Status().State == string(StateIdle) })
-	time.Sleep(100*time.Millisecond)
+	time.Sleep(100 * time.Millisecond)
 	if mpv.playCount() != 0 {
 		t.Fatal("known offline announcement must not be sent to audio output")
 	}
@@ -60,7 +60,7 @@ func TestRadioKnownAnnouncementTriesHealthyAlternate(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	mpv := &fakePlayer{}
-	m := New(mpv, Config{OfflineProbe: fallbackRadioProbe{}, StatusCheckInterval: 5*time.Millisecond})
+	m := New(mpv, Config{OfflineProbe: fallbackRadioProbe{}, StatusCheckInterval: 5 * time.Millisecond})
 	m.Start(ctx)
 	m.Play(stream.Stream{ID: "radio-test", Kind: stream.KindRadio, URL: "primary", FallbackURLs: []string{"fallback"}, OfflineFingerprints: []stream.OfflineFingerprint{{}}})
 	waitFor(t, time.Second, func() bool { return m.Status().State == string(StatePlaying) })
@@ -73,7 +73,7 @@ func TestRadioKnownAnnouncementTriesHealthyAlternate(t *testing.T) {
 }
 
 type blockingRadioProbe struct {
-	started chan struct{}
+	started   chan struct{}
 	cancelled chan struct{}
 }
 
@@ -89,7 +89,7 @@ func TestRadioProbeCancelledWhenMasjidTakesPriority(t *testing.T) {
 	defer cancel()
 	probe := blockingRadioProbe{started: make(chan struct{}), cancelled: make(chan struct{})}
 	mpv := &fakePlayer{}
-	m := New(mpv, Config{OfflineProbe: probe, StatusCheckInterval: 5*time.Millisecond})
+	m := New(mpv, Config{OfflineProbe: probe, StatusCheckInterval: 5 * time.Millisecond})
 	m.Start(ctx)
 	m.Play(stream.Stream{ID: "radio-test", Kind: stream.KindRadio, URL: "primary", OfflineFingerprints: []stream.OfflineFingerprint{{}}})
 	select {

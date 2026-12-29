@@ -9,11 +9,11 @@ import (
 	"github.com/X-Calibre/MasjidFrame/backend/internal/stream"
 )
 
-const radioProbeInterval = 5*time.Minute
+const radioProbeInterval = 5 * time.Minute
 
 type probeResult struct {
 	offline bool
-	err error
+	err     error
 }
 
 func (m *Manager) startProbe(ctx context.Context, state *runtimeState, selected *stream.Stream, endpoint string) {

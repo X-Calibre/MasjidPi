@@ -14,7 +14,7 @@ func monitorRadioCatalogue(ctx context.Context, catalogue *radio.RemoteCatalogue
 	Warn(string, ...any)
 }) {
 	// Defer the first check to allow network initialisation and first-run setup.
-	timer := time.NewTimer(2*time.Minute)
+	timer := time.NewTimer(2 * time.Minute)
 	defer timer.Stop()
 	for {
 		select {
@@ -30,7 +30,7 @@ func monitorRadioCatalogue(ctx context.Context, catalogue *radio.RemoteCatalogue
 				controller.RefreshRadioCatalogue(stations)
 				log.Info("Verified radio catalogue updated", "stations", len(stations))
 			}
-			timer.Reset(24*time.Hour)
+			timer.Reset(24 * time.Hour)
 		}
 	}
 }

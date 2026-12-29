@@ -14,8 +14,8 @@ func fixture(seed int64) []int16 {
 		filter := rng.Intn(8)
 		last := 0
 		for i := 0; i < frameSamples; i++ {
-			x := rng.Intn(2*amplitude)-amplitude
-			last = (last*filter+x*(8-filter))/8
+			x := rng.Intn(2*amplitude) - amplitude
+			last = (last*filter + x*(8-filter)) / 8
 			pcm[frame*frameSamples+i] = int16(last)
 		}
 	}
@@ -35,7 +35,7 @@ func TestOfflineFingerprint(t *testing.T) {
 	}
 	for _, test := range []struct {
 		name string
-		pcm []int16
+		pcm  []int16
 		want bool
 	}{
 		{"two matches with gain and alignment", repeated, true},

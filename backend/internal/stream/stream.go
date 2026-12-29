@@ -19,12 +19,12 @@ const (
 )
 
 type Stream struct {
-	ID           string   `json:"id"`
-	Kind         Kind     `json:"kind,omitempty"`
-	Name         string   `json:"name"`
-	Location     string   `json:"location,omitempty"`
-	URL          string   `json:"url"`
-	FallbackURLs []string `json:"fallback_urls,omitempty"`
+	ID                  string               `json:"id"`
+	Kind                Kind                 `json:"kind,omitempty"`
+	Name                string               `json:"name"`
+	Location            string               `json:"location,omitempty"`
+	URL                 string               `json:"url"`
+	FallbackURLs        []string             `json:"fallback_urls,omitempty"`
 	OfflineFingerprints []OfflineFingerprint `json:"offline_fingerprints,omitempty"`
 }
 

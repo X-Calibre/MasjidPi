@@ -44,7 +44,7 @@ type Controller struct {
 	now             func() time.Time
 	preparer        BundlePreparer
 	artifactCleaner PreparedArtifactCleaner
-	preparing       bool
+	preparing       *preparationJob
 	installer       UpdateInstaller
 	rebooter        DeviceRebooter
 	installing      bool
@@ -64,6 +64,7 @@ func (c *Controller) SetPlatform(platform UpdatePlatform) {
 func (c *Controller) viewState(state State) State {
 	state.CurrentVersion = c.currentVersion
 	state.Platform = c.platform
+	state.ImmediateInstall = nil
 	if c.platform != nil && !c.platform.Supported {
 		clearAvailableRelease(&state)
 		state.LastCheckError = ""
@@ -156,6 +157,15 @@ func (c *Controller) Check(
 		return c.viewState(state), nil
 	}
 
+	// Never allow discovery to discard an install that was reserved while a
+	// status/check request was in flight.
+	if state.Installation != nil {
+		switch state.Installation.Status {
+		case InstallStatusInstalling, InstallStatusRebootPending, InstallStatusProbation:
+			return c.viewState(state), nil
+		}
+	}
+
 	now := c.now().UTC()
 	state.CurrentVersion = c.currentVersion
 	state.LastCheckedAt = timePointer(now)
@@ -217,9 +227,22 @@ func (c *Controller) Check(
 	return c.saveState(state)
 }
 
+type preparationJob struct {
+	version string
+	done    chan struct{}
+	err     error
+}
+
 // Prepare downloads and verifies the currently available release. It never
-// installs the bundle or changes boot state.
+// installs the bundle or changes boot state. Concurrent callers join the
+// existing preparation instead of starting another download.
 func (c *Controller) Prepare(ctx context.Context) (State, error) {
+	return c.PrepareForVersion(ctx, "")
+}
+
+// PrepareForVersion pins an interactive request to the release the user
+// approved. A changed release cannot be prepared on behalf of that request.
+func (c *Controller) PrepareForVersion(ctx context.Context, expectedVersion string) (result State, resultErr error) {
 	c.mu.Lock()
 
 	state, err := c.store.Load()
@@ -238,16 +261,31 @@ func (c *Controller) Prepare(ctx context.Context) (State, error) {
 		c.mu.Unlock()
 		return view, fmt.Errorf("updates: no release is available to prepare")
 	}
+	if expectedVersion != "" && state.AvailableRelease.Version != expectedVersion {
+		view := c.viewState(state)
+		c.mu.Unlock()
+		return view, fmt.Errorf("updates: available release changed before download")
+	}
 	if state.Download != nil && state.Download.Status == DownloadStatusVerified &&
 		state.Download.Version == state.AvailableRelease.Version {
 		view := c.viewState(state)
 		c.mu.Unlock()
 		return view, nil
 	}
-	if c.preparing {
+	if job := c.preparing; job != nil {
 		view := c.viewState(state)
+		version := state.AvailableRelease.Version
 		c.mu.Unlock()
-		return view, nil
+		if job.version != version {
+			return view, fmt.Errorf("updates: another release is being downloaded; try again later")
+		}
+		select {
+		case <-ctx.Done():
+			return view, ctx.Err()
+		case <-job.done:
+			latest, err := c.Status()
+			return latest, errors.Join(job.err, err)
+		}
 	}
 	if c.preparer == nil {
 		view := c.viewState(state)
@@ -268,14 +306,19 @@ func (c *Controller) Prepare(ctx context.Context) (State, error) {
 	}
 	release := *state.AvailableRelease
 	preparer := c.preparer
-	c.preparing = true
+	job := &preparationJob{version: release.Version, done: make(chan struct{})}
+	c.preparing = job
 	c.mu.Unlock()
 
 	artifact, prepareErr := preparer.Prepare(ctx, release)
 
 	c.mu.Lock()
-	defer c.mu.Unlock()
-	c.preparing = false
+	defer func() {
+		job.err = resultErr
+		c.preparing = nil
+		close(job.done)
+		c.mu.Unlock()
+	}()
 	state, loadErr := c.store.Load()
 	if loadErr != nil {
 		return State{}, loadErr
@@ -381,6 +424,7 @@ func (c *Controller) saveState(
 ) (State, error) {
 	// Platform capability is runtime-only; never persist it.
 	state.Platform = nil
+	state.ImmediateInstall = nil
 	if err := c.store.Save(state); err != nil {
 		return c.viewState(state), err
 	}

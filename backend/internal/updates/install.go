@@ -68,9 +68,18 @@ type installJob struct {
 func (c *Controller) StartInstall(
 	conditions InstallConditions,
 ) (State, error) {
+	return c.StartInstallWithBeforeStage(conditions, nil)
+}
+
+// StartInstallWithBeforeStage reserves the verified installation first, then
+// runs the application-side playback interruption before staging begins.
+func (c *Controller) StartInstallWithBeforeStage(conditions InstallConditions, beforeStage func()) (State, error) {
 	state, job, err := c.beginInstall(conditions)
 	if err != nil {
 		return state, err
+	}
+	if beforeStage != nil {
+		beforeStage()
 	}
 	go func() {
 		_, _ = c.runInstall(context.Background(), job)

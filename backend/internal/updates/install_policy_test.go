@@ -151,3 +151,26 @@ func TestEvaluateInstallBlocksActiveTrialAndConfirmedRelease(t *testing.T) {
 		})
 	}
 }
+
+func TestImmediateRequestPinsVersionAndRetainsApprovalAtStaging(t *testing.T) {
+	now := time.Date(2026, 9, 16, 12, 0, 0, 0, time.UTC)
+	state := installableState(now)
+	conditions := InstallConditions{Now: now, Immediate: true, RequireApproval: true, ExpectedVersion: state.AvailableRelease.Version}
+	state.Download = nil
+	if decision := EvaluateInstallRequest(state, conditions); !decision.Allowed {
+		t.Fatalf("approved preparation was blocked: %+v", decision)
+	}
+	if decision := EvaluateInstall(state, conditions); decision.Allowed {
+		t.Fatalf("unverified staging was allowed: %+v", decision)
+	}
+	state = installableState(now)
+	state.ApprovedAt = nil
+	if decision := EvaluateInstall(state, conditions); decision.Allowed || !strings.Contains(decision.Reason, "approval") {
+		t.Fatalf("withdrawn approval was ignored: %+v", decision)
+	}
+	state = installableState(now)
+	conditions.ExpectedVersion = "v1.7.1"
+	if decision := EvaluateInstall(state, conditions); decision.Allowed || !strings.Contains(decision.Reason, "changed") {
+		t.Fatalf("changed version was accepted: %+v", decision)
+	}
+}

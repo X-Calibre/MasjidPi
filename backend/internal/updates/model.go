@@ -62,21 +62,37 @@ type InstallationState struct {
 	Attempts     []InstallAttempt `json:"attempts,omitempty"`
 }
 
+const (
+	ImmediateInstallPreparing = "preparing"
+	ImmediateInstallBlocked   = "blocked"
+	ImmediateInstallFailed    = "failed"
+)
+
+// ImmediateInstallState describes a live user's request to install after
+// verification. It is never persisted: a process restart must not resume an
+// interactive request to interrupt playback and reboot without fresh consent.
+type ImmediateInstallState struct {
+	Version   string `json:"version"`
+	Status    string `json:"status"`
+	LastError string `json:"last_error,omitempty"`
+}
+
 // State is persisted in shared appliance storage. Later orchestration stages
 // can extend this versioned schema with download and installation state.
 type State struct {
-	SchemaVersion    int                `json:"schema_version"`
-	CurrentVersion   string             `json:"current_version,omitempty"`
-	Platform         *UpdatePlatform    `json:"platform,omitempty"`
-	AvailableRelease *Release           `json:"available_release,omitempty"`
-	FirstDetectedAt  *time.Time         `json:"first_detected_at,omitempty"`
-	ApprovalDeadline *time.Time         `json:"approval_deadline,omitempty"`
-	ApprovedAt       *time.Time         `json:"approved_at,omitempty"`
-	PostponedUntil   *time.Time         `json:"postponed_until,omitempty"`
-	Download         *DownloadState     `json:"download,omitempty"`
-	Installation     *InstallationState `json:"installation,omitempty"`
-	LastCheckedAt    *time.Time         `json:"last_checked_at,omitempty"`
-	LastCheckError   string             `json:"last_check_error,omitempty"`
+	SchemaVersion    int                    `json:"schema_version"`
+	CurrentVersion   string                 `json:"current_version,omitempty"`
+	Platform         *UpdatePlatform        `json:"platform,omitempty"`
+	ImmediateInstall *ImmediateInstallState `json:"immediate_install,omitempty"`
+	AvailableRelease *Release               `json:"available_release,omitempty"`
+	FirstDetectedAt  *time.Time             `json:"first_detected_at,omitempty"`
+	ApprovalDeadline *time.Time             `json:"approval_deadline,omitempty"`
+	ApprovedAt       *time.Time             `json:"approved_at,omitempty"`
+	PostponedUntil   *time.Time             `json:"postponed_until,omitempty"`
+	Download         *DownloadState         `json:"download,omitempty"`
+	Installation     *InstallationState     `json:"installation,omitempty"`
+	LastCheckedAt    *time.Time             `json:"last_checked_at,omitempty"`
+	LastCheckError   string                 `json:"last_check_error,omitempty"`
 }
 
 func DefaultState(currentVersion string) State {
@@ -212,6 +228,11 @@ func (s State) Validate() error {
 
 func cloneState(state State) State {
 	cloned := state
+
+	if state.ImmediateInstall != nil {
+		request := *state.ImmediateInstall
+		cloned.ImmediateInstall = &request
+	}
 
 	if state.Platform != nil {
 		platform := *state.Platform

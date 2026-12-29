@@ -33,7 +33,9 @@ async function render(state) {
     };
     vm.runInNewContext(script, {
         document: {querySelectorAll: () => [widget]},
-        fetch: async () => ({ok: true, json: async () => state})
+        fetch: async () => ({ok: true, json: async () => state}),
+        clearTimeout: () => {},
+        setTimeout: () => 1
     });
     await new Promise(resolve => setImmediate(resolve));
     return selector => widget.querySelector(selector);
@@ -64,6 +66,8 @@ async function main() {
     get = await render({...state, platform: {kind: "appliance_ab", supported: true}});
     assert.equal(get("[data-update-state]").textContent, "v1.7.3 is available");
     assert.equal(get("[data-update-check]").disabled, false);
+    assert.equal(get("[data-update-install]").classList.contains("hidden"), true);
+    get = await render({...state, approved_at: "2026-12-29T10:30:00Z", platform: {kind: "appliance_ab", supported: true}});
     assert.equal(get("[data-update-install]").classList.contains("hidden"), false);
     assert.equal(get("[data-update-error-summary]").textContent, "");
     console.log("Update platform UI tests passed");

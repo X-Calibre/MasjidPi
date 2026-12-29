@@ -75,6 +75,9 @@ func (a *applianceUpdates) scheduleReset(p config.Paths, checkTrial bool, reboot
 }
 
 func (a *applianceUpdates) resetAllowed(ctx context.Context, checkTrial bool) error {
+	if a.immediatePending() {
+		return errors.New("Wait for the software update and verification to finish.")
+	}
 	state, err := a.Controller.Status()
 	if err != nil {
 		return errors.New("Could not verify update status.")

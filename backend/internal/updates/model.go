@@ -23,14 +23,19 @@ const (
 	FailureHistoryRetention    = 90 * 24 * time.Hour
 )
 
-// Release identifies a complete signed appliance update and its detached
-// signature.
+// Release identifies a stable update and the integrity material required for
+// its platform. Existing A/B state has no Architecture and uses a minisign
+// signature; standalone application packages have an architecture and digests.
 type Release struct {
-	Version      string    `json:"version"`
-	PublishedAt  time.Time `json:"published_at"`
-	PageURL      string    `json:"page_url"`
-	BundleURL    string    `json:"bundle_url"`
-	SignatureURL string    `json:"signature_url"`
+	Version        string    `json:"version"`
+	PublishedAt    time.Time `json:"published_at"`
+	PageURL        string    `json:"page_url"`
+	BundleURL      string    `json:"bundle_url"`
+	SignatureURL   string    `json:"signature_url,omitempty"`
+	Architecture   string    `json:"architecture,omitempty"`
+	ArchiveSHA256  string    `json:"archive_sha256,omitempty"`
+	ChecksumURL    string    `json:"checksum_url,omitempty"`
+	ChecksumSHA256 string    `json:"checksum_sha256,omitempty"`
 }
 
 type DownloadState struct {
@@ -38,6 +43,7 @@ type DownloadState struct {
 	Status         string     `json:"status"`
 	BundleBytes    int64      `json:"bundle_bytes,omitempty"`
 	SignatureBytes int64      `json:"signature_bytes,omitempty"`
+	ChecksumBytes  int64      `json:"checksum_bytes,omitempty"`
 	StartedAt      *time.Time `json:"started_at,omitempty"`
 	VerifiedAt     *time.Time `json:"verified_at,omitempty"`
 	LastError      string     `json:"last_error,omitempty"`
@@ -144,12 +150,15 @@ func (s State) Validate() error {
 			"updates: available release publication time is required",
 		)
 	}
-	if release.PageURL == "" ||
-		release.BundleURL == "" ||
-		release.SignatureURL == "" {
-		return fmt.Errorf(
-			"updates: available release URLs are required",
-		)
+	if release.PageURL == "" || release.BundleURL == "" {
+		return fmt.Errorf("updates: available release URLs are required")
+	}
+	if release.Architecture != "" {
+		if err := validateStandaloneRelease(*release); err != nil {
+			return err
+		}
+	} else if release.SignatureURL == "" {
+		return fmt.Errorf("updates: available release URLs are required")
 	}
 	if s.FirstDetectedAt == nil {
 		return fmt.Errorf(

@@ -209,7 +209,7 @@ func (c *Controller) Check(
 	}
 
 	if state.AvailableRelease == nil ||
-		state.AvailableRelease.Version != release.Version {
+		!sameArtifact(*state.AvailableRelease, release) {
 		detected := now
 		deadline := now.Add(ApprovalPeriod)
 		state.FirstDetectedAt = &detected
@@ -228,7 +228,7 @@ func (c *Controller) Check(
 }
 
 type preparationJob struct {
-	version string
+	release Release
 	done    chan struct{}
 	err     error
 }
@@ -274,9 +274,9 @@ func (c *Controller) PrepareForVersion(ctx context.Context, expectedVersion stri
 	}
 	if job := c.preparing; job != nil {
 		view := c.viewState(state)
-		version := state.AvailableRelease.Version
+		release := *state.AvailableRelease
 		c.mu.Unlock()
-		if job.version != version {
+		if !sameArtifact(job.release, release) {
 			return view, fmt.Errorf("updates: another release is being downloaded; try again later")
 		}
 		select {
@@ -306,7 +306,7 @@ func (c *Controller) PrepareForVersion(ctx context.Context, expectedVersion stri
 	}
 	release := *state.AvailableRelease
 	preparer := c.preparer
-	job := &preparationJob{version: release.Version, done: make(chan struct{})}
+	job := &preparationJob{release: release, done: make(chan struct{})}
 	c.preparing = job
 	c.mu.Unlock()
 
@@ -325,9 +325,10 @@ func (c *Controller) PrepareForVersion(ctx context.Context, expectedVersion stri
 	}
 	state.CurrentVersion = c.currentVersion
 	if state.AvailableRelease == nil ||
-		state.AvailableRelease.Version != release.Version {
+		!sameArtifact(*state.AvailableRelease, release) {
 		_ = os.Remove(artifact.BundlePath)
 		_ = os.Remove(artifact.SignaturePath)
+		_ = os.Remove(artifact.ChecksumPath)
 		return c.viewState(state), fmt.Errorf("updates: available release changed during download")
 	}
 	if prepareErr != nil {
@@ -347,6 +348,7 @@ func (c *Controller) PrepareForVersion(ctx context.Context, expectedVersion stri
 	state.Download.Status = DownloadStatusVerified
 	state.Download.BundleBytes = artifact.BundleBytes
 	state.Download.SignatureBytes = artifact.SignatureBytes
+	state.Download.ChecksumBytes = artifact.ChecksumBytes
 	state.Download.VerifiedAt = &verified
 	state.Download.LastError = ""
 	return c.saveState(state)

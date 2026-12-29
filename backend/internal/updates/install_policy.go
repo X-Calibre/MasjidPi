@@ -40,6 +40,9 @@ func EvaluateInstallRequest(state State, conditions InstallConditions) InstallEv
 	if state.AvailableRelease == nil {
 		return blockedInstall("no update is available")
 	}
+	if state.AvailableRelease.Architecture != "" && state.CurrentVersion == state.AvailableRelease.Version {
+		return blockedInstall("the standalone target version is already running")
+	}
 	if conditions.ExpectedVersion != "" && state.AvailableRelease.Version != conditions.ExpectedVersion {
 		return blockedInstall("the available release has changed; check for updates again")
 	}

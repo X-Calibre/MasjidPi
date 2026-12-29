@@ -292,6 +292,30 @@ func (a *applianceUpdates) runImmediateInstall(request *updates.ImmediateInstall
 	}
 }
 
+// RestartStandalone is the explicit UI action for a completed OS update
+// requiring a restart. It does not stage another package or alter A/B state.
+func (a *applianceUpdates) RestartStandalone(interruptPlayback bool) (updates.State, error) {
+	if !a.installGate.TryLock() {
+		return updates.State{}, errors.New("an update operation is active; try again later")
+	}
+	defer a.installGate.Unlock()
+	if a.resetPending || a.immediatePending() {
+		return updates.State{}, errors.New("another maintenance operation is active")
+	}
+
+	a.mu.RLock()
+	playbackProvider := a.playback
+	boardProvider := a.board
+	now := a.now()
+	a.mu.RUnlock()
+	conditions := currentInstallConditions(now, true, interruptPlayback, playbackProvider, boardProvider)
+	return a.Controller.RequestStandaloneReboot(conditions, func() {
+		if conditions.PlaybackActive && interruptPlayback {
+			playbackProvider.Stop()
+		}
+	})
+}
+
 func (a *applianceUpdates) InstallAutomatic(
 	ctx context.Context,
 	now time.Time,
@@ -306,7 +330,7 @@ func (a *applianceUpdates) InstallAutomatic(
 	}
 
 	state, err := a.Status()
-	if err != nil || !updates.AutomaticInstallDue(state, now) {
+	if err != nil {
 		return state, false, err
 	}
 
@@ -321,7 +345,12 @@ func (a *applianceUpdates) InstallAutomatic(
 		playbackProvider,
 		boardProvider,
 	)
-	if !updates.EvaluateInstall(state, conditions).Allowed {
+	if updates.EvaluateStandaloneReboot(state, conditions).Allowed {
+		state, err := a.Controller.RequestStandaloneReboot(conditions, nil)
+		return state, true, err
+	}
+
+	if !updates.AutomaticInstallDue(state, now) || !updates.EvaluateInstall(state, conditions).Allowed {
 		return state, false, nil
 	}
 

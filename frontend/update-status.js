@@ -69,6 +69,12 @@
         }
         const installation = state?.installation;
         const download = state?.download;
+        if (installation?.reboot_error) {
+            return {
+                summary: "The restart could not be requested. Try Restart now again when safe.",
+                technical: installation.reboot_error
+            };
+        }
         if (installation?.last_error) {
             const standalone = state?.platform?.kind === "standalone";
             return {
@@ -124,6 +130,18 @@
         return ["installing", "reboot_pending", "probation"].includes(state?.installation?.status);
     }
 
+    function standaloneRestartReady(state) {
+        return state?.platform?.kind === "standalone" && state?.platform?.supported === true &&
+            state?.installation?.status === "reboot_pending" &&
+            state?.installation?.standalone?.reboot_required === true;
+    }
+
+    function restartRequested(state) {
+        const requestedAt = new Date(state?.installation?.reboot_requested_at || "").getTime();
+        const elapsed = Date.now() - requestedAt;
+        return Number.isFinite(requestedAt) && elapsed >= 0 && elapsed < 120000;
+    }
+
     function preparingImmediate(state) {
         return state?.immediate_install?.status === "preparing";
     }
@@ -166,9 +184,11 @@
             })[installation?.standalone?.phase] || "Installing…";
         }
         if (installation?.status === "reboot_pending") installationText = state?.platform?.kind === "standalone"
-            ? "Restart required to finish OS updates; reboot when safe."
+            ? restartRequested(state) ? "Restart requested…" : "Restart required to finish OS updates"
             : "Restart pending";
-        if (installation?.status === "probation") installationText = "Health probation in progress";
+        if (installation?.status === "probation") installationText = state?.platform?.kind === "standalone"
+            ? "Checking services after restart…"
+            : "Health probation in progress";
         if (installation?.status === "installed") installationText = "Installed and confirmed";
         if (installation?.status === "rolled_back") installationText = "Rolled back safely";
         if (installation?.status === "failed") installationText = "Installation failed";
@@ -210,10 +230,14 @@
             if (postpone) postpone.disabled = activeInstall || complete || Boolean(widget.updateActionPending);
             const install = widget.querySelector("[data-update-install]");
             if (install) {
-                const available = approved(state) && !activeInstall && !complete;
-                install.classList.toggle("hidden", !available);
-                install.disabled = preparing || activeInstall || !available || Boolean(widget.updateActionPending);
-                install.textContent = preparing ? "Preparing…" : "Install now";
+                const restart = standaloneRestartReady(state);
+                const alreadyRunning = state?.platform?.kind === "standalone" && state?.current_version === release.version;
+                const available = approved(state) && !activeInstall && !complete && !alreadyRunning;
+                install.classList.toggle("hidden", !available && !restart);
+                install.disabled = (restart ? restartRequested(state) : preparing || activeInstall || !available) ||
+                    Boolean(widget.updateActionPending);
+                install.textContent = restart ? restartRequested(state) ? "Restarting…" : "Restart now"
+                    : preparing ? "Preparing…" : "Install now";
             }
         } else {
             if (status) {
@@ -327,9 +351,12 @@
     async function installNow(widget) {
         const button = widget.querySelector("[data-update-install]");
         if (button?.disabled || widget.updateActionPending) return;
+        const restart = standaloneRestartReady(widget.updateState);
         const verified = widget.updateState?.download?.status === "verified";
         const standalone = widget.updateState?.platform?.kind === "standalone";
-        const confirmed = window.confirm(standalone
+        const confirmed = window.confirm(restart
+            ? "Restart now to finish the operating-system update? Active audio will stop; the device will reconnect after restarting."
+            : standalone
             ? "Install this approved update now? Operating-system packages and MasjidFrame will be updated. Audio and network access may be interrupted. A restart may be required."
             : verified
             ? "Install this verified update now? MasjidFrame may stop active audio and will restart automatically."
@@ -338,9 +365,9 @@
         widget.updateActionPending = true;
         stopPolling(widget);
         button.disabled = true;
-        button.textContent = "Preparing…";
+        button.textContent = restart ? "Restarting…" : "Preparing…";
         try {
-            const state = await requestDecision("/api/update/install", {
+            const state = await requestDecision(restart ? "/api/update/restart" : "/api/update/install", {
                 interrupt_playback: true
             });
             widget.updateActionPending = false;

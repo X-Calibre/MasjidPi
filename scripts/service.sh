@@ -7,11 +7,11 @@ install_service() {
     fi
 
     cp "$PROJECT_ROOT/scripts/masjidframe.service" \
-       /etc/systemd/system/
+       /etc/systemd/system/ || return 1
 
-    systemctl daemon-reload
+    systemctl daemon-reload || return 1
 
-    systemctl enable masjidframe
+    systemctl enable masjidframe || return 1
 
     success "Systemd service installed and enabled."
 }
@@ -23,9 +23,9 @@ install_component_services() {
         fi
 
         install -m 0755 "$PROJECT_ROOT/scripts/masjidboard-display.sh" \
-            /opt/masjidframe/bin/masjidboard-display
+            /opt/masjidframe/bin/masjidboard-display || return 1
         install -m 0644 "$PROJECT_ROOT/scripts/masjidframe-display.service" \
-            /etc/systemd/system/masjidframe-display.service
+            /etc/systemd/system/masjidframe-display.service || return 1
 
         if is_raspberry_pi_board; then
             if [[ ! -f "$PROJECT_ROOT/scripts/masjidboard-warmup.sh" || ! -f "$PROJECT_ROOT/scripts/masjidframe-display-warmup.service" ]]; then
@@ -33,9 +33,9 @@ install_component_services() {
             fi
 
             install -m 0755 "$PROJECT_ROOT/scripts/masjidboard-warmup.sh" \
-                /opt/masjidframe/bin/masjidboard-warmup
+                /opt/masjidframe/bin/masjidboard-warmup || return 1
             install -m 0644 "$PROJECT_ROOT/scripts/masjidframe-display-warmup.service" \
-                /etc/systemd/system/masjidframe-display-warmup.service
+                /etc/systemd/system/masjidframe-display-warmup.service || return 1
         else
             systemctl disable --now masjidframe-display-warmup.service >/dev/null 2>&1 || true
             rm -f /etc/systemd/system/masjidframe-display-warmup.service
@@ -46,10 +46,10 @@ install_component_services() {
         rm -f /etc/udev/rules.d/99-masjidframe-appliance-touchscreen.rules
         udevadm control --reload-rules 2>/dev/null || true
 
-        systemctl daemon-reload
-        systemctl enable masjidframe-display.service
+        systemctl daemon-reload || return 1
+        systemctl enable masjidframe-display.service || return 1
         if is_raspberry_pi_board; then
-            systemctl enable masjidframe-display-warmup.service
+            systemctl enable masjidframe-display-warmup.service || return 1
             success "MasjidBoard Raspberry Pi WebKit warm-up service installed and enabled."
         fi
         success "MasjidBoard display service installed and enabled."
@@ -64,7 +64,7 @@ install_component_services() {
         rm -f /opt/masjidframe/bin/masjidboard-warmup
         rm -f /etc/udev/rules.d/99-masjidframe-appliance-touchscreen.rules
         udevadm control --reload-rules 2>/dev/null || true
-        systemctl daemon-reload
+        systemctl daemon-reload || return 1
         systemctl reset-failed masjidframe-display.service 2>/dev/null || true
         systemctl reset-failed masjidframe-display-warmup.service 2>/dev/null || true
     fi
@@ -74,7 +74,7 @@ stop_service() {
 
     if systemctl is-active --quiet masjidframe; then
         info "Stopping MasjidFrame service..."
-        systemctl stop masjidframe
+        systemctl stop masjidframe || return 1
         success "MasjidFrame service stopped."
     fi
 }
@@ -83,7 +83,7 @@ start_service() {
 
     info "Starting MasjidFrame service..."
 
-    systemctl start masjidframe
+    systemctl start masjidframe || return 1
 
     if systemctl is-active --quiet masjidframe; then
         success "MasjidFrame service is running."

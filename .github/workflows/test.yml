@@ -59,6 +59,7 @@ jobs:
           bash tests/installer_runtime_test.sh
           bash tests/installer_update_test.sh
           bash tests/standalone_os_update_test.sh
+          bash tests/standalone_runtime_transaction_test.sh
           bash tests/appliance_update_workspace_test.sh
           bash tests/pi3_slot_tree_test.sh
           bash tests/installer_recovery_test.sh

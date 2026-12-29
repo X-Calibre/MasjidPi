@@ -137,6 +137,7 @@ func New(config Config, dependencies Dependencies) *Server {
 	mux.HandleFunc("/api/update/approve", server.updateApprove)
 	mux.HandleFunc("/api/update/postpone", server.updatePostpone)
 	mux.HandleFunc("/api/update/install", server.updateInstall)
+	mux.HandleFunc("/api/update/restart", server.updateRestart)
 	if config.Installed.Listen {
 		mux.HandleFunc("/api/player/play", server.play)
 		mux.HandleFunc("/api/player/stop", server.stop)

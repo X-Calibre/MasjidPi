@@ -5,9 +5,10 @@ remain unavailable in production while the release safety gate is in place.
 The independent systemd worker, verified bounded extraction, OS/application
 stages, attempt-specific persistent progress and controller reconciliation are
 implemented for integration testing. Before enabling the production route,
-complete interrupted runtime transaction recovery across unexpected power loss,
-reboot controls/post-reboot health validation, headless display preservation
-(issue #134), and end-to-end validation on supported installations.
+validate interrupted runtime transaction recovery across unexpected power loss
+and post-reboot service health on real systems. The durable runtime recovery
+and guarded Restart Now flow are implemented for integration testing. Headless
+display preservation (issue #134) still requires implementation and validation.
 
 ## Scope
 
@@ -53,7 +54,10 @@ transaction, not a new independent background OS-update schedule.
    application, preserving its existing component profile, display mode,
    settings, favourites, network configuration and time zone. Validate the
    running service and enabled components and use the existing application
-   runtime backup/rollback mechanism if validation fails.
+   durable runtime backup/rollback mechanism if validation fails. A boot-time
+   recovery service checks for an interrupted activation before starting the
+   application or display services, restoring the previous runtime and unit
+   snapshot if the activation was not committed.
 6. Reconcile the worker result from durable storage on backend restart.
    Distinguish operating-system failure, application failure/rollback,
    completion and a required/recommended reboot. On a successful update,

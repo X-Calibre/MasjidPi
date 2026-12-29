@@ -43,6 +43,8 @@ func TestStandaloneArchiveExtraction(t *testing.T) {
 		{root + "/scripts/standalone-update.sh", []byte("worker"), tar.TypeReg},
 		{root + "/scripts/packages.sh", []byte("packages"), tar.TypeReg},
 		{root + "/scripts/masjidframe.service", []byte("unit"), tar.TypeReg},
+		{root + "/scripts/standalone-runtime-transaction.sh", []byte("recovery"), tar.TypeReg},
+		{root + "/scripts/masjidframe-standalone-recovery.service", []byte("guard"), tar.TypeReg},
 	}
 	cases := []struct {
 		name   string

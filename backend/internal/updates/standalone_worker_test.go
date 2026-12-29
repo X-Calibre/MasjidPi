@@ -141,10 +141,11 @@ func TestStandaloneWorkerStageOrderAndFailure(t *testing.T) {
 }
 
 type fakeStandaloneInstallWorker struct {
-	job      StandaloneJob
-	progress StandaloneProgress
-	active   bool
-	bootID   string
+	job       StandaloneJob
+	progress  StandaloneProgress
+	active    bool
+	bootID    string
+	healthErr error
 }
 
 func (w *fakeStandaloneInstallWorker) Start(_ context.Context, job StandaloneJob) error {
@@ -172,6 +173,10 @@ func (w *fakeStandaloneInstallWorker) Progress(_ StandaloneJob) (StandaloneProgr
 
 func (w *fakeStandaloneInstallWorker) CurrentBootID() (string, error) {
 	return w.bootID, nil
+}
+
+func (w *fakeStandaloneInstallWorker) PostBootHealth(context.Context, string) error {
+	return w.healthErr
 }
 
 func TestStandaloneControllerReconcilesAfterBackendRestart(t *testing.T) {
@@ -225,6 +230,12 @@ func TestStandaloneControllerReconcilesAfterBackendRestart(t *testing.T) {
 	}
 
 	worker.bootID = "new-boot"
+	worker.healthErr = errors.New("Board not ready yet")
+	state, err = restarted.Status()
+	if err != nil || state.Installation.Status != InstallStatusProbation {
+		t.Fatalf("post-boot component health not checked: %+v, %v", state, err)
+	}
+	worker.healthErr = nil
 	state, err = restarted.Status()
 	if err != nil || state.Installation.Status != InstallStatusInstalled ||
 		state.Installation.Standalone.RebootRequired || !state.Installation.Attempts[0].Succeeded {

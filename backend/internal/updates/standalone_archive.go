@@ -106,6 +106,7 @@ func validateStandalonePackage(root string, release Release) error {
 	for _, name := range []string{
 		"VERSION", "masjidframe", "default.yaml", "catalogue.json", "frontend/index.html",
 		"scripts/standalone-update.sh", "scripts/packages.sh", "scripts/masjidframe.service",
+		"scripts/standalone-runtime-transaction.sh", "scripts/masjidframe-standalone-recovery.service",
 	} {
 		info, err := os.Lstat(filepath.Join(root, name))
 		if err != nil || !info.Mode().IsRegular() || info.Size() == 0 {

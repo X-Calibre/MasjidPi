@@ -14,6 +14,7 @@ type StandaloneInstallWorker interface {
 	Active(context.Context) (bool, error)
 	Progress(StandaloneJob) (StandaloneProgress, error)
 	CurrentBootID() (string, error)
+	PostBootHealth(context.Context, string) error
 }
 
 func (c *Controller) startStandalone(job installJob) (State, error) {
@@ -43,7 +44,7 @@ func (c *Controller) reconcileStandaloneLocked(state State) (State, error) {
 	if c.standalone == nil || c.installing || installation == nil ||
 		installation.PreviousVersion == "" || installation.StartedAt == nil ||
 		state.AvailableRelease == nil || state.AvailableRelease.Architecture == "" ||
-		(installation.Status != InstallStatusInstalling && installation.Status != InstallStatusRebootPending) {
+		(installation.Status != InstallStatusInstalling && installation.Status != InstallStatusRebootPending && installation.Status != InstallStatusProbation) {
 		return state, nil
 	}
 	original := cloneState(state)
@@ -111,11 +112,29 @@ func (c *Controller) reconcileStandaloneLocked(state State) (State, error) {
 				installation.Status = InstallStatusRebootPending
 				return c.persistStandaloneChange(original, state)
 			}
-			// A new boot is now running the intended version. A/B probation
-			// does not apply to standalone systems.
+			// A different boot is necessary, but not sufficient: validate
+			// the new backend and all installed components after boot.
 			installation.Standalone.RebootRequired = false
+			installation.RebootRequestedAt = nil
+			installation.RebootError = ""
+			if installation.PostBootStartedAt == nil {
+				installation.PostBootStartedAt = &finished
+			}
+			healthCtx, healthCancel := context.WithTimeout(context.Background(), 5*time.Second)
+			healthErr := c.standalone.PostBootHealth(healthCtx, job.Release.Version)
+			healthCancel()
+			if healthErr != nil {
+				if finished.Sub(*installation.PostBootStartedAt) >= 10*time.Minute {
+					fail("Standalone post-reboot health checks failed: " + healthErr.Error() + ". OS packages have not been rolled back.")
+				} else {
+					installation.Status = InstallStatusProbation
+				}
+				return c.persistStandaloneChange(original, state)
+			}
 		}
 		installation.Status = InstallStatusInstalled
+		installation.RebootRequestedAt = nil
+		installation.RebootError = ""
 		installation.ConfirmedAt = &finished
 	}
 	return c.persistStandaloneChange(original, state)
@@ -131,4 +150,10 @@ func (c *Controller) persistStandaloneChange(original, state State) (State, erro
 		return original, err
 	}
 	return state, nil
+}
+
+func standaloneFailureAtRunningVersion(state State, currentVersion string) bool {
+	return state.AvailableRelease != nil && state.AvailableRelease.Architecture != "" &&
+		state.Installation != nil && state.Installation.Status == InstallStatusFailed &&
+		state.Installation.Version == currentVersion
 }

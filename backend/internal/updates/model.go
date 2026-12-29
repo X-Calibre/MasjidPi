@@ -58,17 +58,20 @@ type InstallAttempt struct {
 }
 
 type InstallationState struct {
-	Version         string              `json:"version"`
-	Status          string              `json:"status"`
-	StartedAt       *time.Time          `json:"started_at,omitempty"`
-	StagedAt        *time.Time          `json:"staged_at,omitempty"`
-	ConfirmedAt     *time.Time          `json:"confirmed_at,omitempty"`
-	RolledBackAt    *time.Time          `json:"rolled_back_at,omitempty"`
-	LastError       string              `json:"last_error,omitempty"`
-	Attempts        []InstallAttempt    `json:"attempts,omitempty"`
-	PreviousVersion string              `json:"previous_version,omitempty"`
-	StandaloneID    string              `json:"standalone_id,omitempty"`
-	Standalone      *StandaloneProgress `json:"standalone,omitempty"`
+	Version           string              `json:"version"`
+	Status            string              `json:"status"`
+	StartedAt         *time.Time          `json:"started_at,omitempty"`
+	StagedAt          *time.Time          `json:"staged_at,omitempty"`
+	ConfirmedAt       *time.Time          `json:"confirmed_at,omitempty"`
+	RolledBackAt      *time.Time          `json:"rolled_back_at,omitempty"`
+	LastError         string              `json:"last_error,omitempty"`
+	Attempts          []InstallAttempt    `json:"attempts,omitempty"`
+	PreviousVersion   string              `json:"previous_version,omitempty"`
+	StandaloneID      string              `json:"standalone_id,omitempty"`
+	Standalone        *StandaloneProgress `json:"standalone,omitempty"`
+	RebootRequestedAt *time.Time          `json:"reboot_requested_at,omitempty"`
+	RebootError       string              `json:"reboot_error,omitempty"`
+	PostBootStartedAt *time.Time          `json:"post_boot_started_at,omitempty"`
 }
 
 const (
@@ -306,6 +309,14 @@ func cloneState(state State) State {
 		if state.Installation.Standalone != nil {
 			progress := *state.Installation.Standalone
 			cloned.Installation.Standalone = &progress
+		}
+		if state.Installation.RebootRequestedAt != nil {
+			value := *state.Installation.RebootRequestedAt
+			cloned.Installation.RebootRequestedAt = &value
+		}
+		if state.Installation.PostBootStartedAt != nil {
+			value := *state.Installation.PostBootStartedAt
+			cloned.Installation.PostBootStartedAt = &value
 		}
 		cloned.Installation.Attempts = append([]InstallAttempt(nil), state.Installation.Attempts...)
 		if state.Installation.StartedAt != nil {

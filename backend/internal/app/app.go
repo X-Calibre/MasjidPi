@@ -101,6 +101,7 @@ func Run() error {
 			Architecture: platform.Architecture,
 		})
 		updateController.SetStandaloneWorker(updates.StandaloneWorker{Directory: paths.UpdateDownloads})
+		updateController.SetStandaloneRebooter(updates.CommandRebooter{})
 	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)

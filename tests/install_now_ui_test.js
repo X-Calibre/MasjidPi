@@ -143,7 +143,36 @@ async function main() {
     });
     assert.equal(ui.node(installSelector).disabled, false);
     assert.match(ui.node("[data-update-error-summary]").textContent, /verification failed/);
-    console.log("Install Now UI lifecycle tests passed");
+    const rebootPending = {
+        ...approved,
+        current_version: "v1.7.3",
+        platform: {kind: "standalone", supported: true},
+        installation: {
+            version: "v1.7.3", status: "reboot_pending",
+            standalone: {reboot_required: true}
+        }
+    };
+    ui = await fixture(rebootPending);
+    assert.equal(ui.node(installSelector).classList.contains("hidden"), false);
+    assert.equal(ui.node(installSelector).disabled, false);
+    assert.equal(ui.node(installSelector).textContent, "Restart now");
+    ui.respond({
+        ...rebootPending,
+        installation: {...rebootPending.installation, reboot_requested_at: new Date().toISOString()}
+    });
+    await ui.node(installSelector).click();
+    await flush();
+    assert.match(ui.confirmations[0], /Restart now/);
+    assert.equal(ui.requestLog.at(-1).url, "/api/update/restart");
+    assert.equal(JSON.parse(ui.requestLog.at(-1).options.body).interrupt_playback, true);
+    assert.equal(ui.node(installSelector).disabled, true);
+    ui.changeState({...rebootPending, installation: {version: "v1.7.3", status: "probation"}});
+    await ui.poll();
+    assert.match(ui.node("[data-update-installation]").textContent, /Checking services after restart/);
+    ui.changeState({...rebootPending, installation: {version: "v1.7.3", status: "installed"}});
+    await ui.poll();
+    assert.equal(ui.node(installSelector).classList.contains("hidden"), true);
+    console.log("Install Now and Restart Now UI lifecycle tests passed");
 }
 
 main().catch(error => {

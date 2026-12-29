@@ -99,6 +99,12 @@ func (c *Controller) SetStandaloneWorker(worker StandaloneInstallWorker) {
 	c.standalone = worker
 }
 
+func (c *Controller) SetStandaloneRebooter(rebooter DeviceRebooter) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.rebooter = rebooter
+}
+
 func (c *Controller) SetInstaller(
 	installer UpdateInstaller,
 	rebooter DeviceRebooter,
@@ -212,7 +218,9 @@ func (c *Controller) Check(
 	}
 
 	if !found {
-		clearAvailableRelease(&state)
+		if !standaloneFailureAtRunningVersion(state, c.currentVersion) {
+			clearAvailableRelease(&state)
+		}
 		state.LastCheckError = ""
 		return c.saveState(state)
 	}
@@ -237,7 +245,9 @@ func (c *Controller) Check(
 	}
 
 	if !newer {
-		clearAvailableRelease(&state)
+		if !standaloneFailureAtRunningVersion(state, c.currentVersion) {
+			clearAvailableRelease(&state)
+		}
 		state.LastCheckError = ""
 		return c.saveState(state)
 	}

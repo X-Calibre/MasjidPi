@@ -13,6 +13,7 @@ source "$SCRIPT_DIR/service.sh"
 source "$SCRIPT_DIR/selftest.sh"
 source "$SCRIPT_DIR/update.sh"
 source "$SCRIPT_DIR/preflight.sh"
+source "$SCRIPT_DIR/standalone-runtime-transaction.sh"
 
 SOURCE_MODE=false
 RELEASE_DIR="$PROJECT_ROOT"
@@ -32,6 +33,12 @@ validate_web_update() {
        ! -e /usr/share/masjidframe/update/masjidframe-update.pub ]] || die "A/B appliance markers detected."
     ! mountpoint -q /persistent || die "Persistent appliance partition detected."
     [[ ! -e "$UPDATE_MARKER" && ! -e "$UPDATE_BACKUP" ]] || die "An interrupted runtime update requires recovery before continuing."
+    [[ -x /usr/local/sbin/masjidframe-standalone-recover &&
+       "$(/usr/local/sbin/masjidframe-standalone-recover --format-version)" == 1 ]] ||
+        die "Standalone recovery guard is missing or incompatible."
+    systemctl is-active --quiet masjidframe-standalone-recovery.service ||
+        die "Standalone recovery guard is not active."
+    standalone_tx_preflight || die "Standalone runtime recovery preflight failed."
 
     [[ "$(<"$RELEASE_DIR/VERSION")" == "$RELEASE_VERSION" &&
        -x "$RELEASE_DIR/masjidframe" ]] || die "Verified application package is incomplete or has the wrong version."
@@ -92,7 +99,7 @@ main() {
         application)
             trap cleanup_update EXIT
             prepare_update
-            activate_update "$RELEASE_VERSION"
+            activate_standalone_update "$RELEASE_VERSION"
             ;;
         *) die "Unknown standalone worker stage." ;;
     esac

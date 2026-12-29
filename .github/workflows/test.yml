@@ -29,7 +29,9 @@ jobs:
 
       - name: Check Go formatting
         working-directory: backend
-        run: test -z "$(gofmt -l .)"
+        run: |
+          gofmt -d .
+          test -z "$(gofmt -l .)"
 
       - name: Run Go vet
         working-directory: backend

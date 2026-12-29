@@ -126,7 +126,7 @@ func TestStandaloneArtifactDownloadsAndVerifies(t *testing.T) {
 			downloader := StandaloneDownloader{
 				Directory:    t.TempDir(),
 				Architecture: architecture,
-				HTTPClient:             &http.Client{
+				HTTPClient:   &http.Client{
 					Transport: standaloneTestTransport(func(request *http.Request) (*http.Response, error) {
 						var content string
 						switch request.URL.String() {

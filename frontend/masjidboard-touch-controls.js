@@ -281,6 +281,7 @@
 
     function renderStatus() {
         renderAudioOutputs();
+        const masjidUnknown = Boolean(status?.masjid_id) && status.masjid_availability === "unknown";
         if (!status) {
             statusBadge.textContent = "Offline";
             statusBadge.className = "appliance-listen-badge error";
@@ -300,7 +301,9 @@
             statusBadge.textContent = "Masjid";
             statusBadge.className = "appliance-listen-badge";
             nowPlaying.textContent = status.active_stream_name || status.masjid_name || "Selected Masjid";
-            detail.textContent = status.radio_name ? `${status.radio_name} is standing by.` : "Radio will resume when the Masjid broadcast ends.";
+            detail.textContent = masjidUnknown
+                ? "Continuing existing Masjid playback."
+                : status.radio_name ? `${status.radio_name} is standing by.` : "Radio will resume when the Masjid broadcast ends.";
         } else if (status.active_source === "radio") {
             statusBadge.textContent = status.playback_state === "offline" ? "Station temporarily offline" : "Radio";
             statusBadge.className = status.playback_state === "playing" ? "appliance-listen-badge" : "appliance-listen-badge waiting";
@@ -316,6 +319,13 @@
                 ? `${status.radio_name || "Radio"} resumes in ${formatResumeCountdown(status.radio_resume_at)}`
                 : "No source currently playing";
             detail.textContent = status.radio_resume_pending ? "Post-Masjid Radio delay is active." : "Waiting for an available source.";
+        }
+
+        if (status?.listening && masjidUnknown) {
+            const warning = status.masjid_status_feed === "unavailable"
+                ? "LiveMasjid status feed unavailable; reconnecting."
+                : "Awaiting a fresh Masjid status.";
+            detail.textContent = `${detail.textContent} ${warning}`;
         }
 
         if (status) {
@@ -352,7 +362,7 @@
         radioModeDetail.textContent = status?.radio_mode === "play_now" ? "Play Now override active"
             : status?.radio_mode === "stopped" ? "Radio remains stopped until another mode is selected"
             : status?.radio_schedule_enabled ? `Scheduled ${status.radio_schedule_start}–${status.radio_schedule_stop}`
-            : "Scheduled mode · Radio may play whenever the Masjid is offline";
+            : "Scheduled mode · Radio plays when no Masjid broadcast has priority";
         renderSources();
         renderThemes();
         renderDisplaySettings();

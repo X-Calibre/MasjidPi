@@ -38,6 +38,9 @@ func TestListenStatusIncludesActiveAudioDevice(t *testing.T) {
 	if err := json.NewDecoder(response.Body).Decode(&status); err != nil {
 		t.Fatalf("decode response: %v", err)
 	}
+	if status.MasjidAvailability != listen.MasjidUnknown || status.MasjidStatusFeed != "unknown" || status.MasjidOnline {
+		t.Fatalf("unexpected masjid availability: %+v", status)
+	}
 	if status.AudioDevice != audioDevice {
 		t.Fatalf("audio device = %q, want %q", status.AudioDevice, audioDevice)
 	}

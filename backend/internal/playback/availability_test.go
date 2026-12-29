@@ -194,3 +194,23 @@ func TestOverdueMountStartupSurvivesStatusTick(t *testing.T) {
 		t.Fatalf("overdue startup bypassed retry delay: delay=%v scheduled=%v", delay, ok)
 	}
 }
+
+func TestListenOutputMasjidPlaybackViability(t *testing.T) {
+	manager := New(&fakePlayer{}, Config{})
+	output := NewListenOutput(manager)
+	manager.Play(stream.Stream{ID: "one", URL: "relay://one"})
+	for _, state := range []State{StateWaiting, StateConnecting, StatePlaying, StateRetrying, StateOffline, StateIdle} {
+		manager.setState(state, "", nil)
+		want := state == StateWaiting || state == StateConnecting || state == StatePlaying
+		if got := output.MasjidPlaybackViable("one"); got != want {
+			t.Fatalf("state %s viability = %v, want %v", state, got, want)
+		}
+		if output.MasjidPlaybackViable("different") {
+			t.Fatal("unrelated stream considered viable")
+		}
+	}
+	manager.Stop()
+	if output.MasjidPlaybackViable("one") {
+		t.Fatal("stopped stream considered viable")
+	}
+}

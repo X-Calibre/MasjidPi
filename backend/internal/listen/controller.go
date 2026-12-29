@@ -32,6 +32,28 @@ type Output interface {
 
 type ActiveSource string
 type RadioMode string
+type MasjidAvailability string
+
+const (
+	MasjidUnknown MasjidAvailability = "unknown"
+	MasjidOnline  MasjidAvailability = "online"
+	MasjidOffline MasjidAvailability = "offline"
+)
+
+// mountAvailability never treats a missing event as a stopped broadcast.
+func mountAvailability(availability Availability, masjid *stream.Stream) MasjidAvailability {
+	if availability == nil || masjid == nil {
+		return MasjidUnknown
+	}
+	available, known, _ := availability.Status(masjid.ID)
+	if !known {
+		return MasjidUnknown
+	}
+	if available {
+		return MasjidOnline
+	}
+	return MasjidOffline
+}
 
 const (
 	ActiveAdhaan ActiveSource = "adhaan"
@@ -45,30 +67,32 @@ const (
 )
 
 type Status struct {
-	Listening               bool         `json:"listening"`
-	MasjidEnabled           bool         `json:"masjid_enabled"`
-	RadioEnabled            bool         `json:"radio_enabled"`
-	ActiveSource            ActiveSource `json:"active_source"`
-	ActiveStreamID          string       `json:"active_stream_id,omitempty"`
-	ActiveStreamName        string       `json:"active_stream_name,omitempty"`
-	MasjidID                string       `json:"masjid_id,omitempty"`
-	MasjidName              string       `json:"masjid_name,omitempty"`
-	MasjidOnline            bool         `json:"masjid_online"`
-	RadioID                 string       `json:"radio_id,omitempty"`
-	RadioName               string       `json:"radio_name,omitempty"`
-	MasjidVolume            int          `json:"masjid_volume"`
-	RadioVolume             int          `json:"radio_volume"`
-	RadioMode               RadioMode    `json:"radio_mode"`
-	RadioResumeDelayMinutes int          `json:"radio_resume_delay_minutes"`
-	RadioResumePending      bool         `json:"radio_resume_pending"`
-	RadioResumeAt           string       `json:"radio_resume_at,omitempty"`
-	AdhaanEnabled           bool         `json:"adhaan_enabled"`
-	AdhaanAvailable         bool         `json:"adhaan_available"`
-	RadioScheduleEnabled    bool         `json:"radio_schedule_enabled"`
-	RadioScheduleStart      string       `json:"radio_schedule_start,omitempty"`
-	RadioScheduleStop       string       `json:"radio_schedule_stop,omitempty"`
-	RadioScheduleAllowsNow  bool         `json:"radio_schedule_allows_now"`
-	Error                   string       `json:"error,omitempty"`
+	Listening               bool               `json:"listening"`
+	MasjidEnabled           bool               `json:"masjid_enabled"`
+	RadioEnabled            bool               `json:"radio_enabled"`
+	ActiveSource            ActiveSource       `json:"active_source"`
+	ActiveStreamID          string             `json:"active_stream_id,omitempty"`
+	ActiveStreamName        string             `json:"active_stream_name,omitempty"`
+	MasjidID                string             `json:"masjid_id,omitempty"`
+	MasjidName              string             `json:"masjid_name,omitempty"`
+	MasjidOnline            bool               `json:"masjid_online"`
+	MasjidAvailability      MasjidAvailability `json:"masjid_availability"`
+	MasjidStatusFeed        string             `json:"masjid_status_feed"`
+	RadioID                 string             `json:"radio_id,omitempty"`
+	RadioName               string             `json:"radio_name,omitempty"`
+	MasjidVolume            int                `json:"masjid_volume"`
+	RadioVolume             int                `json:"radio_volume"`
+	RadioMode               RadioMode          `json:"radio_mode"`
+	RadioResumeDelayMinutes int                `json:"radio_resume_delay_minutes"`
+	RadioResumePending      bool               `json:"radio_resume_pending"`
+	RadioResumeAt           string             `json:"radio_resume_at,omitempty"`
+	AdhaanEnabled           bool               `json:"adhaan_enabled"`
+	AdhaanAvailable         bool               `json:"adhaan_available"`
+	RadioScheduleEnabled    bool               `json:"radio_schedule_enabled"`
+	RadioScheduleStart      string             `json:"radio_schedule_start,omitempty"`
+	RadioScheduleStop       string             `json:"radio_schedule_stop,omitempty"`
+	RadioScheduleAllowsNow  bool               `json:"radio_schedule_allows_now"`
+	Error                   string             `json:"error,omitempty"`
 }
 
 type Controller struct {
@@ -95,7 +119,6 @@ type Controller struct {
 	activeSource         ActiveSource
 	activeStreamID       string
 	activeRadio          *stream.Stream
-	masjidOnline         bool
 	lastError            string
 	wake                 chan struct{}
 }
@@ -151,7 +174,6 @@ func (c *Controller) SetMasjidEnabled(enabled bool) {
 		c.radioEnabled = false
 		c.listening = false
 		c.radioResumeAt = time.Time{}
-		c.masjidOnline = false
 	}
 	c.mu.Unlock()
 	c.notify()
@@ -188,7 +210,8 @@ func (c *Controller) SetRadioMode(mode RadioMode) error {
 		return errors.New("radio is powered off")
 	}
 	if mode == RadioModePlayNow {
-		if c.masjidOnline {
+		if mountAvailability(c.availability, c.selectedMasjid) == MasjidOnline ||
+			(c.activeSource == ActiveMasjid && c.selectedMasjid != nil && c.activeStreamID == c.selectedMasjid.ID) {
 			c.mu.Unlock()
 			return errors.New("masjid is currently online")
 		}
@@ -286,13 +309,26 @@ func (c *Controller) Status() Status {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	allowsNow := !c.radioScheduleEnabled || radioWindowAllows(c.radioClock(time.Now()), c.radioScheduleStart, c.radioScheduleStop)
+	masjidAvailability := MasjidUnknown
+	feed := "unknown"
+	if connection, ok := c.availability.(interface{ Connected() bool }); ok {
+		feed = "unavailable"
+		if connection.Connected() {
+			feed = "connected"
+		}
+	}
+	if c.masjidEnabled && feed != "unavailable" {
+		masjidAvailability = mountAvailability(c.availability, c.selectedMasjid)
+	}
 	status := Status{
 		Listening:               c.listening,
 		MasjidEnabled:           c.masjidEnabled,
 		RadioEnabled:            c.radioEnabled,
 		ActiveSource:            c.activeSource,
 		ActiveStreamID:          c.activeStreamID,
-		MasjidOnline:            c.masjidOnline,
+		MasjidOnline:            masjidAvailability == MasjidOnline,
+		MasjidAvailability:      masjidAvailability,
+		MasjidStatusFeed:        feed,
 		MasjidVolume:            c.masjidVolume,
 		RadioVolume:             c.radioVolume,
 		RadioMode:               c.radioMode,
@@ -361,6 +397,7 @@ func (c *Controller) step() {
 	radioVolume := c.radioVolume
 	availability := c.availability
 	activeSource := c.activeSource
+	activeStreamID := c.activeStreamID
 	resumeAt := c.radioResumeAt
 	resumeDelay := c.radioResumeDelay
 	scheduleEnabled := c.radioScheduleEnabled
@@ -370,14 +407,18 @@ func (c *Controller) step() {
 	playNowScheduleState := c.playNowScheduleState
 	c.mu.Unlock()
 
-	masjidOnline := false
-	if masjidEnabled && masjid != nil && availability != nil {
-		available, known, _ := availability.Status(masjid.ID)
-		masjidOnline = known && available
+	availabilityState := mountAvailability(availability, masjid)
+	masjidOnline := availabilityState == MasjidOnline
+
+	// A lost status feed is not evidence of an ended broadcast. Retain only
+	// the already-selected active masjid while its playback remains viable.
+	// A new selection cannot start from a stale or unknown MQTT status.
+	keepMasjid := false
+	if availabilityState == MasjidUnknown && activeSource == ActiveMasjid && masjid != nil && activeStreamID == masjid.ID {
+		if output, ok := c.output.(interface{ MasjidPlaybackViable(string) bool }); ok {
+			keepMasjid = output.MasjidPlaybackViable(masjid.ID)
+		}
 	}
-	c.mu.Lock()
-	c.masjidOnline = masjidOnline
-	c.mu.Unlock()
 
 	if !listening || !masjidEnabled {
 		c.clearRadioResumeDelay()
@@ -385,10 +426,10 @@ func (c *Controller) step() {
 		return
 	}
 
-	if c.playAdhaan(activeSource, masjidVolume, masjidOnline) {
+	if c.playAdhaan(activeSource, masjidVolume, masjidOnline || keepMasjid) {
 		return
 	}
-	if masjidEnabled && masjidOnline && masjid != nil {
+	if masjidEnabled && (masjidOnline || keepMasjid) && masjid != nil {
 		c.clearRadioResumeDelay()
 		if mode == RadioModePlayNow {
 			c.mu.Lock()

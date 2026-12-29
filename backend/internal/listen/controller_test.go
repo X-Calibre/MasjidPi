@@ -387,3 +387,118 @@ func TestAdhaanInterruptsRadioOnceAndYieldsToMasjid(t *testing.T) {
 		t.Fatal("interrupted recording replayed")
 	}
 }
+
+type statusFeed struct {
+	fakeAvailability
+	connected bool
+}
+
+func (f *statusFeed) Connected() bool { return f.connected }
+
+type viableOutput struct {
+	fakeOutput
+	viable bool
+}
+
+func (o *viableOutput) MasjidPlaybackViable(string) bool { return o.viable }
+
+func TestUnknownMasjidStatusPreservesRadioAndExistingBroadcast(t *testing.T) {
+	feed := &statusFeed{fakeAvailability: fakeAvailability{available: map[string]bool{}}}
+	output := &viableOutput{viable: true}
+	controller := New(feed, output)
+	_ = controller.SelectMasjid(&stream.Stream{ID: "one"})
+	_ = controller.SelectRadio(&stream.Stream{ID: "radio", Kind: stream.KindRadio})
+	controller.Listen()
+	controller.step()
+	if s := controller.Status(); s.ActiveSource != ActiveRadio || s.MasjidAvailability != MasjidUnknown || s.MasjidStatusFeed != "unavailable" || s.MasjidOnline {
+		t.Fatalf("cold boot without MQTT: %+v", s)
+	}
+
+	feed.connected = true
+	controller.step()
+	if s := controller.Status(); s.ActiveSource != ActiveRadio || s.MasjidAvailability != MasjidUnknown || s.MasjidStatusFeed != "connected" {
+		t.Fatalf("connected, awaiting event: %+v", s)
+	}
+	feed.available["one"] = true
+	controller.step()
+	if s := controller.Status(); s.ActiveSource != ActiveMasjid || s.MasjidAvailability != MasjidOnline || !s.MasjidOnline {
+		t.Fatalf("fresh started event: %+v", s)
+	}
+	feed.connected = false
+	delete(feed.available, "one")
+	controller.step()
+	if s := controller.Status(); s.ActiveSource != ActiveMasjid || s.MasjidAvailability != MasjidUnknown || s.RadioResumePending || s.MasjidOnline {
+		t.Fatalf("healthy broadcast interrupted or stale availability: %+v", s)
+	}
+	if len(output.activations) != 2 || output.stops != 0 {
+		t.Fatalf("feed outage restarted audio: %+v", output)
+	}
+	if err := controller.SetRadioMode(RadioModePlayNow); err == nil {
+		t.Fatal("play now must not interrupt retained masjid")
+	}
+	feed.connected = true
+	controller.step()
+	feed.available["one"] = false
+	controller.step()
+	if s := controller.Status(); s.ActiveSource != ActiveNone || s.MasjidAvailability != MasjidOffline || !s.RadioResumePending {
+		t.Fatalf("confirmed stopped event did not apply resume delay: %+v", s)
+	}
+}
+
+func TestUnknownMasjidStatusAfterPlaybackFailureUsesRadioResumePolicy(t *testing.T) {
+	feed := &fakeAvailability{available: map[string]bool{"one": true}}
+	output := &viableOutput{viable: true}
+	controller := New(feed, output)
+	_ = controller.SelectMasjid(&stream.Stream{ID: "one"})
+	_ = controller.SelectRadio(&stream.Stream{ID: "radio", Kind: stream.KindRadio})
+	controller.Listen()
+	controller.step()
+	delete(feed.available, "one")
+	output.viable = false
+	controller.step()
+	if s := controller.Status(); s.ActiveSource != ActiveNone || !s.RadioResumePending || s.MasjidAvailability != MasjidUnknown {
+		t.Fatalf("failed playback did not start resume delay: %+v", s)
+	}
+	controller.radioResumeAt = time.Now().Add(-time.Second)
+	controller.step()
+	if s := controller.Status(); s.ActiveSource != ActiveRadio || s.RadioResumePending {
+		t.Fatalf("radio failed to resume: %+v", s)
+	}
+	if len(output.activations) != 2 {
+		t.Fatalf("unconfirmed masjid restarted: %+v", output.activations)
+	}
+	feed.available["one"] = true
+	controller.step()
+	if s := controller.Status(); s.ActiveSource != ActiveMasjid {
+		t.Fatalf("fresh started event failed to restore masjid priority: %+v", s)
+	}
+}
+
+func TestUnknownAvailabilityRespectsSelectionAndManualStop(t *testing.T) {
+	for _, action := range []string{"select", "stop", "disable"} {
+		t.Run(action, func(t *testing.T) {
+			feed := &fakeAvailability{available: map[string]bool{"one": true}}
+			output := &viableOutput{viable: true}
+			controller := New(feed, output)
+			_ = controller.SelectMasjid(&stream.Stream{ID: "one"})
+			controller.Listen()
+			controller.step()
+			delete(feed.available, "one")
+			switch action {
+			case "select":
+				_ = controller.SelectMasjid(&stream.Stream{ID: "two"})
+			case "stop":
+				controller.Stop()
+			case "disable":
+				controller.SetMasjidEnabled(false)
+			}
+			controller.step()
+			if s := controller.Status(); s.ActiveSource != ActiveNone || s.MasjidAvailability != MasjidUnknown {
+				t.Fatalf("old broadcast retained against user action: %+v", s)
+			}
+			if output.stops != 1 || len(output.activations) != 1 {
+				t.Fatalf("unexpected output actions: %+v", output)
+			}
+		})
+	}
+}

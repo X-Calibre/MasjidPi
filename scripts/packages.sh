@@ -36,6 +36,7 @@ install_packages() {
         apt-get "${install_options[@]}" install -y \
             mpv \
             ffmpeg \
+            minisign \
             alsa-utils || return 1
     fi
 
@@ -112,3 +113,4 @@ upgrade_standalone_os() {
 
     success "Operating-system package updates completed."
 }
+

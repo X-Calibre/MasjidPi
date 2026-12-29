@@ -25,6 +25,7 @@ type Stream struct {
 	Location     string   `json:"location,omitempty"`
 	URL          string   `json:"url"`
 	FallbackURLs []string `json:"fallback_urls,omitempty"`
+	OfflineFingerprints []OfflineFingerprint `json:"offline_fingerprints,omitempty"`
 }
 
 // SourceKind returns the stream kind while preserving compatibility with

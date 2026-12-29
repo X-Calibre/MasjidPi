@@ -409,9 +409,15 @@ function renderStatus(status) {
 
     if (status.active_source === "radio") {
         const current = findStream(status.active_stream_id);
-        state.textContent = status.playback_state === "playing" ? "Radio" : status.playback_state;
-        state.className = "status-badge status-playing";
+        state.textContent = status.playback_state === "offline" ? "Station temporarily offline" : status.playback_state === "playing" ? "Radio" : status.playback_state;
+        state.className = status.playback_state === "playing" ? "status-badge status-playing" : "status-badge status-waiting";
         currentStream.textContent = current ? streamLabel(current) : "Selected radio station";
+        if (status.playback_state !== "playing") {
+            sourceExplanation.textContent = status.playback_state === "offline"
+                ? "Retrying automatically. The selected masjid retains priority."
+                : "Connecting to the selected radio station.";
+            return;
+        }
         sourceExplanation.textContent = status.masjid_id
             ? "Radio is playing while the selected masjid is offline. It will stop automatically when the masjid comes online."
             : "Radio is playing. Select a primary masjid to enable automatic priority switching.";

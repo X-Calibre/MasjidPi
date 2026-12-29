@@ -21,6 +21,10 @@
         }
         if (status.active_source === "radio") {
             const name = status.active_stream_name || status.radio_name || "Selected radio station";
+            if (status.playback_state === "offline") {
+                return {kind: "offline", key: `offline:${status.active_stream_id || name}`, name};
+            }
+            if (status.playback_state && status.playback_state !== "playing") return {kind: "none", key: "none"};
             return {kind: "radio", key: `radio:${status.active_stream_id || name}`, name};
         }
         return {kind: "none", key: "none"};
@@ -61,6 +65,7 @@
         }
         if (state.kind === "masjid") return {label: "Masjid now playing", message: state.name};
         if (state.kind === "radio") return {label: "Radio now playing", message: state.name};
+        if (state.kind === "offline") return {label: "Station temporarily offline", message: state.name};
         return null;
     }
 
@@ -85,7 +90,7 @@
         const next = sourceState(status);
         currentState = next;
 
-        if (next.kind === "waiting") {
+        if (next.kind === "waiting" || next.kind === "offline") {
             show(next, true);
         } else if (!initialised) {
             hide();
@@ -114,3 +119,4 @@
     setInterval(poll, pollIntervalMs);
     poll();
 })();
+

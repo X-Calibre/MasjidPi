@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"reflect"
 	"sync"
 	"time"
 
@@ -93,6 +94,7 @@ type Controller struct {
 	radioScheduleStop    string
 	activeSource         ActiveSource
 	activeStreamID       string
+	activeRadio *stream.Stream
 	masjidOnline         bool
 	lastError            string
 	wake                 chan struct{}
@@ -482,7 +484,8 @@ func (c *Controller) clearRadioResumeDelay() {
 
 func (c *Controller) activate(source ActiveSource, selected stream.Stream, volume int) {
 	c.mu.Lock()
-	if c.activeSource == source && c.activeStreamID == selected.ID {
+	if c.activeSource == source && c.activeStreamID == selected.ID &&
+		(source != ActiveRadio || reflect.DeepEqual(c.activeRadio, &selected)) {
 		c.lastError = ""
 		c.mu.Unlock()
 		return
@@ -501,6 +504,11 @@ func (c *Controller) activate(source ActiveSource, selected stream.Stream, volum
 	c.mu.Lock()
 	c.activeSource = source
 	c.activeStreamID = selected.ID
+	if source == ActiveRadio {
+		c.activeRadio = cloneStream(&selected)
+	} else {
+		c.activeRadio = nil
+	}
 	c.lastError = ""
 	c.mu.Unlock()
 }
@@ -524,6 +532,7 @@ func (c *Controller) deactivate() {
 	c.mu.Lock()
 	c.activeSource = ActiveNone
 	c.activeStreamID = ""
+	c.activeRadio = nil
 	c.lastError = ""
 	c.mu.Unlock()
 }
@@ -543,5 +552,28 @@ func cloneStream(selected *stream.Stream) *stream.Stream {
 	}
 	copy := *selected
 	copy.FallbackURLs = append([]string(nil), selected.FallbackURLs...)
+	if len(selected.OfflineFingerprints) > 0 {
+		copy.OfflineFingerprints = append([]stream.OfflineFingerprint(nil), selected.OfflineFingerprints...)
+		for i := range copy.OfflineFingerprints {
+			copy.OfflineFingerprints[i].Frames = append([]stream.OfflineFrame(nil), selected.OfflineFingerprints[i].Frames...)
+		}
+	}
 	return &copy
+}
+
+// RefreshRadioCatalogue updates the selected radio definition without changing
+// the user's selected station or bypassing schedule/masjid priority.
+func (c *Controller) RefreshRadioCatalogue(stations []stream.Stream) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.selectedRadio == nil {
+		return
+	}
+	for _, station := range stations {
+		if station.ID == c.selectedRadio.ID && !reflect.DeepEqual(c.selectedRadio, &station) {
+			c.selectedRadio = cloneStream(&station)
+			c.notifyLocked()
+			return
+		}
+	}
 }

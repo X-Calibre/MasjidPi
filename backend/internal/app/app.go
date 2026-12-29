@@ -129,8 +129,12 @@ func Run() error {
 	if err != nil {
 		return fmt.Errorf("load stream catalogue: %w", err)
 	}
-	streamStore.Replace(radio.Merge(streamStore.All()))
-	log.Info("Loaded stream catalogue", "streams", len(streamStore.All()), "radio_stations", len(radio.Catalogue()))
+	radioCatalogue := radio.NewRemoteCatalogue(filepath.Join(paths.DataRoot, "radio-catalogue.signed.json"))
+	if err := radioCatalogue.Load(ctx); err != nil {
+		log.Warn("Saved radio catalogue invalid; using built-in catalogue", "error", err)
+	}
+	streamStore.ReplaceKind(stream.KindRadio, radioCatalogue.Stations())
+	log.Info("Loaded stream catalogue", "streams", len(streamStore.All()), "radio_stations", len(radioCatalogue.Stations()))
 
 	mpv := player.New(cfg.Player.Socket)
 	if err := mpv.Start(); err != nil {
@@ -160,6 +164,7 @@ func Run() error {
 		return fmt.Errorf("create playback configuration: %w", err)
 	}
 	playbackConfig.Logger = log
+	playbackConfig.OfflineProbe = radio.Probe{}
 
 	playbackManager := playback.New(mpv, playbackConfig)
 	playbackManager.SetAudioDeviceProvider(player.NewALSAAudioDevices("/sys/class/sound", mpv))
@@ -305,6 +310,7 @@ func Run() error {
 		return fmt.Errorf("catalogue refresh interval must be greater than zero")
 	}
 	go monitorCatalogueRefresh(ctx, catalogueRefreshInterval, paths.Catalogue, streamStore, log)
+	go monitorRadioCatalogue(ctx, radioCatalogue, streamStore, listenController, log)
 	return runHTTPServer(ctx, server, log)
 }
 
@@ -363,8 +369,8 @@ func monitorCatalogueRefresh(ctx context.Context, interval time.Duration, catalo
 				log.Warn("Scheduled catalogue update failed", "error", err)
 				continue
 			}
-			streams.Replace(radio.Merge(updated))
-			log.Info("Scheduled catalogue refresh completed", "streams", len(streams.All()), "radio_stations", len(radio.Catalogue()))
+			streams.ReplaceKind(stream.KindMasjid, updated)
+			log.Info("Scheduled catalogue refresh completed", "streams", len(streams.All()))
 		}
 	}
 }

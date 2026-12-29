@@ -181,7 +181,7 @@
             button.dataset.sourceId = item.id;
             button.textContent = label(item);
             button.classList.toggle("selected", item.id === selectedRadioID);
-            button.classList.toggle("playing", status?.active_source === "radio" && item.id === status.active_stream_id);
+            button.classList.toggle("playing", status?.active_source === "radio" && status.playback_state === "playing" && item.id === status.active_stream_id);
             button.setAttribute("role","option");
             button.setAttribute("aria-selected", item.id === selectedRadioID ? "true" : "false");
             radioHost.append(button);
@@ -302,10 +302,13 @@
             nowPlaying.textContent = status.active_stream_name || status.masjid_name || "Selected Masjid";
             detail.textContent = status.radio_name ? `${status.radio_name} is standing by.` : "Radio will resume when the Masjid broadcast ends.";
         } else if (status.active_source === "radio") {
-            statusBadge.textContent = "Radio";
-            statusBadge.className = "appliance-listen-badge";
+            statusBadge.textContent = status.playback_state === "offline" ? "Station temporarily offline" : "Radio";
+            statusBadge.className = status.playback_state === "playing" ? "appliance-listen-badge" : "appliance-listen-badge waiting";
             nowPlaying.textContent = status.active_stream_name || status.radio_name || "Selected Radio station";
-            detail.textContent = "Radio will yield automatically when the Masjid comes online.";
+            detail.textContent = status.playback_state === "offline"
+                ? "Retrying automatically. Masjid audio takes priority."
+                : status.playback_state === "playing" ? "Radio will yield automatically when the Masjid comes online."
+                : "Connecting to the selected radio station.";
         } else {
             statusBadge.textContent = "Waiting";
             statusBadge.className = "appliance-listen-badge waiting";

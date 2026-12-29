@@ -16,6 +16,7 @@ source "$SCRIPT_DIR/github.sh"
 source "$SCRIPT_DIR/runtime.sh"
 source "$SCRIPT_DIR/build.sh"
 source "$SCRIPT_DIR/install_mode.sh"
+source "$SCRIPT_DIR/standalone-display-install.sh"
 source "$SCRIPT_DIR/service.sh"
 source "$SCRIPT_DIR/selftest.sh"
 source "$SCRIPT_DIR/update.sh"
@@ -75,6 +76,7 @@ cleanup_failed_install() {
         fi
 
         stop_service || true
+        remove_standalone_display_monitor || true
         rm -rf "$INSTALL_DIR"
         rm -rf "$UPDATE_STAGING" "$UPDATE_BACKUP"
         rm -f "$UPDATE_MARKER"

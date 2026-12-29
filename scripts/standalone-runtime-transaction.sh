@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Standalone runtime transaction format v1. Installed outside /opt/masjidframe
+# Standalone runtime transaction format v2. Installed outside /opt/masjidframe
 # so the boot recovery unit can run even if the runtime directory is absent.
 # This file is also sourced by the verified standalone update script.
 
@@ -7,7 +7,7 @@ STANDALONE_RUNTIME_TX=/opt/.masjidframe-standalone-transaction
 STANDALONE_RUNTIME=/opt/masjidframe
 STANDALONE_SYSTEMD_DIR=/etc/systemd/system
 STANDALONE_MAINTENANCE_LOCK=/run/lock/masjidframe-update.lock
-STANDALONE_UNITS=(masjidframe.service masjidframe-display.service masjidframe-display-warmup.service)
+STANDALONE_UNITS=(masjidframe.service masjidframe-display.service masjidframe-display-warmup.service masjidframe-display-monitor.service)
 
 standalone_tx_error() {
     printf 'MasjidFrame standalone recovery: %s\n' "$*" >&2
@@ -68,7 +68,7 @@ standalone_tx_begin() {
     # published. It never contains a runtime or any unique recovery data.
     rm -rf -- "$prepared" || return 1
     install -d -m 0700 "$prepared" "$prepared/units" || return 1
-    printf '1\n' > "$prepared/format" || return 1
+    printf '2\n' > "$prepared/format" || return 1
     printf '%s\n' "$previous" > "$prepared/previous-version" || return 1
     printf '%s\n' "$target" > "$prepared/target-version" || return 1
     for unit in "${STANDALONE_UNITS[@]}"; do
@@ -100,7 +100,7 @@ standalone_tx_finish() {
 standalone_tx_restore() {
     local tx="$STANDALONE_RUNTIME_TX" previous target current="" backup_version
     local unit state file temporary
-    [[ -d "$tx" && ! -L "$tx" && -f "$tx/format" && "$(<"$tx/format")" == 1 ]] || return 1
+    [[ -d "$tx" && ! -L "$tx" && -f "$tx/format" && "$(<"$tx/format")" == 2 ]] || return 1
     [[ -f "$tx/previous-version" && -f "$tx/target-version" ]] || return 1
     previous="$(<"$tx/previous-version")"
     target="$(<"$tx/target-version")"
@@ -164,7 +164,7 @@ standalone_tx_restore() {
 standalone_tx_stop_services() {
     local unit
     # Stop screen-related processes first without changing enablement.
-    for unit in masjidframe-display.service masjidframe-display-warmup.service masjidframe.service; do
+    for unit in masjidframe-display-monitor.service masjidframe-display.service masjidframe-display-warmup.service masjidframe.service; do
         if [[ -f "$STANDALONE_SYSTEMD_DIR/$unit" ]] || systemctl is-active --quiet "$unit"; then
             systemctl stop "$unit" || return 1
         fi
@@ -190,7 +190,8 @@ activate_standalone_update() {
     fi
 
     standalone_tx_error "Application update failed; restoring previous runtime and service definitions."
-    if standalone_tx_stop_services && standalone_tx_restore && start_service && run_selftest "$previous"; then
+    if standalone_tx_stop_services && standalone_tx_restore &&
+        STANDALONE_RESTORING=true start_service && STANDALONE_RESTORING=true run_selftest "$previous"; then
         printf 'Previous application runtime validated. Operating-system packages were not rolled back.\n'
     else
         standalone_tx_error "Automatic runtime recovery could not be validated. Inspect the recovery unit journal."
@@ -214,7 +215,7 @@ standalone_recover_at_boot() {
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
     set -Eeuo pipefail
     case "${1:-}" in
-        --format-version) printf '1\n' ;;
+        --format-version) printf '2\n' ;;
         --boot) standalone_recover_at_boot ;;
         *) standalone_tx_error "Expected --boot or --format-version."; exit 1 ;;
     esac

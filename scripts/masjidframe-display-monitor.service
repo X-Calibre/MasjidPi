@@ -1,0 +1,22 @@
+[Unit]
+Description=MasjidFrame standalone display hotplug monitor
+After=local-fs.target masjidframe-standalone-recovery.service
+ConditionPathExists=/opt/masjidframe/bin/masjidframe-display-monitor
+ConditionPathExists=!/usr/local/sbin/masjidframe-ab
+ConditionPathExists=!/usr/local/sbin/masjidframe-update
+ConditionPathExists=!/usr/share/masjidframe/update/masjidframe-update.pub
+ConditionPathExists=!/usr/share/masjidframe/update/release.json
+
+[Service]
+Type=simple
+ExecStart=/opt/masjidframe/bin/masjidframe-display-monitor --monitor
+RuntimeDirectory=masjidframe-display-monitor
+RuntimeDirectoryMode=0755
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=5
+LogRateLimitIntervalSec=30s
+LogRateLimitBurst=20
+
+[Install]
+WantedBy=multi-user.target

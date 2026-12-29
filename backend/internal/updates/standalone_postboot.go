@@ -11,13 +11,17 @@ import (
 )
 
 // PostBootHealth uses local endpoints and systemd only. Internet availability
-// is not a requirement for a healthy installed runtime. Board's existing
-// local-display health checks remain in force until issue #134 is implemented.
+// is not a requirement for a healthy installed runtime. Board's monitor
+// validates a stable local display when connected and a stopped renderer otherwise.
 func (w StandaloneWorker) PostBootHealth(ctx context.Context, version string) error {
 	data, err := os.ReadFile("/etc/masjidframe/components.env")
 	if err != nil {
 		return err
 	}
+	return w.postBootHealth(ctx, version, data, "http://127.0.0.1:8080")
+}
+
+func (w StandaloneWorker) postBootHealth(ctx context.Context, version string, data []byte, baseURL string) error {
 	var profile string
 	for _, line := range strings.Split(string(data), "\n") {
 		if value, found := strings.CutPrefix(line, "MASJIDFRAME_COMPONENTS="); found {
@@ -40,11 +44,17 @@ func (w StandaloneWorker) PostBootHealth(ctx context.Context, version string) er
 	}
 	units := []string{"masjidframe.service", "masjidframe-standalone-recovery.service"}
 	if board {
-		units = append(units, "masjidframe-display.service")
+		units = append(units, "masjidframe-display-monitor.service")
 	}
 	for _, unit := range units {
 		if _, err := w.run(ctx, "/usr/bin/systemctl", "is-active", "--quiet", unit); err != nil {
 			return fmt.Errorf("updates: %s is not active", unit)
+		}
+	}
+
+	if board {
+		if output, err := w.run(ctx, "/opt/masjidframe/bin/masjidframe-display-monitor", "--health"); err != nil {
+			return fmt.Errorf("updates: standalone display health: %s: %w", strings.TrimSpace(string(output)), err)
 		}
 	}
 
@@ -63,7 +73,7 @@ func (w StandaloneWorker) PostBootHealth(ctx context.Context, version string) er
 	}
 	defer client.CloseIdleConnections()
 	for _, endpoint := range endpoints {
-		req, err := http.NewRequestWithContext(ctx, http.MethodGet, "http://127.0.0.1:8080"+endpoint, nil)
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, baseURL+endpoint, nil)
 		if err != nil {
 			return err
 		}

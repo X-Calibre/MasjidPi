@@ -65,6 +65,7 @@ assert_recovered() {
     [[ "$(<"$STANDALONE_SYSTEMD_DIR/masjidframe.service")" == "old main unit" ]]
     [[ "$(<"$STANDALONE_SYSTEMD_DIR/masjidframe-display.service")" == "old display unit" ]]
     [[ "$(<"$STATE/masjidframe-display.service")" == disabled ]]
+    [[ ! -e "$STANDALONE_SYSTEMD_DIR/masjidframe-display-monitor.service" ]]
     [[ "$(<"$SETTINGS")" == "favourites and configuration" ]]
     [[ ! -e "$STANDALONE_RUNTIME_TX" ]]
 }
@@ -90,8 +91,22 @@ mv "$UPDATE_STAGING" "$STANDALONE_RUNTIME"
 printf 'new main unit\n' > "$STANDALONE_SYSTEMD_DIR/masjidframe.service"
 printf 'new display unit\n' > "$STANDALONE_SYSTEMD_DIR/masjidframe-display.service"
 printf 'enabled\n' > "$STATE/masjidframe-display.service"
+printf 'new monitor unit\n' > "$STANDALONE_SYSTEMD_DIR/masjidframe-display-monitor.service"
+printf 'enabled\n' > "$STATE/masjidframe-display-monitor.service"
 standalone_tx_restore
 assert_recovered
+
+# The next release must preserve a previously installed monitor and its
+# enablement, not roll back to unconditional display auto-start.
+reset_fixture
+printf 'old monitor unit\n' > "$STANDALONE_SYSTEMD_DIR/masjidframe-display-monitor.service"
+printf 'enabled\n' > "$STATE/masjidframe-display-monitor.service"
+standalone_tx_begin v1.7.3
+printf 'changed monitor unit\n' > "$STANDALONE_SYSTEMD_DIR/masjidframe-display-monitor.service"
+printf 'disabled\n' > "$STATE/masjidframe-display-monitor.service"
+standalone_tx_restore
+[[ "$(<"$STANDALONE_SYSTEMD_DIR/masjidframe-display-monitor.service")" == "old monitor unit" ]]
+[[ "$(<"$STATE/masjidframe-display-monitor.service")" == enabled ]]
 
 # Interrupted recovery after quarantine, then after restoration of the backup.
 reset_fixture
@@ -133,7 +148,9 @@ if standalone_tx_restore; then exit 1; fi
 install_service() { printf 'new main unit\n' > "$STANDALONE_SYSTEMD_DIR/masjidframe.service"; }
 install_component_services() {
     printf 'new display unit\n' > "$STANDALONE_SYSTEMD_DIR/masjidframe-display.service"
-    printf 'enabled\n' > "$STATE/masjidframe-display.service"
+    printf 'disabled\n' > "$STATE/masjidframe-display.service"
+    printf 'new monitor unit\n' > "$STANDALONE_SYSTEMD_DIR/masjidframe-display-monitor.service"
+    printf 'enabled\n' > "$STATE/masjidframe-display-monitor.service"
 }
 start_service() { :; }
 run_selftest() { [[ "$1" == v1.7.2 ]] || $SELFTEST_NEW; }
@@ -142,6 +159,8 @@ reset_fixture
 activate_standalone_update v1.7.3
 [[ "$(standalone_tx_version "$STANDALONE_RUNTIME")" == v1.7.3 ]]
 [[ ! -e "$STANDALONE_RUNTIME_TX" ]]
+[[ "$(<"$STATE/masjidframe-display-monitor.service")" == enabled ]]
+[[ "$(<"$STATE/masjidframe-display.service")" == disabled ]]
 
 reset_fixture
 SELFTEST_NEW=false

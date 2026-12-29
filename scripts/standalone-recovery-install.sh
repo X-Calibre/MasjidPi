@@ -31,7 +31,7 @@ install_standalone_recovery_guard() {
     install -D -m 0644 "$scripts/masjidframe-standalone-recovery.service" /etc/systemd/system/masjidframe-standalone-recovery.service
     # Dependencies live in drop-ins so old and new runtime service templates
     # always retain the recovery ordering, including after a failed update.
-    for unit in masjidframe.service masjidframe-display.service masjidframe-display-warmup.service; do
+    for unit in masjidframe.service masjidframe-display.service masjidframe-display-warmup.service masjidframe-display-monitor.service; do
         dropin="/etc/systemd/system/$unit.d/90-masjidframe-standalone-recovery.conf"
         install -d -m 0755 "$(dirname "$dropin")"
         cat > "$dropin" <<'CONF'

@@ -7,8 +7,9 @@ stages, attempt-specific persistent progress and controller reconciliation are
 implemented for integration testing. Before enabling the production route,
 validate interrupted runtime transaction recovery across unexpected power loss
 and post-reboot service health on real systems. The durable runtime recovery
-and guarded Restart Now flow are implemented for integration testing. Headless
-display preservation (issue #134) still requires implementation and validation.
+and guarded Restart Now flow are implemented for integration testing. Automatic
+standalone display detection (issue #134) is implemented for integration testing;
+real DRM hotplug and boot/upgrade validation remain necessary.
 
 ## Scope
 
@@ -51,10 +52,12 @@ transaction, not a new independent background OS-update schedule.
    never delete a package lock or interrupt an active dpkg transaction.
    On package failure, report the failure and do not activate the application.
 5. Install component-specific runtime dependencies and stage the verified
-   application, preserving its existing component profile, display mode,
-   settings, favourites, network configuration and time zone. Validate the
+   application, preserving its existing component profile, settings, favourites,
+   network configuration and time zone. For Board the local display is managed
+   automatically according to DRM connector status; headless systems are valid. Validate the
    running service and enabled components and use the existing application
-   durable runtime backup/rollback mechanism if validation fails. A boot-time
+   durable runtime backup/rollback mechanism if validation fails. The monitor
+   unit, local display unit and their enablement are included in the unit snapshot. A boot-time
    recovery service checks for an interrupted activation before starting the
    application or display services, restoring the previous runtime and unit
    snapshot if the activation was not committed.
@@ -83,7 +86,9 @@ The A/B appliance continues to provide whole-image rollback.
 - Application self-test failure and rollback, including durable status
   across backend restart and duplicate install prevention.
 - Existing Listen, Board and combined profiles, including headless Board
-  deployments (issue #134); preserve local configuration and favourites.
+  deployments (issue #134); preserve local configuration and favourites. Test
+  connected/disconnected boot, hotplug, reconnects, headless upgrade and unstable
+  renderer rejection. Headless health never requires an active local display.
 - OS/kernel update requiring a reboot, safe reboot notification and
   successful post-reboot application health.
 - Regression test the existing signed Pi 3B A/B upgrade and ensure the

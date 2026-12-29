@@ -47,6 +47,19 @@ install_component_services() {
         udevadm control --reload-rules 2>/dev/null || true
 
         systemctl daemon-reload || return 1
+        if standalone_display_allowed; then
+            local monitor_scripts="$PROJECT_ROOT/scripts"
+            if [[ "${SOURCE_MODE:-false}" == false && -n "${RELEASE_DIR:-}" ]]; then
+                monitor_scripts="$RELEASE_DIR/scripts"
+            fi
+            if [[ -f "$monitor_scripts/standalone-display-monitor.sh" ||
+                  -f "$monitor_scripts/masjidframe-display-monitor.service" ]]; then
+                install_standalone_display_monitor "$monitor_scripts" || return 1
+                return 0
+            fi
+            # Older official releases do not contain a monitor.
+            remove_standalone_display_monitor || return 1
+        fi
         systemctl enable masjidframe-display.service || return 1
         if is_raspberry_pi_board; then
             systemctl enable masjidframe-display-warmup.service || return 1
@@ -54,6 +67,7 @@ install_component_services() {
         fi
         success "MasjidBoard display service installed and enabled."
     else
+        remove_standalone_display_monitor || return 1
         if systemctl list-unit-files masjidframe-display.service >/dev/null 2>&1; then
             systemctl disable --now masjidframe-display.service || true
         fi
@@ -72,6 +86,7 @@ install_component_services() {
 
 stop_service() {
 
+    stop_standalone_display || return 1
     if systemctl is-active --quiet masjidframe; then
         info "Stopping MasjidFrame service..."
         systemctl stop masjidframe || return 1
@@ -94,6 +109,16 @@ start_service() {
     fi
 
     if $INSTALL_BOARD; then
+        if standalone_display_monitor_installed; then
+            info "Starting standalone Board display monitor..."
+            systemctl start masjidframe-display-monitor.service || return 1
+            systemctl is-active --quiet masjidframe-display-monitor.service || return 1
+            success "MasjidFrame service and standalone display monitor started."
+            return 0
+        elif ! standalone_legacy_display_required; then
+            info "Leaving the restored legacy local display service stopped."
+            return 0
+        fi
         info "Starting MasjidBoard display service..."
         if ! systemctl restart masjidframe-display.service; then
             error "MasjidBoard display service failed to start."

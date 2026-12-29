@@ -9,6 +9,7 @@ source "$SCRIPT_DIR/components.sh"
 source "$SCRIPT_DIR/packages.sh"
 source "$SCRIPT_DIR/boot.sh"
 source "$SCRIPT_DIR/runtime.sh"
+source "$SCRIPT_DIR/standalone-display-install.sh"
 source "$SCRIPT_DIR/service.sh"
 source "$SCRIPT_DIR/selftest.sh"
 source "$SCRIPT_DIR/update.sh"
@@ -34,7 +35,7 @@ validate_web_update() {
     ! mountpoint -q /persistent || die "Persistent appliance partition detected."
     [[ ! -e "$UPDATE_MARKER" && ! -e "$UPDATE_BACKUP" ]] || die "An interrupted runtime update requires recovery before continuing."
     [[ -x /usr/local/sbin/masjidframe-standalone-recover &&
-       "$(/usr/local/sbin/masjidframe-standalone-recover --format-version)" == 1 ]] ||
+       "$(/usr/local/sbin/masjidframe-standalone-recover --format-version)" == 2 ]] ||
         die "Standalone recovery guard is missing or incompatible."
     systemctl is-active --quiet masjidframe-standalone-recovery.service ||
         die "Standalone recovery guard is not active."
@@ -45,14 +46,14 @@ validate_web_update() {
     [[ -f "$RELEASE_DIR/frontend/index.html" &&
        -f "$SCRIPT_DIR/masjidframe.service" ]] || die "Verified application runtime is incomplete."
 
-    # Never change the component profile or implicitly enable a headless
-    # display. Headless Board updates will be enabled after issue #134.
+    # Preserve components. A headless Board is valid; its monitor owns
+    # the local renderer and detects connection changes.
     load_existing_components || die "Existing MasjidFrame component profile is missing or invalid."
     if $INSTALL_BOARD; then
-        systemctl is-enabled --quiet masjidframe-display.service ||
-            die "Headless Board updates require the headless display update support."
         [[ -f "$SCRIPT_DIR/masjidboard-display.sh" &&
-           -f "$SCRIPT_DIR/masjidframe-display.service" ]] || die "Verified Board display runtime is incomplete."
+           -f "$SCRIPT_DIR/masjidframe-display.service" &&
+           -f "$SCRIPT_DIR/standalone-display-monitor.sh" &&
+           -f "$SCRIPT_DIR/masjidframe-display-monitor.service" ]] || die "Verified Board display runtime is incomplete."
         if is_raspberry_pi_board; then
             [[ -f "$SCRIPT_DIR/masjidboard-warmup.sh" &&
                -f "$SCRIPT_DIR/masjidframe-display-warmup.service" ]] || die "Verified Board warm-up runtime is incomplete."

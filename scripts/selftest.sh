@@ -76,20 +76,41 @@ run_selftest() {
 
         success "MasjidBoard status endpoint is responding."
 
-        info "Checking MasjidBoard display service..."
-
-        for i in {1..50}; do
-            if systemctl is-active --quiet masjidframe-display.service; then
-                success "MasjidBoard display service is running."
-                break
+        if standalone_display_monitor_installed; then
+            info "Checking automatic local display management..."
+            local display_health="" display_ok=false
+            for i in {1..30}; do
+                if display_health="$("$INSTALL_DIR/bin/masjidframe-display-monitor" --health 2>&1)"; then
+                    display_ok=true
+                    break
+                fi
+                sleep 1
+            done
+            if ! $display_ok; then
+                error "Standalone display health check failed: $display_health"
+                journalctl -u masjidframe-display-monitor.service -u masjidframe-display.service \
+                    --no-pager -n 20 || true
+                return 1
             fi
-            sleep 0.2
-        done
+            success "$display_health"
+        elif standalone_legacy_display_required; then
+            info "Checking MasjidBoard display service..."
 
-        if ! systemctl is-active --quiet masjidframe-display.service; then
-            error "MasjidBoard display service is not running."
-            journalctl -u masjidframe-display.service --no-pager -n 20 || true
-            return 1
+            for i in {1..50}; do
+                if systemctl is-active --quiet masjidframe-display.service; then
+                    success "MasjidBoard display service is running."
+                    break
+                fi
+                sleep 0.2
+            done
+
+            if ! systemctl is-active --quiet masjidframe-display.service; then
+                error "MasjidBoard display service is not running."
+                journalctl -u masjidframe-display.service --no-pager -n 20 || true
+                return 1
+            fi
+        else
+            info "Restored legacy Board is operating without a local renderer."
         fi
     fi
 

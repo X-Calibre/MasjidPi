@@ -1,7 +1,7 @@
 [Unit]
 Description=Recover an interrupted MasjidFrame standalone runtime transaction
 After=local-fs.target
-Before=masjidframe.service masjidframe-display.service masjidframe-display-warmup.service
+Before=masjidframe.service masjidframe-display.service masjidframe-display-warmup.service masjidframe-display-monitor.service
 
 [Service]
 Type=oneshot

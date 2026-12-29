@@ -156,7 +156,7 @@ standalone_display_monitor_installed
 grep -Fxq 'enable masjidframe-display-monitor.service' "$CALLS"
 grep -Fxq 'disable --now masjidframe-display.service' "$CALLS"
 grep -Fxq 'disable --now masjidframe-display-warmup.service' "$CALLS"
-! grep -Fxq 'enable masjidframe-display.service' "$CALLS"
+if grep -Fxq 'enable masjidframe-display.service' "$CALLS"; then exit 1; fi
 
 # The existing installer start and validation path requires the Board API
 # and the monitor, rather than an active local renderer when headless.
@@ -187,8 +187,8 @@ start_service
 run_selftest v1.7.3
 grep -Fxq 'start masjidframe-display-monitor.service' "$CALLS"
 grep -Fxq 'curl http://localhost:8080/api/masjidboard/status' "$CALLS"
-! grep -Fxq 'start masjidframe-display.service' "$CALLS"
-! grep -Fxq 'restart masjidframe-display.service' "$CALLS"
+if grep -Fxq 'start masjidframe-display.service' "$CALLS"; then exit 1; fi
+if grep -Fxq 'restart masjidframe-display.service' "$CALLS"; then exit 1; fi
 
 : > "$CALLS"
 stop_standalone_display

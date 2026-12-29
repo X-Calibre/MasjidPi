@@ -27,7 +27,7 @@ type Status struct {
 	UpdatedAt time.Time
 }
 
-// Client consumes the existing MQTT push feed only. Each connection has its
+// Client prioritizes the MQTT push feed. Each connection has its
 // own generation: cached statuses and callbacks cannot survive a disconnect.
 type Client struct {
 	broker string
@@ -42,6 +42,7 @@ type Client struct {
 	ready      bool
 	startOnce  sync.Once
 	cancel     context.CancelFunc
+	fallback   *httpFallback
 }
 
 func New(broker string, port int, log *slog.Logger) *Client {
@@ -59,8 +60,12 @@ func (c *Client) Start(ctx context.Context) {
 		ctx, cancel := context.WithCancel(ctx)
 		c.mu.Lock()
 		c.cancel = cancel
+		configured := c.fallback != nil
 		c.mu.Unlock()
 		go c.run(ctx)
+		if configured {
+			go c.runHTTPFallback(ctx)
+		}
 	})
 }
 
@@ -190,6 +195,7 @@ func (c *Client) markReady(generation uint64) bool {
 		return false
 	}
 	c.ready = true
+	c.resetHTTPLocked()
 	c.notify("")
 	return true
 }
@@ -200,9 +206,13 @@ func (c *Client) invalidate(generation uint64) {
 	if !c.session || c.generation != generation {
 		return
 	}
+	wasReady := c.ready
 	c.session = false
 	c.ready = false
 	clear(c.mounts)
+	if wasReady {
+		c.resetHTTPLocked()
+	}
 	c.notify("")
 }
 
@@ -247,8 +257,15 @@ func (c *Client) Status(mount string) (bool, bool, time.Time) {
 	c.mu.RLock()
 	defer c.mu.RUnlock()
 
+	if !c.ready {
+		if f := c.fallback; f != nil && f.fresh(time.Now()) {
+			_, available := f.snapshot[mount]
+			return available, true, f.updatedAt
+		}
+		return false, false, time.Time{}
+	}
 	status, ok := c.mounts[mount]
-	if !c.ready || !ok {
+	if !ok {
 		return false, false, time.Time{}
 	}
 
@@ -267,6 +284,10 @@ func (c *Client) Close() {
 	c.mu.Lock()
 	cancel := c.cancel
 	generation := c.generation
+	if c.fallback != nil {
+		c.fallback.active = false
+		c.resetHTTPLocked()
+	}
 	c.mu.Unlock()
 	if cancel != nil {
 		cancel()

@@ -7,6 +7,8 @@ player:
 
 streams:
   refresh_interval: "672h"
+  # Requires LiveMasjid approval of the endpoint and request rate.
+  livemasjid_http_fallback: false
 
 playback:
   retry_interval: "5s"

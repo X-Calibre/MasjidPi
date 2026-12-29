@@ -200,6 +200,9 @@ func Run() error {
 	log.Info("Connected to MPV", "version", mpvVersion)
 
 	liveStatus := livestatus.New("livemasjid.com", 1883, log)
+	if cfg.Streams.LiveMasjidHTTPFallback {
+		liveStatus.EnableHTTPFallback(filepath.Join(paths.DataRoot, "livemasjid-http-fallback-suspended.json"))
+	}
 	liveStatus.Start(ctx)
 	defer liveStatus.Close()
 	log.Info("LiveMasjid live-status monitor started")

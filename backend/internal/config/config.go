@@ -28,7 +28,8 @@ type PlayerConfig struct {
 
 // StreamConfig contains stream-related settings.
 type StreamConfig struct {
-	RefreshInterval string `yaml:"refresh_interval"`
+	RefreshInterval        string `yaml:"refresh_interval"`
+	LiveMasjidHTTPFallback bool   `yaml:"livemasjid_http_fallback"`
 }
 
 // PlaybackConfig contains playback retry settings.

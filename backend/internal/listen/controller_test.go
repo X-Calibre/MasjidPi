@@ -502,3 +502,56 @@ func TestUnknownAvailabilityRespectsSelectionAndManualStop(t *testing.T) {
 		})
 	}
 }
+
+type hybridStatusFeed struct {
+	statusFeed
+	state  string
+	active bool
+}
+
+func (f *hybridStatusFeed) FeedState() string { return f.state }
+func (f *hybridStatusFeed) SetHTTPFallbackActive(active bool) {
+	f.active = active
+}
+
+func TestHybridFallbackFollowsListenAndPreservesPlaybackPolicy(t *testing.T) {
+	feed := &hybridStatusFeed{statusFeed: statusFeed{fakeAvailability: fakeAvailability{available: map[string]bool{}}}, state: "http_waiting"}
+	controller := New(feed, &viableOutput{viable: true})
+	_ = controller.SelectMasjid(&stream.Stream{ID: "one"})
+	_ = controller.SelectRadio(&stream.Stream{ID: "radio", Kind: stream.KindRadio})
+	if feed.active {
+		t.Fatal("fallback active before Listen")
+	}
+	controller.Listen()
+	controller.step()
+	if s := controller.Status(); !feed.active || s.ActiveSource != ActiveRadio || s.MasjidAvailability != MasjidUnknown || s.MasjidStatusFeed != "http_waiting" {
+		t.Fatalf("awaiting fallback: %+v", s)
+	}
+	feed.state = "http_fallback"
+	feed.available["one"] = true
+	controller.step()
+	if s := controller.Status(); s.ActiveSource != ActiveMasjid || !s.MasjidOnline || s.MasjidStatusFeed != "http_fallback" {
+		t.Fatalf("fresh HTTP live status: %+v", s)
+	}
+	feed.state = "http_suspended"
+	delete(feed.available, "one")
+	controller.step()
+	if s := controller.Status(); s.ActiveSource != ActiveMasjid || s.MasjidAvailability != MasjidUnknown {
+		t.Fatalf("fallback failure interrupted healthy broadcast: %+v", s)
+	}
+	feed.state = "http_fallback"
+	feed.available["one"] = false
+	controller.step()
+	if s := controller.Status(); s.ActiveSource != ActiveNone || !s.RadioResumePending || s.MasjidAvailability != MasjidOffline {
+		t.Fatalf("confirmed offline did not honor delay: %+v", s)
+	}
+	controller.Stop()
+	if feed.active {
+		t.Fatal("fallback active after stop")
+	}
+	controller.Listen()
+	_ = controller.SelectMasjid(nil)
+	if feed.active {
+		t.Fatal("fallback active without selected masjid")
+	}
+}

@@ -376,11 +376,25 @@ function renderStatus(status) {
     updateControlAvailability(status);
 
     const masjidUnknown = Boolean(status.masjid_id) && status.masjid_availability === "unknown";
-    const availabilityWarning = status.listening && masjidUnknown
-        ? status.masjid_status_feed === "unavailable"
-            ? "LiveMasjid status feed unavailable. Reconnecting automatically."
-            : "Awaiting a fresh availability update for the selected masjid."
-        : "";
+    let availabilityWarning = "";
+    if (status.listening && status.masjid_id) {
+        switch (status.masjid_status_feed) {
+            case "http_fallback":
+                availabilityWarning = "Using LiveMasjid HTTP status fallback. Reconnecting to MQTT.";
+                break;
+            case "http_waiting":
+                availabilityWarning = "LiveMasjid MQTT unavailable. Awaiting HTTP status.";
+                break;
+            case "http_suspended":
+                availabilityWarning = "LiveMasjid HTTP status fallback suspended. Reconnecting to MQTT.";
+                break;
+            case "unavailable":
+                availabilityWarning = masjidUnknown ? "LiveMasjid status feed unavailable. Reconnecting automatically." : "";
+                break;
+            default:
+                availabilityWarning = masjidUnknown ? "Awaiting a fresh availability update for the selected masjid." : "";
+        }
+    }
     const detail = [status.error, availabilityWarning].filter(Boolean).join(" ");
     statusDetail.textContent = detail;
     statusDetail.className = detail ? "status-detail status-detail-error" : "status-detail hidden";

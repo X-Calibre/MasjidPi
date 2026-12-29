@@ -321,11 +321,25 @@
             detail.textContent = status.radio_resume_pending ? "Post-Masjid Radio delay is active." : "Waiting for an available source.";
         }
 
-        if (status?.listening && masjidUnknown) {
-            const warning = status.masjid_status_feed === "unavailable"
-                ? "LiveMasjid status feed unavailable; reconnecting."
-                : "Awaiting a fresh Masjid status.";
-            detail.textContent = `${detail.textContent} ${warning}`;
+        if (status?.listening && status.masjid_id) {
+            let warning = "";
+            switch (status.masjid_status_feed) {
+                case "http_fallback":
+                    warning = "Using HTTP status; reconnecting to MQTT.";
+                    break;
+                case "http_waiting":
+                    warning = "MQTT unavailable; awaiting HTTP status.";
+                    break;
+                case "http_suspended":
+                    warning = "HTTP status suspended; reconnecting to MQTT.";
+                    break;
+                case "unavailable":
+                    warning = masjidUnknown ? "LiveMasjid status feed unavailable; reconnecting." : "";
+                    break;
+                default:
+                    warning = masjidUnknown ? "Awaiting a fresh Masjid status." : "";
+            }
+            if (warning) detail.textContent = `${detail.textContent} ${warning}`;
         }
 
         if (status) {

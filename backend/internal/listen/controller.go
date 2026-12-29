@@ -311,7 +311,9 @@ func (c *Controller) Status() Status {
 	allowsNow := !c.radioScheduleEnabled || radioWindowAllows(c.radioClock(time.Now()), c.radioScheduleStart, c.radioScheduleStop)
 	masjidAvailability := MasjidUnknown
 	feed := "unknown"
-	if connection, ok := c.availability.(interface{ Connected() bool }); ok {
+	if source, ok := c.availability.(interface{ FeedState() string }); ok {
+		feed = source.FeedState()
+	} else if connection, ok := c.availability.(interface{ Connected() bool }); ok {
 		feed = "unavailable"
 		if connection.Connected() {
 			feed = "connected"
@@ -581,6 +583,9 @@ func (c *Controller) deactivate() {
 func (c *Controller) notify() { c.mu.Lock(); c.notifyLocked(); c.mu.Unlock() }
 
 func (c *Controller) notifyLocked() {
+	if fallback, ok := c.availability.(interface{ SetHTTPFallbackActive(bool) }); ok {
+		fallback.SetHTTPFallbackActive(c.listening && c.masjidEnabled && c.selectedMasjid != nil)
+	}
 	select {
 	case c.wake <- struct{}{}:
 	default:

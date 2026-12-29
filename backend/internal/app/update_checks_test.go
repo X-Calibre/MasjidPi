@@ -362,3 +362,19 @@ func TestCheckUpdatesIfDueDoesNotPrepareStaleReleaseAfterRefreshFailure(
 		t.Fatalf("prepare calls = %d, want 0", checker.prepareCalls)
 	}
 }
+
+func TestCheckUpdatesIfDueSkipsUnsupportedPlatform(t *testing.T) {
+	state := updates.DefaultState("v1.7.2")
+	state.Platform = &updates.UpdatePlatform{
+		Kind:         updates.PlatformStandalone,
+		Architecture: "arm64",
+		Reason:       "Standalone in-app updates unavailable",
+	}
+	// Even if stale release data were returned, the scheduler must not try it.
+	state.AvailableRelease = &updates.Release{Version: "v1.7.3"}
+	checker := &fakeScheduledUpdateChecker{status: state}
+	checkUpdatesIfDue(t.Context(), checker, time.Now(), updateCheckTestLogger())
+	if checker.statusCalls != 1 || checker.checkCalls+checker.prepareCalls+checker.installCalls != 0 {
+		t.Fatalf("unexpected calls: %+v", checker)
+	}
+}

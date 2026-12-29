@@ -67,6 +67,7 @@ type InstallationState struct {
 type State struct {
 	SchemaVersion    int                `json:"schema_version"`
 	CurrentVersion   string             `json:"current_version,omitempty"`
+	Platform         *UpdatePlatform    `json:"platform,omitempty"`
 	AvailableRelease *Release           `json:"available_release,omitempty"`
 	FirstDetectedAt  *time.Time         `json:"first_detected_at,omitempty"`
 	ApprovalDeadline *time.Time         `json:"approval_deadline,omitempty"`
@@ -211,6 +212,11 @@ func (s State) Validate() error {
 
 func cloneState(state State) State {
 	cloned := state
+
+	if state.Platform != nil {
+		platform := *state.Platform
+		cloned.Platform = &platform
+	}
 
 	if state.AvailableRelease != nil {
 		release := *state.AvailableRelease

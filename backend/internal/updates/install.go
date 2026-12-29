@@ -100,6 +100,9 @@ func (c *Controller) beginInstall(
 		return State{}, installJob{}, err
 	}
 	state.CurrentVersion = c.currentVersion
+	if err := c.platformError(); err != nil {
+		return c.viewState(state), installJob{}, err
+	}
 	if state.Installation != nil &&
 		(state.Installation.Status == InstallStatusInstalling ||
 			state.Installation.Status == InstallStatusRebootPending ||

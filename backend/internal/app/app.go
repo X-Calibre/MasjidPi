@@ -75,17 +75,23 @@ func Run() error {
 		updates.GitHubClient{},
 		version.Version,
 	)
-	updateController.SetBundlePreparer(updates.Downloader{
-		Directory: paths.UpdateDownloads,
-		Verifier:  updates.CommandVerifier{},
-	})
-	updateController.SetInstaller(
-		updates.CommandInstaller{Directory: paths.UpdateDownloads},
-		updates.CommandRebooter{},
-	)
+	platform := updates.DetectUpdatePlatform(version.Version)
+	updateController.SetPlatform(platform)
+	log.Info("Update platform", "kind", platform.Kind, "architecture", platform.Architecture, "supported", platform.Supported, "reason", platform.Reason)
+
 	applianceUpdateController := newApplianceUpdates(updateController)
-	applianceUpdateController.SetTrialStatusSource(updates.CommandTrialStatus{})
-	applianceUpdateController.SetReleaseRecordPath(updates.DefaultReleaseRecordPath)
+	if platform.Supported {
+		updateController.SetBundlePreparer(updates.Downloader{
+			Directory: paths.UpdateDownloads,
+			Verifier:  updates.CommandVerifier{},
+		})
+		updateController.SetInstaller(
+			updates.CommandInstaller{Directory: paths.UpdateDownloads},
+			updates.CommandRebooter{},
+		)
+		applianceUpdateController.SetTrialStatusSource(updates.CommandTrialStatus{})
+		applianceUpdateController.SetReleaseRecordPath(updates.DefaultReleaseRecordPath)
+	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -93,7 +99,9 @@ func Run() error {
 	if !installed.Listen {
 		masjidBoardService, masjidBoardMaintenance := startMasjidBoard(ctx, paths, log)
 		applianceUpdateController.SetSafetyProviders(nil, masjidBoardService)
-		go monitorUpdateChecks(ctx, applianceUpdateController, log)
+		if platform.Supported {
+			go monitorUpdateChecks(ctx, applianceUpdateController, log)
+		}
 		server := newAPIServer(cfg, paths, installed, api.Dependencies{
 			Logger:                 log,
 			WiFi:                   masjidnetwork.NewNetworkManager(),
@@ -273,7 +281,9 @@ func Run() error {
 		applianceUpdateController.SetSafetyProviders(playbackManager, nil)
 	}
 	listenController.Start(ctx)
-	go monitorUpdateChecks(ctx, applianceUpdateController, log)
+	if platform.Supported {
+		go monitorUpdateChecks(ctx, applianceUpdateController, log)
+	}
 	server := newAPIServer(cfg, paths, installed, dependencies)
 
 	catalogueRefreshInterval, err := time.ParseDuration(cfg.Streams.RefreshInterval)

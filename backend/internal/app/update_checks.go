@@ -100,6 +100,10 @@ func checkUpdatesIfDue(
 		return
 	}
 
+	if state.Platform != nil && !state.Platform.Supported {
+		return
+	}
+
 	if updates.CheckDue(state, now) ||
 		persistedReleaseNeedsRefresh(state) {
 		state, err = checker.Check(ctx)

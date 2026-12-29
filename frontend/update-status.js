@@ -47,6 +47,12 @@
     }
 
     function stateError(state) {
+        if (state?.platform?.supported === false) {
+            return {
+                summary: state.platform.reason || "Updates are unavailable on this installation.",
+                technical: ""
+            };
+        }
         const installation = state?.installation;
         const download = state?.download;
         if (installation?.last_error) {
@@ -94,9 +100,10 @@
 
     function render(widget, state) {
         widget.updateState = state;
-        const release = state?.available_release || null;
-        const download = state?.download || null;
-        const installation = state?.installation || null;
+        const unsupported = state?.platform?.supported === false;
+        const release = unsupported ? null : state?.available_release || null;
+        const download = unsupported ? null : state?.download || null;
+        const installation = unsupported ? null : state?.installation || null;
         const status = widget.querySelector("[data-update-state]");
         const link = widget.querySelector("[data-update-link]");
         const actions = widget.querySelector("[data-update-actions]");
@@ -104,7 +111,7 @@
 
         setText(widget, "[data-update-current]", state?.current_version || "Unknown");
         setText(widget, "[data-update-installed-version]", summary.installedVersion);
-        setText(widget, "[data-update-available]", summary.availableVersion);
+        setText(widget, "[data-update-available]", unsupported ? "Not supported" : summary.availableVersion);
         setText(widget, "[data-update-install-date]", summary.installationDate);
         setText(widget, "[data-update-last-checked]", formatDate(state?.last_checked_at));
         setText(widget, "[data-update-deadline]", release ? formatDate(state?.approval_deadline) : "Not applicable");
@@ -149,8 +156,8 @@
             }
         } else {
             if (status) {
-                status.textContent = "No stable update available";
-                status.className = "update-state update-state-current";
+                status.textContent = unsupported ? "In-app updates unavailable" : "No stable update available";
+                status.className = unsupported ? "update-state update-state-error" : "update-state update-state-current";
             }
             setText(widget, "[data-update-published]", "Not applicable");
             if (link) {
@@ -161,6 +168,8 @@
             widget.querySelector("[data-update-install]")?.classList.add("hidden");
         }
 
+        const check = widget.querySelector("[data-update-check]");
+        if (check) check.disabled = unsupported;
         const failure = stateError(state);
         showError(widget, failure.summary, failure.technical);
     }
@@ -277,7 +286,7 @@
             renderFailure(widget, error.message);
         } finally {
             if (button) {
-                button.disabled = false;
+                button.disabled = widget.updateState?.platform?.supported === false;
                 button.textContent = "Check now";
             }
         }

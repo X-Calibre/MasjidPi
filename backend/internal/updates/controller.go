@@ -48,6 +48,34 @@ type Controller struct {
 	installer       UpdateInstaller
 	rebooter        DeviceRebooter
 	installing      bool
+	platform        *UpdatePlatform
+}
+
+// SetPlatform must be called before starting the production update controller.
+// The capability is derived from the local system, never from persisted state.
+func (c *Controller) SetPlatform(platform UpdatePlatform) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.platform = &platform
+}
+
+// viewState is called with c.mu held. Retain incompatible persisted state for
+// diagnostics and recovery, but do not present its stale release as installable.
+func (c *Controller) viewState(state State) State {
+	state.CurrentVersion = c.currentVersion
+	state.Platform = c.platform
+	if c.platform != nil && !c.platform.Supported {
+		clearAvailableRelease(&state)
+		state.LastCheckError = ""
+	}
+	return cloneState(state)
+}
+
+func (c *Controller) platformError() error {
+	if c.platform != nil && !c.platform.Supported {
+		return fmt.Errorf("updates: %s", c.platform.Reason)
+	}
+	return nil
 }
 
 func (c *Controller) SetInstaller(
@@ -93,7 +121,7 @@ func (c *Controller) Status() (State, error) {
 		return State{}, err
 	}
 	state.CurrentVersion = c.currentVersion
-	return cloneState(state), nil
+	return c.viewState(state), nil
 }
 
 func (c *Controller) EvaluateInstall(
@@ -107,7 +135,7 @@ func (c *Controller) EvaluateInstall(
 		return InstallEvaluation{}, err
 	}
 	state.CurrentVersion = c.currentVersion
-	return EvaluateInstall(state, conditions), nil
+	return EvaluateInstall(c.viewState(state), conditions), nil
 }
 
 // Check discovers the latest complete stable release and atomically records
@@ -122,6 +150,10 @@ func (c *Controller) Check(
 	state, err := c.store.Load()
 	if err != nil {
 		return State{}, err
+	}
+
+	if c.platformError() != nil {
+		return c.viewState(state), nil
 	}
 
 	now := c.now().UTC()
@@ -196,22 +228,31 @@ func (c *Controller) Prepare(ctx context.Context) (State, error) {
 		return State{}, err
 	}
 	state.CurrentVersion = c.currentVersion
-	if state.AvailableRelease == nil {
+	if err := c.platformError(); err != nil {
+		view := c.viewState(state)
 		c.mu.Unlock()
-		return cloneState(state), fmt.Errorf("updates: no release is available to prepare")
+		return view, err
+	}
+	if state.AvailableRelease == nil {
+		view := c.viewState(state)
+		c.mu.Unlock()
+		return view, fmt.Errorf("updates: no release is available to prepare")
 	}
 	if state.Download != nil && state.Download.Status == DownloadStatusVerified &&
 		state.Download.Version == state.AvailableRelease.Version {
+		view := c.viewState(state)
 		c.mu.Unlock()
-		return cloneState(state), nil
+		return view, nil
 	}
 	if c.preparing {
+		view := c.viewState(state)
 		c.mu.Unlock()
-		return cloneState(state), nil
+		return view, nil
 	}
 	if c.preparer == nil {
+		view := c.viewState(state)
 		c.mu.Unlock()
-		return cloneState(state), fmt.Errorf("updates: bundle preparer is unavailable")
+		return view, fmt.Errorf("updates: bundle preparer is unavailable")
 	}
 
 	now := c.now().UTC()
@@ -221,8 +262,9 @@ func (c *Controller) Prepare(ctx context.Context) (State, error) {
 		StartedAt: &now,
 	}
 	if _, err := c.saveState(state); err != nil {
+		view := c.viewState(state)
 		c.mu.Unlock()
-		return cloneState(state), err
+		return view, err
 	}
 	release := *state.AvailableRelease
 	preparer := c.preparer
@@ -243,7 +285,7 @@ func (c *Controller) Prepare(ctx context.Context) (State, error) {
 		state.AvailableRelease.Version != release.Version {
 		_ = os.Remove(artifact.BundlePath)
 		_ = os.Remove(artifact.SignaturePath)
-		return cloneState(state), fmt.Errorf("updates: available release changed during download")
+		return c.viewState(state), fmt.Errorf("updates: available release changed during download")
 	}
 	if prepareErr != nil {
 		if state.Download == nil {
@@ -277,8 +319,11 @@ func (c *Controller) Approve() (State, error) {
 		return State{}, err
 	}
 	state.CurrentVersion = c.currentVersion
+	if err := c.platformError(); err != nil {
+		return c.viewState(state), err
+	}
 	if state.AvailableRelease == nil {
-		return cloneState(state), fmt.Errorf("updates: no release is available for approval")
+		return c.viewState(state), fmt.Errorf("updates: no release is available for approval")
 	}
 
 	now := c.now().UTC()
@@ -297,17 +342,20 @@ func (c *Controller) Postpone(until time.Time) (State, error) {
 		return State{}, err
 	}
 	state.CurrentVersion = c.currentVersion
+	if err := c.platformError(); err != nil {
+		return c.viewState(state), err
+	}
 	if state.AvailableRelease == nil || state.ApprovalDeadline == nil {
-		return cloneState(state), fmt.Errorf("updates: no release is available to postpone")
+		return c.viewState(state), fmt.Errorf("updates: no release is available to postpone")
 	}
 
 	now := c.now().UTC()
 	until = until.UTC()
 	if !until.After(now) {
-		return cloneState(state), fmt.Errorf("updates: postponement must be in the future")
+		return c.viewState(state), fmt.Errorf("updates: postponement must be in the future")
 	}
 	if until.After(*state.ApprovalDeadline) {
-		return cloneState(state), fmt.Errorf("updates: postponement exceeds approval deadline")
+		return c.viewState(state), fmt.Errorf("updates: postponement exceeds approval deadline")
 	}
 
 	state.ApprovedAt = nil
@@ -331,10 +379,12 @@ func (c *Controller) recordCheckError(
 func (c *Controller) saveState(
 	state State,
 ) (State, error) {
+	// Platform capability is runtime-only; never persist it.
+	state.Platform = nil
 	if err := c.store.Save(state); err != nil {
-		return cloneState(state), err
+		return c.viewState(state), err
 	}
-	return cloneState(state), nil
+	return c.viewState(state), nil
 }
 
 func clearAvailableRelease(state *State) {

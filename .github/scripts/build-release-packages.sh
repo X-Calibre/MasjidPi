@@ -114,7 +114,7 @@ build_package armv6 arm
 
 (
   cd dist
-  sha256sum *.tar.gz > SHA256SUMS
+  sha256sum -- *.tar.gz > SHA256SUMS
 )
 
 echo "Release artifacts:"

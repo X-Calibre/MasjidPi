@@ -6,6 +6,7 @@ import (
 	"debug/elf"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"path"
 	"path/filepath"
@@ -26,6 +27,21 @@ func extractStandaloneArchive(release Release, archivePath, manifestPath, worksp
 	}
 	if err := requireFreeSpace(workspace, uint64(maxExpandedStandaloneBytes)); err != nil {
 		return "", err
+	}
+	// Confine all extraction operations to the opened directory, even if a
+	// path component is replaced with a symlink. The worker supplies a private
+	// temporary directory; reject any pre-existing contents rather than reuse them.
+	workspaceRoot, err := os.OpenRoot(workspace)
+	if err != nil {
+		return "", err
+	}
+	defer workspaceRoot.Close()
+	entries, err := fs.ReadDir(workspaceRoot.FS(), ".")
+	if err != nil {
+		return "", err
+	}
+	if len(entries) != 0 {
+		return "", fmt.Errorf("updates: standalone extraction workspace is not empty")
 	}
 	archive, err := os.Open(archivePath)
 	if err != nil {
@@ -49,8 +65,14 @@ func extractStandaloneArchive(release Release, archivePath, manifestPath, worksp
 		if err != nil {
 			return "", fmt.Errorf("updates: read standalone archive: %w", err)
 		}
+		// Release archives never need dot-dot in an entry name. Reject it
+		// before normalization, in addition to the canonical package-root check.
+		if strings.Contains(header.Name, "..") {
+			return "", fmt.Errorf("updates: invalid standalone archive path %q", header.Name)
+		}
 		name := strings.TrimSuffix(header.Name, "/")
 		if name == "" || name != path.Clean(name) || strings.Contains(name, "\\") ||
+			!filepath.IsLocal(filepath.FromSlash(name)) ||
 			(name != root && !strings.HasPrefix(name, root+"/")) {
 			return "", fmt.Errorf("updates: invalid standalone archive path %q", header.Name)
 		}
@@ -58,13 +80,13 @@ func extractStandaloneArchive(release Release, archivePath, manifestPath, worksp
 			return "", fmt.Errorf("updates: duplicate or excessive archive entries")
 		}
 		seen[name] = true
-		target := filepath.Join(workspace, filepath.FromSlash(name))
+		target := filepath.FromSlash(name)
 		switch header.Typeflag {
 		case tar.TypeDir:
 			if header.Size != 0 {
 				return "", fmt.Errorf("updates: invalid archive directory size")
 			}
-			if err := os.MkdirAll(target, 0755); err != nil {
+			if err := workspaceRoot.MkdirAll(target, 0755); err != nil {
 				return "", err
 			}
 		case tar.TypeReg:
@@ -72,14 +94,14 @@ func extractStandaloneArchive(release Release, archivePath, manifestPath, worksp
 				return "", fmt.Errorf("updates: standalone archive exceeds expanded size limit")
 			}
 			expanded += header.Size
-			if err := os.MkdirAll(filepath.Dir(target), 0755); err != nil {
+			if err := workspaceRoot.MkdirAll(filepath.Dir(target), 0755); err != nil {
 				return "", err
 			}
 			mode := os.FileMode(0644)
 			if header.Mode&0111 != 0 {
 				mode = 0755
 			}
-			file, err := os.OpenFile(target, os.O_WRONLY|os.O_CREATE|os.O_EXCL, mode)
+			file, err := workspaceRoot.OpenFile(target, os.O_WRONLY|os.O_CREATE|os.O_EXCL, mode)
 			if err != nil {
 				return "", err
 			}

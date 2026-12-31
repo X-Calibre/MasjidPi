@@ -1,116 +1,98 @@
-# LiveMasjid MQTT Monitor — Installation Guide
+# LiveMasjid MQTT Monitor — One-step installation
 
 Version 1.0.0 · Debian 13 / Proxmox LXC · AMD64 and ARM64
 
-## 1. Create the LXC
+The monitor is distributed as prebuilt packages. You do not need to clone a Git repository, compile the application, transfer files from another machine, or install Git, Go or Docker on the LXC.
 
-In Proxmox create a **Debian 13 Standard**, unprivileged container:
+## 1. Create a fresh Debian 13 LXC
 
-| Setting | Value |
+| Proxmox setting | Recommended value |
 |---|---|
+| Template | Debian 13 Standard |
+| Container type | Unprivileged |
 | CPU | 1 core |
-| Memory | 512 MB |
+| RAM | 512 MB |
 | Swap | 256 MB |
 | Root disk | 4 GB |
-| Network | Bridge, DHCP or reserved IP |
+| Network | Bridged, DHCP or reserved IP |
 | Start at boot | Enabled |
 | Nesting | Not required |
 
-Use one monitor per distinct public-IP location. A separate container or VLAN behind the same NAT is normally not a different public IP.
+Ensure the LXC has outbound DNS, HTTPS and TCP 1883 access; it needs no inbound MQTT port. Port 8765 is for the web dashboard. Restrict it to a trusted LAN or VPN. Ensure host time is accurate. Use one test monitor per distinct public-IP location; two containers behind the same NAT typically share an IP.
 
-The container needs outbound DNS, TCP 1883 for the MQTT broker and HTTPS for the independent IP lookup. Ensure Proxmox and LXC time are accurate. Do not open MQTT ports inbound. The web interface uses TCP 8765; restrict access to trusted LAN or VPN clients, or use the SSH tunnel described below.
+## 2. Install from the LXC console
 
-In the LXC as root:
-
-```bash
-apt update
-apt install -y python3 ca-certificates
-ip -br addr
-```
-
-## 2. Build on a Linux development machine
-
-Use your authenticated checkout of `X-Calibre/MasjidPi` with Go 1.26.12 available (the same toolchain as v1.7.3). Go is not needed in the target container.
+Log in as **root** and paste this entire block once:
 
 ```bash
-git clone https://github.com/X-Calibre/MasjidPi.git
-cd MasjidPi/tools/livemasjid-mqtt-monitor
-go version
-bash build.sh
-go test ./...
-python3 -m unittest -v test_storage.py
-python3 test_monitor.py
-bash package.sh
+(
+set -e
+apt-get update
+apt-get install -y --no-install-recommends ca-certificates curl
+curl --fail --show-error --silent --location \
+  https://raw.githubusercontent.com/X-Calibre/MasjidPi/main/tools/livemasjid-mqtt-monitor/install.sh \
+  -o /root/install-mqtt-monitor.sh
+bash /root/install-mqtt-monitor.sh
+)
 ```
 
-The integration test binds loopback ports and takes roughly 35–40 seconds because it uses the real retry delay; it does **not** connect to LiveMasjid. If you already have the repo cloned, update the checkout first instead of cloning again. Do not run the test with the live endpoint.
+The initial commands bootstrap curl on a minimal template. The single downloaded installer then:
 
-Select the produced archive for the LXC's architecture (`uname -m`): AMD64 for x86_64 or ARM64 for aarch64. The package script prints SHA256 digests. Copy the archive to the LXC using SCP, a trusted file transfer or the Proxmox host (replace the address and user):
+1. Validates Debian 13, root privileges, systemd and CPU architecture.
+2. Runs `apt-get update` and a noninteractive `apt-get dist-upgrade` to install all available upgrades and new dependencies (aborts rather than automatically removing an installed package; retains existing config edits).
+3. Installs Python 3, SQLite support through Python, curl, CA certificates and service-account tools.
+4. Automatically downloads the correct **prebuilt AMD64 or ARM64 monitor package** from GitHub and verifies its hardcoded SHA256 checksum.
+5. Installs the monitor, creates its dedicated unprivileged account, and creates its persistent SQLite data directory.
+6. Enables and starts its systemd service, checks its enabled/active state, and displays recent logs and the dashboard URL.
+
+The installer aborts on failure; it never continues to install an unchecked package. It does not reboot the container automatically. If a Debian reboot is indicated, do it before starting the uninterrupted study.
+
+For an existing installation, this procedure preserves the configuration and the SQLite database, but it restarts the monitor. Avoid reinstalling or restarting during a test because a new worker ID resets backoff.
+
+## 3. Access the dashboard
+
+Find the LXC IP address:
 
 ```bash
-scp livemasjid-mqtt-monitor-1.0.0-linux-amd64.tar.gz root@LXC_IP:/root/
+hostname -I
 ```
 
-On the LXC as root, compare the archive checksum with the build output, then install:
+Open `http://LXC_IP:8765` from a trusted LAN computer.
 
-```bash
-cd /root
-sha256sum livemasjid-mqtt-monitor-1.0.0-linux-amd64.tar.gz
-mkdir -p /root/livemasjid-mqtt-monitor-install
-tar -xzf livemasjid-mqtt-monitor-1.0.0-linux-amd64.tar.gz -C /root/livemasjid-mqtt-monitor-install
-cd /root/livemasjid-mqtt-monitor-install
-bash install.sh
-```
-
-For ARM64 substitute the ARM64 package filename. The installer copies the matching worker, supervisor, dashboard and service. It creates an unprivileged service user and retains existing configuration and database if you reinstall. It starts the monitoring service immediately.
-
-Alternatively, build and install from the repository directly inside the LXC if Go 1.26.12 and authenticated Git access have already been configured.
-
-## 3. Set the site name and access
-
-Open the configuration:
+The default site name is the container hostname. For a more descriptive site name, edit the configuration **before** starting the uninterrupted study:
 
 ```bash
 nano /etc/default/livemasjid-mqtt-monitor
 ```
 
-Set `MONITOR_SITE="Site B - ISP name"` before the uninterrupted test begins. Defaults:
-
 | Variable | Default |
 |---|---|
-| MONITOR_SITE | Remote site |
+| MONITOR_SITE | Container hostname |
 | MONITOR_BIND | 0.0.0.0 (trusted LAN only) |
 | MONITOR_WEB_PORT | 8765 |
 | MONITOR_RETENTION_DAYS | 90 |
 | MONITOR_IP_INTERVAL | 300 seconds |
 | MONITOR_IP_URL | https://api64.ipify.org |
 
-The independent HTTPS lookup exposes the LXC's egress IP to that provider, not to a new LiveMasjid endpoint. Set `MONITOR_IP_INTERVAL=0` to disable it; the network's public IP can instead be documented manually. If changing provider, use a trusted service returning one plain IP address. The observation is not broker-side proof of the source IP.
-
-Restart once after configuring:
+For example, uncomment `MONITOR_SITE="Remote site"` and change it to a location and ISP label. After editing, restart the service once:
 
 ```bash
 systemctl restart livemasjid-mqtt-monitor
-systemctl enable livemasjid-mqtt-monitor
 ```
 
-**Avoid unnecessary restarts during the measurement**: restarting the worker creates a new client ID and resets its backoff.
+The independent HTTPS lookup exposes the LXC's egress IP to the IP lookup provider. Set `MONITOR_IP_INTERVAL=0` to disable it; document the network's public IP manually instead. If changing provider, use a trusted service returning one plain IP address. The observation is not proof of the broker-visible source IP.
 
-Open the dashboard from a trusted LAN computer:
+### Secure remote access
 
-```text
-http://LXC_IP:8765
-```
-
-The dashboard provides read-only access to network metadata and logs; it does not implement authentication or TLS. **Never expose this port to the public Internet.** If safe LAN access is not available, set `MONITOR_BIND=127.0.0.1`, restart and use an authenticated SSH tunnel from your workstation:
+The read-only dashboard is unauthenticated HTTP. **Do not expose port 8765 to the public Internet.** If necessary, set `MONITOR_BIND=127.0.0.1`, restart, then use an authenticated SSH tunnel from an authorized workstation:
 
 ```bash
-ssh -N -L 8765:127.0.0.1:8765 root@LXC_IP
+ssh -N -L 8765:127.0.0.1:8765 USER@LXC_IP
 ```
 
-Then open `http://127.0.0.1:8765`. Use an ordinary authorized SSH user instead of root where applicable.
+Open `http://127.0.0.1:8765` locally. SSH access must already be configured.
 
-## 4. Initial check
+## 4. Verify operation
 
 ```bash
 systemctl status livemasjid-mqtt-monitor --no-pager
@@ -119,32 +101,25 @@ ls -lh /var/lib/livemasjid-mqtt-monitor/
 curl -fsS http://127.0.0.1:8765/api/status | python3 -m json.tool
 ```
 
-Install `curl` if unavailable. The API test works with the normal wildcard or loopback bind. The expected successful sequence is:
+The API check assumes the default wildcard or loopback bind and port.
+
+Expected successful registration events:
 
 1. `worker_start`: one unique client ID.
 2. `attempt`: MQTT CONNECT.
 3. `connected`: broker accepted the connection.
 4. `registered`: subscription accepted for `mounts/#`.
-5. `traffic` and/or `heartbeat`: ongoing transmission or a quiet registered session.
+5. `traffic` and/or `heartbeat`: ongoing messages or a quiet registered session.
 
-If registration fails, the monitor logs the actual error and `retry` with the randomized waiting period. No manual action is expected during normal failures. The next attempt reuses the process's client ID. The monitor retries indefinitely, with the same v1.7.3 profile. A supervisor relaunch after an unexpected worker exit is separately logged and waits 30 seconds.
+If registration fails, the monitor records the actual error and `retry` with the randomized wait. It retries indefinitely using the same v1.7.3 backoff profile and reuses the same client ID during the process lifetime. It may show Backoff after installation; this is a valid diagnostic outcome, not an installation failure.
 
-## 5. Operate and compare
+## 5. Monitor and compare
 
-Run one independent monitor at each site for seven uninterrupted days. Start the test on roughly the same UTC date and time. Record ISP, any VPN/policy-routing arrangement, and whether the network uses CGNAT. Verify that the observed IPs differ. Do not use a VPN merely to evade a provider's access controls.
+Run one monitor at each distinct public-IP location for seven uninterrupted days. Record ISP, VPN/policy-routing arrangement and whether the network uses CGNAT. Verify that the observed IPs differ. Do not use a VPN to evade provider access restrictions.
 
-The UI refreshes every five seconds:
+The UI auto-refreshes every five seconds and provides connection uptime, registration counts, connection history, current-attempt message counts, independent public IP observations, latest failures, and retry countdown. Filter and export logs as CSV or raw NDJSON. Compare the same UTC time window across locations.
 
-- Current connection/session and retry countdown.
-- Registration counts and connection history for the last 24 hours.
-- MQTT message and started/stopped status counts for the current attempt.
-- Observed public IP and its last verification time.
-- Timestamped errors, connection attempts, backoff, registrations and IP changes.
-- Date, event type and text filters. Export the filtered history to CSV or raw newline-delimited JSON.
-
-Use the same UTC date range when exporting each site. A successful SUBACK with no messages is a valid registration but does not prove data flow. Repeated failure from one IP while the other remains subscribed suggests a site-specific issue but is not proof of blocking; confirm with the provider where possible.
-
-No extra DNS/TCP probes are sent to LiveMasjid. The Paho errors are used to distinguish reported DNS, TCP and MQTT problems. If needed, ordinary network troubleshooting should be performed separately and recorded in the test notes, not as additional automatic broker attempts.
+A successful SUBACK with no traffic is a valid registration but does not prove message flow. Repeated failures from one IP while another remains subscribed suggest a site-specific issue, but do not establish blocking without provider-side confirmation. No additional automatic DNS/TCP probes to LiveMasjid are made.
 
 ## 6. Service and retention
 
@@ -155,9 +130,9 @@ systemctl stop livemasjid-mqtt-monitor
 systemctl start livemasjid-mqtt-monitor
 ```
 
-Stopping interrupts the study. The service is enabled at boot; new starts and failures are recorded. The SQLite database is `/var/lib/livemasjid-mqtt-monitor/events.sqlite3`. Default retention is 90 days, with expired rows removed periodically. Export evidence before expiry. Do not copy a live SQLite database file alone (WAL files may contain recent changes); use the web export, or stop the service first and copy the database together with its WAL files if present.
+Stopping interrupts the study. The service is enabled at boot. The SQLite database is `/var/lib/livemasjid-mqtt-monitor/events.sqlite3`. Default retention is 90 days. Export evidence before expiry. Do not copy a live SQLite database file alone (WAL files may contain recent changes); use the web export, or stop the service first and copy the database along with any WAL files.
 
-To remove the application but **retain evidence and configuration**:
+To remove the application but retain evidence and configuration:
 
 ```bash
 systemctl disable --now livemasjid-mqtt-monitor
@@ -166,8 +141,10 @@ systemctl daemon-reload
 rm -r /opt/livemasjid-mqtt-monitor
 ```
 
-The service user, `/etc/default/livemasjid-mqtt-monitor` and `/var/lib/livemasjid-mqtt-monitor` remain intact. Reinstalling reuses them.
+The service user, `/etc/default/livemasjid-mqtt-monitor` and `/var/lib/livemasjid-mqtt-monitor` remain. Reinstalling reuses them.
 
-## Validation status
+## 7. Validation status
 
-The Go worker built for AMD64 and ARM64, backoff-bound tests passed and SQLite/IP/retention/state unit tests passed. The developer workspace prohibits loopback sockets, so the simulated MQTT + HTTP integration test could not be executed there. Run `python3 test_monitor.py` on the development VM prior to deployment. Actual LXC and live broker testing are still pending.
+Both Go binaries were built and backoff bounds tested; SQLite/IP/retention/state unit tests passed. The prebuilt package files and SHA256 checksums were verified, and installer syntax checked. The developer workspace prohibits loopback sockets, so the full simulated MQTT + HTTP integration test and real LXC installation have not yet been run. Live-broker validation remains pending on your LXC.
+
+For maintainers only, source, build and loopback tests are retained in the [README](README.md). None is required for installation.

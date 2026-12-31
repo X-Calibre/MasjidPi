@@ -1,0 +1,23 @@
+[Unit]
+Description=LiveMasjid MQTT Monitor
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=livemasjid-monitor
+Group=livemasjid-monitor
+WorkingDirectory=/opt/livemasjid-mqtt-monitor
+EnvironmentFile=/etc/default/livemasjid-mqtt-monitor
+Environment=MONITOR_DATA_DIR=/var/lib/livemasjid-mqtt-monitor
+Environment=MONITOR_WORKER=/opt/livemasjid-mqtt-monitor/mqtt-worker
+ExecStart=/usr/bin/python3 /opt/livemasjid-mqtt-monitor/monitor.py
+Restart=always
+RestartSec=30
+TimeoutStopSec=20
+KillMode=mixed
+NoNewPrivileges=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

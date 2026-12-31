@@ -1,0 +1,5 @@
+/bin/
+/data/
+/__pycache__/
+*.sqlite3*
+/livemasjid-mqtt-monitor-*.tar.gz

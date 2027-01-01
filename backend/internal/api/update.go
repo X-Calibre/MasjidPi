@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"net/http"
 	"time"
+
+	"github.com/X-Calibre/MasjidFrame/backend/internal/updates"
 )
 
 func (s *Server) updateStatus(
@@ -184,4 +186,34 @@ func (s *Server) requireUpdatePost(
 		return false
 	}
 	return true
+}
+
+// Keep this capability separate from the appliance install API. A reboot is
+// only accepted if the controller exposes the standalone maintenance action.
+func (s *Server) updateRestart(w http.ResponseWriter, r *http.Request) {
+	if !s.requireUpdatePost(w, r) {
+		return
+	}
+	restarter, ok := s.updateController.(interface {
+		RestartStandalone(bool) (updates.State, error)
+	})
+	if !ok {
+		writeError(w, http.StatusServiceUnavailable, "standalone restart is unavailable")
+		return
+	}
+	var request struct {
+		InterruptPlayback bool `json:"interrupt_playback"`
+	}
+	decoder := json.NewDecoder(r.Body)
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(&request); err != nil {
+		writeError(w, http.StatusBadRequest, "valid restart request is required")
+		return
+	}
+	state, err := restarter.RestartStandalone(request.InterruptPlayback)
+	if err != nil {
+		writeError(w, http.StatusConflict, err.Error())
+		return
+	}
+	writeJSON(w, http.StatusAccepted, state)
 }

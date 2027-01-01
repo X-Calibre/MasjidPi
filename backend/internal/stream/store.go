@@ -62,3 +62,33 @@ func (s *Store) FindByID(id string) (*Stream, error) {
 
 	return nil, fmt.Errorf("stream %q not found", id)
 }
+
+// ReplaceKind atomically replaces one catalogue without discarding concurrent
+// updates to another source kind.
+func (s *Store) ReplaceKind(kind Kind, entries []Stream) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	next := make([]Stream, 0, len(s.streams)+len(entries))
+	inserted := false
+	appendEntries := func() {
+		for _, item := range entries {
+			if item.SourceKind() == kind {
+				next = append(next, item)
+			}
+		}
+		inserted = true
+	}
+	for _, item := range s.streams {
+		if item.SourceKind() == kind {
+			if !inserted {
+				appendEntries()
+			}
+			continue
+		}
+		next = append(next, item)
+	}
+	if !inserted {
+		appendEntries()
+	}
+	s.streams = next
+}

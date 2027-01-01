@@ -23,14 +23,19 @@ const (
 	FailureHistoryRetention    = 90 * 24 * time.Hour
 )
 
-// Release identifies a complete signed appliance update and its detached
-// signature.
+// Release identifies a stable update and the integrity material required for
+// its platform. Existing A/B state has no Architecture and uses a minisign
+// signature; standalone application packages have an architecture and digests.
 type Release struct {
-	Version      string    `json:"version"`
-	PublishedAt  time.Time `json:"published_at"`
-	PageURL      string    `json:"page_url"`
-	BundleURL    string    `json:"bundle_url"`
-	SignatureURL string    `json:"signature_url"`
+	Version        string    `json:"version"`
+	PublishedAt    time.Time `json:"published_at"`
+	PageURL        string    `json:"page_url"`
+	BundleURL      string    `json:"bundle_url"`
+	SignatureURL   string    `json:"signature_url,omitempty"`
+	Architecture   string    `json:"architecture,omitempty"`
+	ArchiveSHA256  string    `json:"archive_sha256,omitempty"`
+	ChecksumURL    string    `json:"checksum_url,omitempty"`
+	ChecksumSHA256 string    `json:"checksum_sha256,omitempty"`
 }
 
 type DownloadState struct {
@@ -38,6 +43,7 @@ type DownloadState struct {
 	Status         string     `json:"status"`
 	BundleBytes    int64      `json:"bundle_bytes,omitempty"`
 	SignatureBytes int64      `json:"signature_bytes,omitempty"`
+	ChecksumBytes  int64      `json:"checksum_bytes,omitempty"`
 	StartedAt      *time.Time `json:"started_at,omitempty"`
 	VerifiedAt     *time.Time `json:"verified_at,omitempty"`
 	LastError      string     `json:"last_error,omitempty"`
@@ -52,30 +58,53 @@ type InstallAttempt struct {
 }
 
 type InstallationState struct {
-	Version      string           `json:"version"`
-	Status       string           `json:"status"`
-	StartedAt    *time.Time       `json:"started_at,omitempty"`
-	StagedAt     *time.Time       `json:"staged_at,omitempty"`
-	ConfirmedAt  *time.Time       `json:"confirmed_at,omitempty"`
-	RolledBackAt *time.Time       `json:"rolled_back_at,omitempty"`
-	LastError    string           `json:"last_error,omitempty"`
-	Attempts     []InstallAttempt `json:"attempts,omitempty"`
+	Version           string              `json:"version"`
+	Status            string              `json:"status"`
+	StartedAt         *time.Time          `json:"started_at,omitempty"`
+	StagedAt          *time.Time          `json:"staged_at,omitempty"`
+	ConfirmedAt       *time.Time          `json:"confirmed_at,omitempty"`
+	RolledBackAt      *time.Time          `json:"rolled_back_at,omitempty"`
+	LastError         string              `json:"last_error,omitempty"`
+	Attempts          []InstallAttempt    `json:"attempts,omitempty"`
+	PreviousVersion   string              `json:"previous_version,omitempty"`
+	StandaloneID      string              `json:"standalone_id,omitempty"`
+	Standalone        *StandaloneProgress `json:"standalone,omitempty"`
+	RebootRequestedAt *time.Time          `json:"reboot_requested_at,omitempty"`
+	RebootError       string              `json:"reboot_error,omitempty"`
+	PostBootStartedAt *time.Time          `json:"post_boot_started_at,omitempty"`
+}
+
+const (
+	ImmediateInstallPreparing = "preparing"
+	ImmediateInstallBlocked   = "blocked"
+	ImmediateInstallFailed    = "failed"
+)
+
+// ImmediateInstallState describes a live user's request to install after
+// verification. It is never persisted: a process restart must not resume an
+// interactive request to interrupt playback and reboot without fresh consent.
+type ImmediateInstallState struct {
+	Version   string `json:"version"`
+	Status    string `json:"status"`
+	LastError string `json:"last_error,omitempty"`
 }
 
 // State is persisted in shared appliance storage. Later orchestration stages
 // can extend this versioned schema with download and installation state.
 type State struct {
-	SchemaVersion    int                `json:"schema_version"`
-	CurrentVersion   string             `json:"current_version,omitempty"`
-	AvailableRelease *Release           `json:"available_release,omitempty"`
-	FirstDetectedAt  *time.Time         `json:"first_detected_at,omitempty"`
-	ApprovalDeadline *time.Time         `json:"approval_deadline,omitempty"`
-	ApprovedAt       *time.Time         `json:"approved_at,omitempty"`
-	PostponedUntil   *time.Time         `json:"postponed_until,omitempty"`
-	Download         *DownloadState     `json:"download,omitempty"`
-	Installation     *InstallationState `json:"installation,omitempty"`
-	LastCheckedAt    *time.Time         `json:"last_checked_at,omitempty"`
-	LastCheckError   string             `json:"last_check_error,omitempty"`
+	SchemaVersion    int                    `json:"schema_version"`
+	CurrentVersion   string                 `json:"current_version,omitempty"`
+	Platform         *UpdatePlatform        `json:"platform,omitempty"`
+	ImmediateInstall *ImmediateInstallState `json:"immediate_install,omitempty"`
+	AvailableRelease *Release               `json:"available_release,omitempty"`
+	FirstDetectedAt  *time.Time             `json:"first_detected_at,omitempty"`
+	ApprovalDeadline *time.Time             `json:"approval_deadline,omitempty"`
+	ApprovedAt       *time.Time             `json:"approved_at,omitempty"`
+	PostponedUntil   *time.Time             `json:"postponed_until,omitempty"`
+	Download         *DownloadState         `json:"download,omitempty"`
+	Installation     *InstallationState     `json:"installation,omitempty"`
+	LastCheckedAt    *time.Time             `json:"last_checked_at,omitempty"`
+	LastCheckError   string                 `json:"last_check_error,omitempty"`
 }
 
 func DefaultState(currentVersion string) State {
@@ -127,12 +156,15 @@ func (s State) Validate() error {
 			"updates: available release publication time is required",
 		)
 	}
-	if release.PageURL == "" ||
-		release.BundleURL == "" ||
-		release.SignatureURL == "" {
-		return fmt.Errorf(
-			"updates: available release URLs are required",
-		)
+	if release.PageURL == "" || release.BundleURL == "" {
+		return fmt.Errorf("updates: available release URLs are required")
+	}
+	if release.Architecture != "" {
+		if err := validateStandaloneRelease(*release); err != nil {
+			return err
+		}
+	} else if release.SignatureURL == "" {
+		return fmt.Errorf("updates: available release URLs are required")
 	}
 	if s.FirstDetectedAt == nil {
 		return fmt.Errorf(
@@ -192,6 +224,19 @@ func (s State) Validate() error {
 		if installation.StartedAt == nil {
 			return fmt.Errorf("updates: installation start time is required")
 		}
+		if installation.PreviousVersion != "" || installation.StandaloneID != "" {
+			if release.Architecture == "" || installation.PreviousVersion == "" || !validStandaloneID(installation.StandaloneID) {
+				return fmt.Errorf("updates: invalid standalone installation reservation")
+			}
+		}
+		if installation.Standalone != nil {
+			if release.Architecture == "" || installation.PreviousVersion == "" ||
+				installation.Standalone.Version != installation.Version ||
+				installation.Standalone.AttemptID != installation.StandaloneID ||
+				!installation.Standalone.StartedAt.Equal(*installation.StartedAt) {
+				return fmt.Errorf("updates: standalone progress does not match installation")
+			}
+		}
 		if len(installation.Attempts) == 0 {
 			return fmt.Errorf("updates: installation attempt is required")
 		}
@@ -211,6 +256,16 @@ func (s State) Validate() error {
 
 func cloneState(state State) State {
 	cloned := state
+
+	if state.ImmediateInstall != nil {
+		request := *state.ImmediateInstall
+		cloned.ImmediateInstall = &request
+	}
+
+	if state.Platform != nil {
+		platform := *state.Platform
+		cloned.Platform = &platform
+	}
 
 	if state.AvailableRelease != nil {
 		release := *state.AvailableRelease
@@ -251,6 +306,18 @@ func cloneState(state State) State {
 	if state.Installation != nil {
 		installation := *state.Installation
 		cloned.Installation = &installation
+		if state.Installation.Standalone != nil {
+			progress := *state.Installation.Standalone
+			cloned.Installation.Standalone = &progress
+		}
+		if state.Installation.RebootRequestedAt != nil {
+			value := *state.Installation.RebootRequestedAt
+			cloned.Installation.RebootRequestedAt = &value
+		}
+		if state.Installation.PostBootStartedAt != nil {
+			value := *state.Installation.PostBootStartedAt
+			cloned.Installation.PostBootStartedAt = &value
+		}
 		cloned.Installation.Attempts = append([]InstallAttempt(nil), state.Installation.Attempts...)
 		if state.Installation.StartedAt != nil {
 			value := *state.Installation.StartedAt

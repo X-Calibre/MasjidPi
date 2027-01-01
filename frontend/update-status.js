@@ -47,11 +47,40 @@
     }
 
     function stateError(state) {
+        if (state?.platform?.supported === false) {
+            return {
+                summary: state.platform.reason || "Updates are unavailable on this installation.",
+                technical: ""
+            };
+        }
+        const request = state?.immediate_install;
+        if (request?.status === "preparing") return {summary: "", technical: ""};
+        if (request?.status === "blocked") {
+            return {
+                summary: `Installation did not start: ${request.last_error || "safety checks did not pass"}. Try Install Now again when safe.`,
+                technical: ""
+            };
+        }
+        if (request?.status === "failed") {
+            return {
+                summary: "The immediate update download or verification failed. Try Install Now again, or wait for the scheduled retry.",
+                technical: request.last_error || ""
+            };
+        }
         const installation = state?.installation;
         const download = state?.download;
-        if (installation?.last_error) {
+        if (installation?.reboot_error) {
             return {
-                summary: "The update could not be installed. The current system remains safe; try again when convenient.",
+                summary: "The restart could not be requested. Try Restart now again when safe.",
+                technical: installation.reboot_error
+            };
+        }
+        if (installation?.last_error) {
+            const standalone = state?.platform?.kind === "standalone";
+            return {
+                summary: standalone
+                    ? "The standalone update did not complete. OS packages may have changed; review the diagnostics before retrying."
+                    : "The update could not be installed. The current system remains safe; try again when convenient.",
                 technical: installation.last_error
             };
         }
@@ -92,11 +121,44 @@
         };
     }
 
+    function approved(state) {
+        const deadline = new Date(state?.approval_deadline || "").getTime();
+        return Boolean(state?.approved_at) || (Number.isFinite(deadline) && Date.now() >= deadline);
+    }
+
+    function installing(state) {
+        return ["installing", "reboot_pending", "probation"].includes(state?.installation?.status);
+    }
+
+    function standaloneRestartReady(state) {
+        return state?.platform?.kind === "standalone" && state?.platform?.supported === true &&
+            state?.installation?.status === "reboot_pending" &&
+            state?.installation?.standalone?.reboot_required === true;
+    }
+
+    function restartRequested(state) {
+        const requestedAt = new Date(state?.installation?.reboot_requested_at || "").getTime();
+        const elapsed = Date.now() - requestedAt;
+        return Number.isFinite(requestedAt) && elapsed >= 0 && elapsed < 120000;
+    }
+
+    function preparingImmediate(state) {
+        return state?.immediate_install?.status === "preparing";
+    }
+
+    function shouldPoll(state) {
+        return state?.platform?.supported !== false &&
+            (preparingImmediate(state) || installing(state) || state?.download?.status === "downloading");
+    }
+
     function render(widget, state) {
         widget.updateState = state;
-        const release = state?.available_release || null;
-        const download = state?.download || null;
-        const installation = state?.installation || null;
+        const unsupported = state?.platform?.supported === false;
+        const release = unsupported ? null : state?.available_release || null;
+        const download = unsupported ? null : state?.download || null;
+        const installation = unsupported ? null : state?.installation || null;
+        const preparing = !unsupported && preparingImmediate(state);
+        const activeInstall = !unsupported && installing(state);
         const status = widget.querySelector("[data-update-state]");
         const link = widget.querySelector("[data-update-link]");
         const actions = widget.querySelector("[data-update-actions]");
@@ -104,7 +166,7 @@
 
         setText(widget, "[data-update-current]", state?.current_version || "Unknown");
         setText(widget, "[data-update-installed-version]", summary.installedVersion);
-        setText(widget, "[data-update-available]", summary.availableVersion);
+        setText(widget, "[data-update-available]", unsupported ? "Not supported" : summary.availableVersion);
         setText(widget, "[data-update-install-date]", summary.installationDate);
         setText(widget, "[data-update-last-checked]", formatDate(state?.last_checked_at));
         setText(widget, "[data-update-deadline]", release ? formatDate(state?.approval_deadline) : "Not applicable");
@@ -114,17 +176,39 @@
         if (download?.status === "verified") downloadText = "Downloaded and verified";
         setText(widget, "[data-update-download]", release ? downloadText : "Not applicable");
         let installationText = "Not started";
-        if (installation?.status === "installing") installationText = "Installing…";
-        if (installation?.status === "reboot_pending") installationText = "Restart pending";
-        if (installation?.status === "probation") installationText = "Health probation in progress";
+        if (installation?.status === "installing") {
+            installationText = ({
+                verifying: "Re-verifying application package…",
+                updating_os: "Updating operating-system packages…",
+                updating_application: "Updating and validating MasjidFrame…"
+            })[installation?.standalone?.phase] || "Installing…";
+        }
+        if (installation?.status === "reboot_pending") installationText = state?.platform?.kind === "standalone"
+            ? restartRequested(state) ? "Restart requested…" : "Restart required to finish OS updates"
+            : "Restart pending";
+        if (installation?.status === "probation") installationText = state?.platform?.kind === "standalone"
+            ? "Checking services after restart…"
+            : "Health probation in progress";
         if (installation?.status === "installed") installationText = "Installed and confirmed";
         if (installation?.status === "rolled_back") installationText = "Rolled back safely";
         if (installation?.status === "failed") installationText = "Installation failed";
+        if (preparing && !activeInstall) installationText = "Waiting for verification";
         setText(widget, "[data-update-installation]", release ? installationText : "Not applicable");
+        const progress = widget.querySelector("[data-update-progress]");
+        if (progress) {
+            progress.textContent = activeInstall ? installationText : preparing
+                ? "Downloading and verifying update… Audio continues until installation begins."
+                : download?.status === "downloading" ? "Downloading update…" : "";
+            progress.classList.toggle("hidden", !progress.textContent);
+        }
 
         if (release) {
             if (status) {
-                if (state.approved_at) {
+                if (activeInstall) {
+                    status.textContent = installationText;
+                } else if (preparing) {
+                    status.textContent = "Preparing approved update for immediate installation…";
+                } else if (approved(state)) {
                     status.textContent = `${release.version} is approved`;
                 } else if (state.postponed_until) {
                     status.textContent = `${release.version} postponed until ${formatDate(state.postponed_until)}`;
@@ -140,17 +224,25 @@
             }
             actions?.classList.remove("hidden");
             const approve = widget.querySelector("[data-update-approve]");
-            if (approve) approve.disabled = Boolean(state.approved_at);
+            const complete = installation?.status === "installed";
+            if (approve) approve.disabled = approved(state) || preparing || activeInstall || complete || Boolean(widget.updateActionPending);
+            const postpone = widget.querySelector("[data-update-postpone]");
+            if (postpone) postpone.disabled = activeInstall || complete || Boolean(widget.updateActionPending);
             const install = widget.querySelector("[data-update-install]");
             if (install) {
-                const ready = download?.status === "verified" &&
-                    !["installing", "reboot_pending", "probation", "installed"].includes(installation?.status);
-                install.classList.toggle("hidden", !ready);
+                const restart = standaloneRestartReady(state);
+                const alreadyRunning = state?.platform?.kind === "standalone" && state?.current_version === release.version;
+                const available = approved(state) && !activeInstall && !complete && !alreadyRunning;
+                install.classList.toggle("hidden", !available && !restart);
+                install.disabled = (restart ? restartRequested(state) : preparing || activeInstall || !available) ||
+                    Boolean(widget.updateActionPending);
+                install.textContent = restart ? restartRequested(state) ? "Restarting…" : "Restart now"
+                    : preparing ? "Preparing…" : "Install now";
             }
         } else {
             if (status) {
-                status.textContent = "No stable update available";
-                status.className = "update-state update-state-current";
+                status.textContent = unsupported ? "In-app updates unavailable" : "No stable update available";
+                status.className = unsupported ? "update-state update-state-error" : "update-state update-state-current";
             }
             setText(widget, "[data-update-published]", "Not applicable");
             if (link) {
@@ -161,6 +253,8 @@
             widget.querySelector("[data-update-install]")?.classList.add("hidden");
         }
 
+        const check = widget.querySelector("[data-update-check]");
+        if (check) check.disabled = unsupported || preparing || activeInstall || Boolean(widget.updateActionPending);
         const failure = stateError(state);
         showError(widget, failure.summary, failure.technical);
     }
@@ -205,8 +299,10 @@
     }
 
     async function decide(widget, action) {
-        const buttons = [...widget.querySelectorAll("[data-update-actions] button")];
-        buttons.forEach(button => { button.disabled = true; });
+        if (widget.updateActionPending) return;
+        widget.updateActionPending = true;
+        stopPolling(widget);
+        render(widget, widget.updateState);
         try {
             const sevenDays = Date.now() + 7 * 24 * 60 * 60 * 1000;
             const deadline = new Date(widget.updateState?.approval_deadline || sevenDays).getTime();
@@ -215,27 +311,36 @@
                 : await requestDecision("/api/update/postpone", {
                     until: new Date(Math.min(sevenDays, deadline)).toISOString()
                 });
+            widget.updateActionPending = false;
             render(widget, state);
+            pollInstallation(widget);
         } catch (error) {
-            renderFailure(widget, error.message);
-        } finally {
-            buttons.forEach(button => { button.disabled = false; });
-			const approve = widget.querySelector("[data-update-approve]");
-			if (approve) approve.disabled = Boolean(widget.updateState?.approved_at);
+            widget.updateActionPending = false;
+            render(widget, widget.updateState);
+            showError(widget, error.message);
+            pollInstallation(widget);
         }
     }
 
-    function pollInstallation(widget) {
+    function stopPolling(widget) {
         clearTimeout(widget.updatePollTimer);
+        widget.updatePollGeneration = (widget.updatePollGeneration || 0) + 1;
+    }
+
+    function pollInstallation(widget) {
+        stopPolling(widget);
+        if (!shouldPoll(widget.updateState)) return;
+        const generation = widget.updatePollGeneration;
         const poll = async () => {
             try {
                 const result = await requestState("GET");
+                if (generation !== widget.updatePollGeneration) return;
                 render(widget, result.state);
-                const status = result.state?.installation?.status;
-                if (["installing", "reboot_pending", "probation"].includes(status)) {
+                if (shouldPoll(result.state)) {
                     widget.updatePollTimer = setTimeout(poll, 2000);
                 }
             } catch (_) {
+                if (generation !== widget.updatePollGeneration) return;
                 // The appliance can be temporarily unreachable while rebooting.
                 widget.updatePollTimer = setTimeout(poll, 3000);
             }
@@ -245,26 +350,40 @@
 
     async function installNow(widget) {
         const button = widget.querySelector("[data-update-install]");
-        const confirmed = window.confirm(
-            "Install this verified update now? MasjidFrame may stop active audio and will restart automatically."
-        );
+        if (button?.disabled || widget.updateActionPending) return;
+        const restart = standaloneRestartReady(widget.updateState);
+        const verified = widget.updateState?.download?.status === "verified";
+        const standalone = widget.updateState?.platform?.kind === "standalone";
+        const confirmed = window.confirm(restart
+            ? "Restart now to finish the operating-system update? Active audio will stop; the device will reconnect after restarting."
+            : standalone
+            ? "Install this approved update now? Operating-system packages and MasjidFrame will be updated. Audio and network access may be interrupted. A restart may be required."
+            : verified
+            ? "Install this verified update now? MasjidFrame may stop active audio and will restart automatically."
+            : "Download and verify this approved update, then install as soon as it is safe? Audio continues during the download. When installation begins, audio may stop and MasjidFrame will restart automatically.");
         if (!confirmed) return;
+        widget.updateActionPending = true;
+        stopPolling(widget);
         button.disabled = true;
-        button.textContent = "Installing…";
+        button.textContent = restart ? "Restarting…" : "Preparing…";
         try {
-            const state = await requestDecision("/api/update/install", {
+            const state = await requestDecision(restart ? "/api/update/restart" : "/api/update/install", {
                 interrupt_playback: true
             });
+            widget.updateActionPending = false;
             render(widget, state);
             pollInstallation(widget);
         } catch (error) {
-            renderFailure(widget, error.message);
-            button.disabled = false;
-            button.textContent = "Install now";
+            widget.updateActionPending = false;
+            render(widget, widget.updateState);
+            showError(widget, error.message);
+            pollInstallation(widget);
         }
     }
 
     async function refresh(widget, checkNow = false) {
+        if (widget.updateActionPending) return;
+        stopPolling(widget);
         const button = widget.querySelector("[data-update-check]");
         if (button) {
             button.disabled = true;
@@ -273,11 +392,13 @@
         try {
             const result = await requestState(checkNow ? "POST" : "GET");
             render(widget, result.state);
+            pollInstallation(widget);
         } catch (error) {
             renderFailure(widget, error.message);
         } finally {
             if (button) {
-                button.disabled = false;
+                button.disabled = widget.updateState?.platform?.supported === false ||
+                    preparingImmediate(widget.updateState) || installing(widget.updateState);
                 button.textContent = "Check now";
             }
         }

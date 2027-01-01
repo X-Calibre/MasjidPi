@@ -61,3 +61,24 @@ func (o *ListenOutput) AdhaanPlaying() bool {
 	status := o.manager.Status()
 	return status.Listening && status.StreamID == "adhaan"
 }
+
+// MasjidPlaybackViable lets Listen preserve an existing broadcast through a
+// status outage, including an already-in-progress endpoint attempt. Once
+// Manager has exhausted its endpoints and entered retry backoff, Listen can
+// return to the normal radio resume policy without repeatedly probing an
+// unconfirmed mount.
+func (o *ListenOutput) MasjidPlaybackViable(id string) bool {
+	if o == nil || o.manager == nil {
+		return false
+	}
+	status := o.manager.Status()
+	if !status.Listening || status.StreamID != id {
+		return false
+	}
+	switch State(status.State) {
+	case StateWaiting, StateConnecting, StatePlaying:
+		return true
+	default:
+		return false
+	}
+}

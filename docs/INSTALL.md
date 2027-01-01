@@ -140,16 +140,24 @@ The main application service is:
 masjidframe.service
 ```
 
-When Board is installed, the installer also installs and enables:
+On a standalone installation with Board, v1.7.3 installs and enables
+`masjidframe-display-monitor.service`. There are no additional installation
+questions or headless-mode options. The monitor starts
+`masjidframe-display.service` when Linux DRM reports a connected display and
+stops it when all displays are disconnected. Changes are debounced; plugging in
+or unplugging a display does not require a reboot. The Board Web UI and, if
+installed, Listen remain available regardless of whether a display is connected.
+A headless installation does not start the local display or WebKit warm-up
+service. For hardware that cannot report its connection status, automatic
+detection depends on the kernel's DRM connector reporting.
 
-```text
-masjidframe-display-warmup.service
-masjidframe-display.service
-```
+The dedicated Raspberry Pi 3B appliance image retains its existing
+`masjidframe-display.service`, warm-up and boot-splash behaviour. The installer
+also installs boot-splash and read-only boot-firmware protection assets where
+applicable.
 
-It also installs the boot-splash and read-only boot-firmware protection assets used on supported MasjidFrame devices with Board.
-
-When Board is removed from the selected profile, the display service and launcher are removed and stale systemd failure state is cleared.
+When Board is removed from the selected profile, the display monitor, service
+and launcher are removed and stale systemd failure state is cleared.
 
 The Web UI listens on port `8080`.
 
@@ -191,7 +199,8 @@ Listen profiles additionally validate:
 Board profiles additionally validate:
 
 - `/api/masjidboard/status` responds
-- `masjidframe-display.service` reaches the running state
+- on standalone installations, the monitor reports a stable local display service when connected, or a stopped local display service when headless
+- on the dedicated appliance, `masjidframe-display.service` reaches the running state
 
 The self-test is component-aware, so APIs and hardware belonging to an uninstalled component are not required.
 
@@ -235,6 +244,15 @@ Check the Board display service when Board is installed:
 
 ```bash
 sudo systemctl status masjidframe-display --no-pager
+```
+
+On standalone Board installations the local display unit is normally disabled
+from boot-time startup, and inactive if no screen is connected. Check the
+monitor and its connection-aware health instead:
+
+```bash
+sudo systemctl status masjidframe-display-monitor --no-pager
+sudo /opt/masjidframe/bin/masjidframe-display-monitor --health
 ```
 
 View recent logs:

@@ -34,7 +34,7 @@ grep -qx 'MASJIDFRAME_COMPONENTS=listen' "$COMPONENTS_FILE"
 grep -qx 'MASJIDFRAME_APPLIANCE_UPDATES=disabled' "$COMPONENTS_FILE"
 grep -qx 'MASJIDFRAME_MPV_STARTUP_TIMEOUT=30s' "$COMPONENTS_FILE"
 install_packages release
-grep -q 'mpv ffmpeg alsa-utils' "$TMP/packages"
+grep -q 'mpv ffmpeg minisign alsa-utils' "$TMP/packages"
 if grep -Eq 'cog|webkit|plymouth|build-essential|git' "$TMP/packages"; then
     printf 'Unexpected Board or build dependencies\n' >&2
     exit 1

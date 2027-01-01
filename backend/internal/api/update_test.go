@@ -538,3 +538,28 @@ func TestUpdateStatusLoadFailure(t *testing.T) {
 		)
 	}
 }
+
+func TestUpdateInstallReturnsPendingPreparation(t *testing.T) {
+	controller := &fakeUpdateController{
+		installState: updates.State{
+			SchemaVersion: updates.StateSchemaVersion,
+			ImmediateInstall: &updates.ImmediateInstallState{
+				Version: "v1.7.3",
+				Status:  updates.ImmediateInstallPreparing,
+			},
+		},
+	}
+	server := newUpdateTestServer(t, controller)
+	request := httptest.NewRequest(http.MethodPost, "/api/update/install", strings.NewReader(`{"interrupt_playback":true}`))
+	recorder := httptest.NewRecorder()
+	server.httpServer.Handler.ServeHTTP(recorder, request)
+	if recorder.Code != http.StatusAccepted {
+		t.Fatalf("status = %d, body = %s", recorder.Code, recorder.Body.String())
+	}
+	state := decodeUpdateState(t, recorder)
+	if state.ImmediateInstall == nil || state.ImmediateInstall.Status != updates.ImmediateInstallPreparing ||
+		state.ImmediateInstall.Version != "v1.7.3" || controller.installCalls != 1 ||
+		!controller.installImmediate || !controller.interruptPlayback {
+		t.Fatalf("pending installation response = %+v", state)
+	}
+}

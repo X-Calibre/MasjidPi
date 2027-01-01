@@ -30,6 +30,7 @@ const (
 	StateConnecting State = "connecting"
 	StatePlaying    State = "playing"
 	StateRetrying   State = "retrying"
+	StateOffline    State = "offline"
 )
 
 type Player interface {
@@ -55,7 +56,12 @@ type VolumePersistence interface {
 	Save(device string, volume int) error
 }
 
+type OfflineProbe interface {
+	Check(context.Context, string, []stream.OfflineFingerprint) (bool, error)
+}
+
 type Config struct {
+	OfflineProbe        OfflineProbe
 	RetryInterval       time.Duration
 	StartupGracePeriod  time.Duration
 	MountStartupDelay   time.Duration
@@ -67,6 +73,7 @@ type Manager struct {
 	mu                 sync.Mutex
 	startOnce          sync.Once
 	player             Player
+	offlineProbe       OfflineProbe
 	audioDevices       player.AudioDeviceProvider
 	availability       Availability
 	persistence        Persistence
@@ -127,6 +134,7 @@ func New(player Player, cfg Config) *Manager {
 	}
 	return &Manager{
 		player:             player,
+		offlineProbe:       cfg.OfflineProbe,
 		audioDevices:       player,
 		log:                cfg.Logger,
 		retryInterval:      cfg.RetryInterval,
@@ -328,17 +336,38 @@ func (m *Manager) applyAudioDeviceVolume(status *player.Status) error {
 func (m *Manager) Status() Status { m.mu.Lock(); defer m.mu.Unlock(); return m.status }
 
 type runtimeState struct {
-	active         bool
-	activeURL      string
-	selectedID     string
-	candidates     []string
-	candidateIndex int
-	attemptStarted time.Time
-	nextAttempt    time.Time
-	retryAttempt   int
+	active          bool
+	activeURL       string
+	selectedID      string
+	selection       *stream.Stream
+	probeCancel     context.CancelFunc
+	probeResults    <-chan probeResult
+	preflightPassed bool
+	nextProbe       time.Time
+	playingSince    time.Time
+	offlineReason   string
+	candidates      []string
+	candidateIndex  int
+	attemptStarted  time.Time
+	nextAttempt     time.Time
+	retryAttempt    int
 }
 
-func (state *runtimeState) reset() { *state = runtimeState{} }
+func (state *runtimeState) cancelProbe() {
+	if state.probeCancel != nil {
+		state.probeCancel()
+	}
+	state.probeCancel = nil
+	state.probeResults = nil
+	state.preflightPassed = false
+	state.nextProbe = time.Time{}
+	state.playingSince = time.Time{}
+}
+
+func (state *runtimeState) reset() {
+	state.cancelProbe()
+	*state = runtimeState{}
+}
 
 func (m *Manager) stopActive(state *runtimeState) {
 	if state.active {
@@ -348,6 +377,7 @@ func (m *Manager) stopActive(state *runtimeState) {
 }
 
 func (m *Manager) scheduleRetry(state *runtimeState) time.Duration {
+	state.cancelProbe()
 	delay := backoffDelay(m.retryInterval, state.retryAttempt)
 	state.retryAttempt++
 	if state.active {
@@ -362,12 +392,16 @@ func (m *Manager) scheduleRetry(state *runtimeState) time.Duration {
 }
 
 func (m *Manager) prepareCandidates(state *runtimeState, selected *stream.Stream) {
-	if state.selectedID == selected.ID && len(state.candidates) > 0 {
+	if state.selection == selected {
 		return
 	}
 	state.reset()
 	state.selectedID = selected.ID
+	state.selection = selected
 	state.candidates = selected.PlaybackURLs()
+	if selected.Kind == stream.KindRadio {
+		return // Respect catalogue order for radio stations.
+	}
 
 	m.mu.Lock()
 	preferred, ok := m.preferredEndpoints[selected.ID]
@@ -388,6 +422,7 @@ func (m *Manager) prepareCandidates(state *runtimeState, selected *stream.Stream
 }
 
 func (m *Manager) tryNextCandidate(state *runtimeState) bool {
+	state.cancelProbe()
 	if state.active {
 		_ = m.player.Stop()
 	}
@@ -449,9 +484,17 @@ func (m *Manager) run(ctx context.Context) {
 		case <-stepDeadline:
 			m.step(ctx, &state)
 			resetStepTimer()
+		case result := <-state.probeResults:
+			m.handleProbeResult(&state, result)
+			resetStepTimer()
 		case <-statusTicker.C:
 			if state.active {
 				m.checkPlayerStatus(&state)
+				selected, listening, _ := m.snapshot()
+				if listening && selected == state.selection && state.active && state.preflightPassed &&
+					state.probeResults == nil && !state.nextProbe.IsZero() && !time.Now().Before(state.nextProbe) {
+					m.startProbe(ctx, &state, selected, state.activeURL)
+				}
 			}
 			resetStepTimer()
 		}
@@ -462,7 +505,7 @@ func (m *Manager) nextStepDelay(state *runtimeState) (time.Duration, bool) {
 	now := time.Now()
 	deadline := state.nextAttempt
 	selected, listening, availability := m.snapshot()
-	if listening && selected != nil && selected.Kind != stream.KindAdhaan && availability != nil && !state.active {
+	if listening && selected != nil && selected.SourceKind() == stream.KindMasjid && availability != nil && !state.active {
 		if available, known, updatedAt := availability.Status(selected.ID); available && known && !updatedAt.IsZero() {
 			startupDeadline := updatedAt.Add(m.mountStartupDelay)
 			// A status tick can consume an expired startup timer before step runs.
@@ -492,26 +535,34 @@ func (m *Manager) step(ctx context.Context, state *runtimeState) {
 		m.setState(StateIdle, "", nil)
 		return
 	}
-	if availability != nil && selected.Kind != stream.KindAdhaan {
+	if availability != nil && selected.SourceKind() == stream.KindMasjid {
 		available, known, updatedAt := availability.Status(selected.ID)
 		if !known || !available {
 			m.stopActive(state)
-			m.setState(StateWaiting, "", nil)
+			m.setStateFor(selected, StateWaiting, "", nil)
 			return
 		}
 		if !state.active && !updatedAt.IsZero() && time.Now().Before(updatedAt.Add(m.mountStartupDelay)) {
 			m.stopActive(state)
-			m.setState(StateWaiting, "", nil)
+			m.setStateFor(selected, StateWaiting, "", nil)
 			return
 		}
 	}
-	if state.selectedID != "" && state.selectedID != selected.ID {
+	if state.selection != nil && state.selection != selected {
 		m.stopActive(state)
 	}
 	m.prepareCandidates(state, selected)
+	if !state.nextAttempt.IsZero() && time.Now().Before(state.nextAttempt) {
+		if selected.Kind == stream.KindRadio {
+			m.setStateFor(selected, StateOffline, state.offlineReason, nil)
+		} else {
+			m.setStateFor(selected, StateRetrying, m.retryMessage(state.nextAttempt), nil)
+		}
+		return
+	}
 	if len(state.candidates) == 0 {
 		delay := m.scheduleRetry(state)
-		m.setState(StateRetrying, "stream has no playback URL", nil)
+		m.setRetryState(state, selected, "stream has no playback URL", nil)
 		m.logRetry(selected, "stream has no playback URL", nil, delay)
 		return
 	}
@@ -524,24 +575,34 @@ func (m *Manager) step(ctx context.Context, state *runtimeState) {
 	if state.active {
 		return
 	}
-	if !state.nextAttempt.IsZero() && time.Now().Before(state.nextAttempt) {
-		m.setState(StateRetrying, m.retryMessage(state.nextAttempt), nil)
+	state.nextAttempt = time.Time{}
+	m.setCurrentEndpoint(candidateURL)
+	if selected.Kind == stream.KindRadio && len(selected.OfflineFingerprints) > 0 && !state.preflightPassed {
+		if state.probeResults == nil {
+			if m.offlineProbe == nil {
+				m.failRadioEndpoint(state, selected, candidateURL, errors.New("offline probe unavailable"), nil)
+				return
+			}
+			if state.offlineReason == "" {
+				m.setStateFor(selected, StateConnecting, "", nil)
+			}
+			m.startProbe(ctx, state, selected, candidateURL)
+		}
 		return
 	}
-	m.setCurrentEndpoint(candidateURL)
-	m.setState(StateConnecting, "", nil)
+	m.setStateFor(selected, StateConnecting, "", nil)
 	if err := m.player.Play(candidateURL); err != nil {
 		if selected.Kind == stream.KindAdhaan {
 			m.finishAdhaan(state, selected)
 			return
 		}
 		if m.tryNextCandidate(state) {
-			m.setState(StateConnecting, "", nil)
+			m.setStateFor(selected, StateConnecting, "", nil)
 			m.logEndpointFailure(selected, candidateURL, err)
 			return
 		}
 		delay := m.scheduleRetry(state)
-		m.setState(StateRetrying, err.Error(), nil)
+		m.setRetryState(state, selected, err.Error(), nil)
 		m.logRetry(selected, "all stream endpoints failed", err, delay)
 		return
 	}
@@ -549,7 +610,7 @@ func (m *Manager) step(ctx context.Context, state *runtimeState) {
 	state.activeURL = candidateURL
 	state.attemptStarted = time.Now()
 	state.nextAttempt = time.Time{}
-	m.setState(StateConnecting, "", nil)
+	m.setStateFor(selected, StateConnecting, "", nil)
 }
 
 func (m *Manager) checkPlayerStatus(state *runtimeState) {
@@ -557,25 +618,33 @@ func (m *Manager) checkPlayerStatus(state *runtimeState) {
 		return
 	}
 	selected, listening, availability := m.snapshot()
-	if !listening || selected == nil || selected.ID != state.selectedID {
+	if !listening || selected == nil || selected != state.selection {
 		return
 	}
 	status, err := m.player.Status()
+	current, stillListening, _ := m.snapshot()
+	if !stillListening || current != selected {
+		return
+	}
 	if err != nil {
 		if selected.Kind == stream.KindAdhaan {
 			m.finishAdhaan(state, selected)
 			return
 		}
+		if selected.Kind == stream.KindRadio {
+			m.failRadioEndpoint(state, selected, state.activeURL, err, nil)
+			return
+		}
 		delay := m.scheduleRetry(state)
-		m.setState(StateRetrying, err.Error(), nil)
+		m.setStateFor(selected, StateRetrying, err.Error(), nil)
 		m.logRetryFromStatus("player status failed", err, delay)
 		return
 	}
-	if availability != nil && selected.Kind != stream.KindAdhaan {
+	if availability != nil && selected.SourceKind() == stream.KindMasjid {
 		available, known, _ := availability.Status(selected.ID)
 		if !known || !available {
 			m.stopActive(state)
-			m.setState(StateWaiting, "", status)
+			m.setStateFor(selected, StateWaiting, "", status)
 			return
 		}
 	}
@@ -590,7 +659,7 @@ func (m *Manager) checkPlayerStatus(state *runtimeState) {
 					return
 				}
 				delay := m.scheduleRetry(state)
-				m.setState(StateRetrying, err.Error(), status)
+				m.setStateFor(selected, StateRetrying, err.Error(), status)
 				m.logRetryFromStatus("restoring volume for audio device", err, delay)
 				return
 			}
@@ -598,7 +667,7 @@ func (m *Manager) checkPlayerStatus(state *runtimeState) {
 	}
 	if status.State == "stopped" {
 		if !state.attemptStarted.IsZero() && time.Since(state.attemptStarted) < m.startupGracePeriod {
-			m.setState(StateConnecting, "Connecting to stream...", status)
+			m.setStateFor(selected, StateConnecting, "Connecting to stream...", status)
 			return
 		}
 		if selected.Kind == stream.KindAdhaan {
@@ -607,29 +676,39 @@ func (m *Manager) checkPlayerStatus(state *runtimeState) {
 		}
 		failedURL := state.activeURL
 		if m.tryNextCandidate(state) {
-			m.setState(StateConnecting, "", status)
+			m.setStateFor(selected, StateConnecting, "", status)
 			m.logEndpointFailure(selected, failedURL, nil)
 			return
 		}
 		delay := m.scheduleRetry(state)
-		m.setState(StateRetrying, "player stopped unexpectedly", status)
+		m.setRetryState(state, selected, "player stopped unexpectedly", status)
 		m.logRetryFromStatus("all stream endpoints stopped unexpectedly", nil, delay)
 		return
 	}
 	newlyPlaying := !state.attemptStarted.IsZero()
 	state.attemptStarted = time.Time{}
-	state.retryAttempt = 0
-	m.rememberEndpoint(selected.ID, state.activeURL)
+	if selected.Kind == stream.KindRadio {
+		if state.playingSince.IsZero() {
+			state.playingSince = time.Now()
+		}
+		if time.Since(state.playingSince) >= 30*time.Second {
+			state.retryAttempt = 0
+			state.offlineReason = ""
+		}
+	} else {
+		state.retryAttempt = 0
+		m.rememberEndpoint(selected.ID, state.activeURL)
+	}
 	if newlyPlaying {
 		m.logEndpointSuccess(selected, state.activeURL)
 	}
 	if err := m.restoreVolume(&status.Volume); err != nil {
 		delay := m.scheduleRetry(state)
-		m.setState(StateRetrying, err.Error(), status)
+		m.setStateFor(selected, StateRetrying, err.Error(), status)
 		m.logRetryFromStatus("restoring volume after player recovery", err, delay)
 		return
 	}
-	m.setState(StatePlaying, "", status)
+	m.setStateFor(selected, StatePlaying, "", status)
 }
 
 // A local recording ends once. Only clear the selection if a live stream
@@ -767,6 +846,17 @@ func (m *Manager) snapshot() (*stream.Stream, bool, Availability) {
 	defer m.mu.Unlock()
 	return m.selected, m.listening, m.availability
 }
+func (m *Manager) setStateFor(selected *stream.Stream, state State, message string, playerStatus *player.Status) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if !m.listening || m.selected != selected {
+		return
+	}
+	m.state = state
+	m.lastError = message
+	m.updateStatusLocked(playerStatus)
+}
+
 func (m *Manager) setState(state State, message string, playerStatus *player.Status) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -789,6 +879,8 @@ func (m *Manager) updateStatusLocked(playerStatus *player.Status) {
 		status.Message = "Playing"
 	case StateRetrying:
 		status.Message = "Reconnecting"
+	case StateOffline:
+		status.Message = "Station temporarily offline"
 	default:
 		status.Message = ""
 	}
@@ -810,6 +902,9 @@ func (m *Manager) updateStatusLocked(playerStatus *player.Status) {
 		} else {
 			status.Endpoint = endpointName(m.currentURL)
 			status.FallbackUsed = m.currentURL != m.selected.URL
+			if m.selected.Kind == stream.KindRadio && status.FallbackUsed {
+				status.Endpoint = "fallback"
+			}
 		}
 	}
 	if playerStatus != nil {

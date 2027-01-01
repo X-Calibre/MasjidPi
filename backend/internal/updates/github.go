@@ -18,8 +18,9 @@ const (
 )
 
 type GitHubClient struct {
-	HTTPClient  *http.Client
-	ReleasesURL string
+	HTTPClient             *http.Client
+	ReleasesURL            string
+	StandaloneArchitecture string
 }
 
 type githubRelease struct {
@@ -35,13 +36,17 @@ type githubAsset struct {
 	Name               string `json:"name"`
 	State              string `json:"state"`
 	BrowserDownloadURL string `json:"browser_download_url"`
+	Digest             string `json:"digest"`
 }
 
-// Latest returns the highest stable release that contains the exact Pi 3
-// bundle and detached-signature asset pair.
+// Latest returns the highest stable release with a complete asset set for the
+// requested platform. The default remains the signed Pi 3 A/B bundle.
 func (c GitHubClient) Latest(
 	ctx context.Context,
 ) (Release, bool, error) {
+	if c.StandaloneArchitecture != "" && !supportedStandaloneArchitecture(c.StandaloneArchitecture) {
+		return Release{}, false, fmt.Errorf("updates: unsupported standalone architecture %q", c.StandaloneArchitecture)
+	}
 	endpoint := strings.TrimSpace(c.ReleasesURL)
 	if endpoint == "" {
 		endpoint = DefaultGitHubReleasesURL
@@ -142,6 +147,16 @@ func (c GitHubClient) Latest(
 
 		version, err := ParseStableVersion(candidate.TagName)
 		if err != nil {
+			continue
+		}
+
+		if c.StandaloneArchitecture != "" {
+			release, ok := standaloneRelease(candidate, c.StandaloneArchitecture)
+			if ok && (!found || version.Compare(selectedVersion) > 0) {
+				selected = release
+				selectedVersion = version
+				found = true
+			}
 			continue
 		}
 

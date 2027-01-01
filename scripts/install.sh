@@ -16,10 +16,12 @@ source "$SCRIPT_DIR/github.sh"
 source "$SCRIPT_DIR/runtime.sh"
 source "$SCRIPT_DIR/build.sh"
 source "$SCRIPT_DIR/install_mode.sh"
+source "$SCRIPT_DIR/standalone-display-install.sh"
 source "$SCRIPT_DIR/service.sh"
 source "$SCRIPT_DIR/selftest.sh"
 source "$SCRIPT_DIR/update.sh"
 source "$SCRIPT_DIR/preflight.sh"
+source "$SCRIPT_DIR/standalone-recovery-install.sh"
 
 # The dedicated entry point opts into ARMv6 support; the general installer
 # retains its existing supported architectures and component selection.
@@ -74,6 +76,7 @@ cleanup_failed_install() {
         fi
 
         stop_service || true
+        remove_standalone_display_monitor || true
         rm -rf "$INSTALL_DIR"
         rm -rf "$UPDATE_STAGING" "$UPDATE_BACKUP"
         rm -f "$UPDATE_MARKER"
@@ -89,6 +92,9 @@ main() {
 
     detect_os
     detect_arch
+    if supports_standalone_recovery; then
+        lock_standalone_installer
+    fi
     detect_install_mode
     select_components
     migrate_legacy_preferences
@@ -112,6 +118,15 @@ main() {
         info "Release installation selected."
         install_packages release
         prepare_release
+    fi
+
+    if supports_standalone_recovery && ! $SOURCE_MODE; then
+        if [[ -f "$RELEASE_DIR/scripts/standalone-runtime-transaction.sh" ||
+              -f "$RELEASE_DIR/scripts/masjidframe-standalone-recovery.service" ]]; then
+            install_standalone_recovery_guard "$RELEASE_DIR/scripts"
+        else
+            warn "This older release does not include standalone Web UI recovery support."
+        fi
     fi
 
     configure_raspberry_pi_wifi

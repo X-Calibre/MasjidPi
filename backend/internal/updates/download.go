@@ -23,8 +23,10 @@ const (
 type PreparedArtifact struct {
 	BundlePath     string
 	SignaturePath  string
+	ChecksumPath   string
 	BundleBytes    int64
 	SignatureBytes int64
+	ChecksumBytes  int64
 }
 
 type BundleVerifier interface {
@@ -71,6 +73,9 @@ func (d Downloader) Prepare(
 	ctx context.Context,
 	release Release,
 ) (PreparedArtifact, error) {
+	if release.Architecture != "" {
+		return PreparedArtifact{}, fmt.Errorf("updates: standalone packages require the standalone verifier")
+	}
 	if _, err := ParseStableVersion(release.Version); err != nil {
 		return PreparedArtifact{}, err
 	}

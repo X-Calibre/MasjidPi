@@ -375,7 +375,27 @@ function renderStatus(status) {
     publishListenStatus(status);
     updateControlAvailability(status);
 
-    const detail = status.error || "";
+    const masjidUnknown = Boolean(status.masjid_id) && status.masjid_availability === "unknown";
+    let availabilityWarning = "";
+    if (status.listening && status.masjid_id) {
+        switch (status.masjid_status_feed) {
+            case "http_fallback":
+                availabilityWarning = "Using LiveMasjid HTTP status fallback. Reconnecting to MQTT.";
+                break;
+            case "http_waiting":
+                availabilityWarning = "LiveMasjid MQTT unavailable. Awaiting HTTP status.";
+                break;
+            case "http_suspended":
+                availabilityWarning = "LiveMasjid HTTP status fallback suspended. Reconnecting to MQTT.";
+                break;
+            case "unavailable":
+                availabilityWarning = masjidUnknown ? "LiveMasjid status feed unavailable. Reconnecting automatically." : "";
+                break;
+            default:
+                availabilityWarning = masjidUnknown ? "Awaiting a fresh availability update for the selected masjid." : "";
+        }
+    }
+    const detail = [status.error, availabilityWarning].filter(Boolean).join(" ");
     statusDetail.textContent = detail;
     statusDetail.className = detail ? "status-detail status-detail-error" : "status-detail hidden";
 
@@ -401,7 +421,9 @@ function renderStatus(status) {
         state.className = "status-badge status-playing";
         currentStream.textContent = current ? streamLabel(current) : "Selected masjid";
         const radio = findStream(status.radio_id);
-        sourceExplanation.textContent = radio
+        sourceExplanation.textContent = masjidUnknown
+            ? "Continuing the existing masjid playback while availability is unknown."
+            : radio
             ? `${radio.name} is standing by and will resume when the masjid goes offline.`
             : "The selected masjid has priority.";
         return;
@@ -409,10 +431,18 @@ function renderStatus(status) {
 
     if (status.active_source === "radio") {
         const current = findStream(status.active_stream_id);
-        state.textContent = status.playback_state === "playing" ? "Radio" : status.playback_state;
-        state.className = "status-badge status-playing";
+        state.textContent = status.playback_state === "offline" ? "Station temporarily offline" : status.playback_state === "playing" ? "Radio" : status.playback_state;
+        state.className = status.playback_state === "playing" ? "status-badge status-playing" : "status-badge status-waiting";
         currentStream.textContent = current ? streamLabel(current) : "Selected radio station";
-        sourceExplanation.textContent = status.masjid_id
+        if (status.playback_state !== "playing") {
+            sourceExplanation.textContent = status.playback_state === "offline"
+                ? "Retrying automatically. The selected masjid retains priority."
+                : "Connecting to the selected radio station.";
+            return;
+        }
+        sourceExplanation.textContent = masjidUnknown
+            ? "Radio continues while masjid availability is unknown. Automatic switching will resume when a live status is received."
+            : status.masjid_id
             ? "Radio is playing while the selected masjid is offline. It will stop automatically when the masjid comes online."
             : "Radio is playing. Select a primary masjid to enable automatic priority switching.";
         return;
@@ -422,10 +452,14 @@ function renderStatus(status) {
     state.className = "status-badge status-waiting";
     currentStream.textContent = "No source currently playing";
     if (status.radio_resume_pending) {
-        sourceExplanation.textContent = "The masjid broadcast has ended. Radio will resume after the configured delay.";
+        sourceExplanation.textContent = masjidUnknown
+            ? "Masjid playback stopped while availability was unknown. Radio will resume after the configured delay."
+            : "The masjid broadcast has ended. Radio will resume after the configured delay.";
         return;
     }
-    sourceExplanation.textContent = status.masjid_id
+    sourceExplanation.textContent = masjidUnknown
+        ? "Waiting for a fresh masjid status. Radio remains subject to its selected mode and schedule."
+        : status.masjid_id
         ? "Waiting for the selected masjid. Select a radio station for continuous secondary audio."
         : "Select a primary masjid and/or secondary radio station.";
 }

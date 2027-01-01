@@ -2,7 +2,7 @@ package api
 
 import (
 	"github.com/X-Calibre/MasjidFrame/backend/internal/catalogue"
-	"github.com/X-Calibre/MasjidFrame/backend/internal/radio"
+	"github.com/X-Calibre/MasjidFrame/backend/internal/stream"
 )
 
 func (s *Server) refreshCatalogue() error {
@@ -11,6 +11,6 @@ func (s *Server) refreshCatalogue() error {
 		return err
 	}
 
-	s.streams.Replace(radio.Merge(streams))
+	s.streams.ReplaceKind(stream.KindMasjid, streams)
 	return nil
 }

@@ -102,19 +102,22 @@ func (c *Controller) ReconcileTrial(
 		return State{}, err
 	}
 	state.CurrentVersion = c.currentVersion
+	if c.platformError() != nil {
+		return c.viewState(state), nil
+	}
 	if runningReleaseVersion == "" {
 		runningReleaseVersion = c.currentVersion
 	}
 	installation := state.Installation
 	if installation == nil {
-		return cloneState(state), nil
+		return c.viewState(state), nil
 	}
 	if installation.Status == InstallStatusInstalled {
 		return c.cleanupConfirmedArtifact(state, status, runningReleaseVersion)
 	}
 	if installation.Status != InstallStatusRebootPending &&
 		installation.Status != InstallStatusProbation {
-		return cloneState(state), nil
+		return c.viewState(state), nil
 	}
 
 	now := c.now().UTC()
@@ -124,13 +127,13 @@ func (c *Controller) ReconcileTrial(
 			installation.Status = InstallStatusProbation
 			return c.saveState(state)
 		}
-		return cloneState(state), nil
+		return c.viewState(state), nil
 	}
 
 	stableSlot := status.RunningSlot == status.ActiveSlot &&
 		status.RunningSlot == status.RollbackSlot
 	if !stableSlot {
-		return cloneState(state), nil
+		return c.viewState(state), nil
 	}
 	if runningReleaseVersion == installation.Version {
 		installation.Status = InstallStatusInstalled
@@ -169,12 +172,12 @@ func (c *Controller) cleanupConfirmedArtifact(
 		!stableSlot ||
 		state.Download == nil ||
 		c.artifactCleaner == nil {
-		return cloneState(state), nil
+		return c.viewState(state), nil
 	}
 	if err := c.artifactCleaner.Cleanup(installation.Version); err != nil {
 		// Keep the download record so the next status reconciliation retries
 		// cleanup without affecting the already-confirmed release.
-		return cloneState(state), nil
+		return c.viewState(state), nil
 	}
 	state.Download = nil
 	return c.saveState(state)

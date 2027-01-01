@@ -29,11 +29,22 @@ jobs:
 
       - name: Check Go formatting
         working-directory: backend
-        run: test -z "$(gofmt -l .)"
+        run: |
+          gofmt -d .
+          test -z "$(gofmt -l .)"
 
       - name: Run Go vet
         working-directory: backend
         run: go vet ./...
+
+      - name: Validate radio HTTP probe fixtures
+        working-directory: backend
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg
+          fi
+          go test -race -v ./internal/radio
 
       - name: Run Go tests with race detector
         working-directory: backend
@@ -44,9 +55,11 @@ jobs:
         run: |
           bash -n scripts/*.sh
           bash -n tests/*.sh
+          bash -n .github/scripts/build-release-packages.sh
           # These files are sourced by install.sh, so their shared globals look
           # unused when ShellCheck analyses each file independently.
           shellcheck -e SC1091,SC2034 scripts/*.sh tests/*.sh
+          shellcheck .github/scripts/build-release-packages.sh
           shellcheck -x -e SC1091,SC2034 appliance-image/u-boot/{masjidframe-ab,pi3-slot-tree.sh} appliance-image/update/{build-update-bundle.sh,masjidframe-update}
 
       - name: Test installer and display runtime
@@ -56,6 +69,9 @@ jobs:
           bash tests/installer_boot_test.sh
           bash tests/installer_runtime_test.sh
           bash tests/installer_update_test.sh
+          bash tests/standalone_os_update_test.sh
+          bash tests/standalone_runtime_transaction_test.sh
+          bash tests/standalone_display_monitor_test.sh
           bash tests/appliance_update_workspace_test.sh
           bash tests/pi3_slot_tree_test.sh
           bash tests/installer_recovery_test.sh
@@ -71,3 +87,16 @@ jobs:
           for test_file in tests/*.js; do
             node "$test_file"
           done
+
+
+      - name: Validate actual release package compatibility
+        shell: bash
+        env:
+          MASJIDFRAME_TEST_RELEASE_DIR: ${{ github.workspace }}/dist
+          # A local stable-shaped fixture, never tagged or published.
+          MASJIDFRAME_TEST_RELEASE_VERSION: v0.0.1
+        run: |
+          set -Eeuo pipefail
+          bash .github/scripts/build-release-packages.sh "$MASJIDFRAME_TEST_RELEASE_VERSION"
+          (cd dist && sha256sum -c SHA256SUMS)
+          (cd backend && go test ./internal/updates -run '^TestBuiltStandaloneReleaseArchives$' -count=1 -v)

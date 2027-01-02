@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "revision": 1,
+  "stations": [
+    {
+      "id": "radio-cii",
+      "kind": "radio",
+      "name": "Channel Islam International",
+      "location": "Gauteng",
+      "url": "https://edge.iono.fm/xice/109_medium.aac"
+    },
+    {
+      "id": "radio-radio-islam",
+      "kind": "radio",
+      "name": "Radio Islam International",
+      "location": "Gauteng",
+      "url": "https://cast1.my-control-panel.com/proxy/netmoham/radioislam.mp3"
+    },
+    {
+      "id": "radio-786",
+      "kind": "radio",
+      "name": "Radio 786",
+      "location": "Western Cape",
+      "url": "https://stream.krypton.co.za/proxy/radio786?mp=/stream"
+    },
+    {
+      "id": "radio-voc",
+      "kind": "radio",
+      "name": "Voice of the Cape",
+      "location": "Western Cape",
+      "url": "https://streaming.fabrik.fm/voc/echocast/audio/low/index.m3u8"
+    },
+    {
+      "id": "radio-al-ansaar",
+      "kind": "radio",
+      "name": "Radio Al Ansaar",
+      "location": "KwaZulu-Natal",
+      "url": "https://edge.iono.fm/xice/467_medium.aac"
+    },
+    {
+      "id": "radio-markaz-sahaba",
+      "kind": "radio",
+      "name": "Markaz Sahaba Online Radio",
+      "location": "KwaZulu-Natal",
+      "url": "http://zas4.ndx.co.za:9088/stream"
+    },
+    {
+      "id": "radio-sirius-fm",
+      "kind": "radio",
+      "name": "Sirius FM 105.7",
+      "location": "Gauteng",
+      "url": "http://s8.voscast.com:7112/;"
+    },
+    {
+      "id": "radio-salaamedia",
+      "kind": "radio",
+      "name": "Salaamedia",
+      "location": "Gauteng",
+      "url": "http://capeant.antfarm.co.za:1935/salaam/salaam.stream/playlist.m3u8"
+    }
+  ]
+}
